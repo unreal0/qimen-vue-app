@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">奇门遁甲</string>
+    <string name="title_activity_main">奇门遁甲</string>
+    <string name="package_name">com.qimen9gong.app</string>
+    <string name="custom_url_scheme">com.qimen9gong.app</string>
+</resources>

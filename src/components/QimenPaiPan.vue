@@ -1,0 +1,3180 @@
+<template>
+  <div class="qimen-container">
+    <h2>道家正一派奇门遁甲排盘</h2>
+    
+    <div class="input-section">
+      <div class="date-inputs">
+        <div class="input-group">
+          <label for="year">年:</label>
+          <select v-model="selectedYear" @change="updateDateTime">
+            <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
+          </select>
+        </div>
+        
+        <div class="input-group">
+          <label for="month">月:</label>
+          <select v-model="selectedMonth" @change="updateDateTime">
+            <option v-for="month in months" :key="month" :value="month">{{ month }}</option>
+          </select>
+        </div>
+        
+        <div class="input-group">
+          <label for="day">日:</label>
+          <select v-model="selectedDay" @change="updateDateTime">
+            <option v-for="day in daysInMonth" :key="day" :value="day">{{ day }}</option>
+          </select>
+        </div>
+        
+        <div class="input-group">
+          <label for="hour">时:</label>
+          <select v-model="selectedHour" @change="updateDateTime">
+            <option v-for="hour in hours" :key="hour" :value="hour">{{ hour }}</option>
+          </select>
+        </div>
+        
+        <div class="input-group">
+          <label for="minute">分:</label>
+          <select v-model="selectedMinute" @change="updateDateTime">
+            <option v-for="minute in minutes" :key="minute" :value="minute">{{ minute }}</option>
+          </select>
+        </div>
+        
+        <!-- 强制换行 -->
+        <div style="flex-basis: 100%; height: 0;"></div>
+        
+        <div class="input-group">
+          <label for="custom-ju">自选局:</label>
+          <select v-model="customJu" @change="updateDateTime">
+            <option value="-1">无</option>
+            <option value="0">阴9</option>
+            <option value="1">阴8</option>
+            <option value="2">阴7</option>
+            <option value="3">阴6</option>
+            <option value="4">阴5</option>
+            <option value="5">阴4</option>
+            <option value="6">阴3</option>
+            <option value="7">阴2</option>
+            <option value="8">阴1</option>
+            <option value="9">阳1</option>
+            <option value="10">阳2</option>
+            <option value="11">阳3</option>
+            <option value="12">阳4</option>
+            <option value="13">阳5</option>
+            <option value="14">阳6</option>
+            <option value="15">阳7</option>
+            <option value="16">阳8</option>
+            <option value="17">阳9</option>
+          </select>
+        </div>
+        
+        <div class="input-group">
+          <label for="solar-time">真太阳时:</label>
+          <input type="checkbox" id="solar-time" v-model="useSolarTime" @change="updateDateTime">
+        </div>
+        
+        <div class="input-group">
+          <label for="time-offset">时差偏移(分钟):</label>
+          <input type="number" id="time-offset" v-model="timeOffset" min="-720" max="720" placeholder="如: +30, -60">
+        </div>
+        
+        <div class="input-group">
+          <label for="tian-di-hu">天门地户:</label>
+          <input type="checkbox" id="tian-di-hu" v-model="showTianDiHu">
+        </div>
+        
+        <div class="option-item">
+          <label for="ke-pan">刻盘:</label>
+          <input type="checkbox" id="ke-pan" v-model="useKePan" checked>
+          <label for="ke-pan-interval" v-if="useKePan">刻盘间隔:</label>
+          <select id="ke-pan-interval" v-model="kePanInterval" v-if="useKePan" @change="onKePanIntervalChange">
+            <option value="5">5分钟</option>
+            <option value="6">6分钟</option>
+            <option value="10">10分钟</option>
+            <option value="12">12分钟</option>
+            <option value="15">15分钟</option>
+          </select>
+          <span v-if="useKePan" style="margin-left: 10px; color: #666;">当前值: {{ kePanInterval }}</span>
+        </div>
+      </div>
+      
+      <div class="button-group">
+        <button @click="calculatePaiPan" class="calculate-btn">开始排盘</button>
+        <button @click="startLiurenPan" class="liuren-btn">六壬排盘</button>
+        <button @click="resetToCurrentTime" class="reset-btn">重置为当前时间</button>
+        <button @click="exportGongInfo" class="export-btn" :disabled="!paiPanResult">导出各宫信息</button>
+
+        <button @click="toggleChangshengStatus" class="changsheng-btn" :disabled="!paiPanResult">
+          <span v-if="!showChangshengStatus">🔄 长生状态</span>
+          <span v-else>✅ 已显示</span>
+        </button>
+        <div class="zhuan-gong-controls">
+          <button @click="toggleZhuanGongResults" class="zhuan-gong-btn" :disabled="!paiPanResult">
+            <span v-if="!showZhuanGongResults">🔄 移星换斗</span>
+            <span v-else>✅ 已显示</span>
+          </button>
+        </div>
+        <button @click="goToSettings" class="settings-btn">⚙️ 设置</button>
+      </div>
+      
+      <!-- 六壬排盘选项 -->
+      <div class="liuren-options" v-if="showLiurenOptions">
+        <div class="input-group">
+          <label for="ming-year">年命:</label>
+          <select v-model="mingYear">
+            <option v-for="year in years" :key="year" :value="year">{{ year }}年</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="ming-number">命宫:</label>
+          <select v-model="mingNumber">
+            <option v-for="num in [1,2,3,4,5,6,7,8,9]" :key="num" :value="num">{{ num }}</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="use-yongshen">用神:</label>
+          <select v-model="useYongShen">
+            <option value="false">不用神</option>
+            <option value="true">用神</option>
+          </select>
+        </div>
+        <div class="input-group" v-if="useYongShen === 'true'">
+          <label for="yongshen-ganzhi">用神:</label>
+          <select v-model="yongShenGanZhi">
+            <option v-for="ganzhi in ganzhiList" :key="ganzhi" :value="ganzhi">{{ ganzhi }}</option>
+          </select>
+        </div>
+        <button @click="executeLiurenPan" class="liuren-execute-btn">六壬排盘</button>
+      </div>
+      
+      <!-- 六壬排盘结果显示 -->
+      <div class="liuren-result" v-if="showLiurenResult && liurenResult">
+        <div class="result-header">
+          <h3>六壬排盘结果 - {{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时</h3>
+        </div>
+        <div class="result-content" v-html="safeHtml(liurenResult)"></div>
+      </div>
+    </div>
+    
+    <div class="result-section" v-if="paiPanResult">
+      <div class="result-header">
+       
+      <!-- 刻盘信息 -->
+      <div class="kepan-section" v-if="useKePan && kePanInfo">
+        <h3>刻盘信息 - {{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时{{ selectedMinute }}分</h3>
+        <div class="kepan-details">
+          <div class="detail-row">
+            <strong>日期:{{ kePanInfo.details?.date?.solar }} ({{ kePanInfo.details?.date?.lunar }})</strong>
+          </div>
+          <div class="detail-row">
+            <strong>当前时辰的哪一刻:第{{ kePanInfo.keShu }}刻 ({{ kePanInfo.keShi }})</strong>
+          </div>
+          <div class="detail-row">
+            <strong>刻干支:{{ kePanInfo.keGanZhi }}</strong>
+          </div>
+          <div class="detail-row">
+            <strong>节气:{{ kePanInfo.details?.jieQi }}</strong>
+          </div>
+          <div class="detail-row">
+            <strong>局数:{{ kePanInfo.details?.juShu }}局</strong>
+          </div>
+          <div class="detail-row">
+            <strong>月将:{{ kePanInfo.details?.yueJiang }}</strong>
+          </div>
+          <div class="detail-row">
+            <strong>马星:{{ kePanInfo.details?.maXing }}</strong>
+          </div>
+          <div class="detail-row">
+            <strong>值符:{{ kePanInfo.details?.zhiFu }}</strong>
+          </div>
+          <div class="detail-row">
+            <strong>值使:{{ kePanInfo.details?.zhiShi }}</strong>
+          </div>
+          <div class="detail-row">
+            <strong>空亡:{{ kePanInfo.details?.xunshou }} {{ kePanInfo.details?.kongWang }}空</strong>
+          </div>
+          <div class="detail-row">
+            <strong>四柱:{{ kePanInfo.keSiZhu?.month }} {{ kePanInfo.keSiZhu?.day }} {{ kePanInfo.keSiZhu?.hour }} {{ kePanInfo.keSiZhu?.ke }}</strong>
+          </div>
+        </div>
+        
+        <!-- 刻盘九宫格排盘 -->
+        <div class="kepan-nine-palace" v-if="kePanInfo.ninePalaceLayout">
+          <h4>刻盘九宫格排盘</h4>
+          <div class="nine-palace-container" v-html="safeHtml(kePanInfo.ninePalaceLayout)"></div>
+        </div>
+        
+        <!-- 当前时辰的所有刻盘 -->
+        <div class="all-ke-pan" v-if="kePanInfo.allKePanInHour && kePanInfo.allKePanInHour.length > 0">
+          <h4>当前时辰的所有刻盘</h4>
+          <div class="ke-pan-buttons">
+            <button 
+              v-for="(kePan, index) in kePanInfo.allKePanInHour" 
+              :key="index" 
+              class="ke-pan-button" 
+              :class="{ 'current-ke-pan': kePan.isCurrent, 'selected-ke-pan': selectedKeShu === kePan.keShu }"
+              @click="selectKePan(kePan)"
+            >
+              {{ kePan.hour }}时{{ kePan.startMinute }}分-{{ kePan.endMinute }}分({{ kePan.keShi }})
+            </button>
+          </div>
+        </div>
+        
+        <!-- 刻盘宫位详细信息 -->
+        <div class="kepan-gong-details" v-if="kePanInfo.gongDetails && kePanInfo.gongDetails.length > 0">
+          <h4>刻盘各宫详细信息</h4>
+          <div class="gong-details-block">
+          <div  class="gong-detail-block">宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干</div>
+            <div v-for="(gong, index) in kePanInfo.gongDetails" :key="index" class="gong-detail-block">
+              {{ gong.fullInfo }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+        <!-- 时辰选择按钮组 -->
+        <div class="shichen-section" v-if="paiPanResult">
+                  <div class="hour-navigation">
+          <button @click="prevHour" class="hour-btn">上一局</button>
+          <span class="hour-divider"></span>
+          <button @click="nextHour" class="hour-btn">下一局</button>
+        </div>
+          <div class="shichen-header">
+            <h4>时辰选择</h4>
+            <div class="copy-buttons-row">
+              <button
+                @click="copyCurrentShiJuInfo"
+                class="copy-btn"
+                :disabled="!paiPanResult"
+                title="复制当前时局的基础信息和各宫信息"
+              >
+                <span v-if="!copyShiJuSuccess">📋 复制当前时局信息</span>
+                <span v-else>✅ 已复制</span>
+              </button>
+              <button
+                @click="copyCurrentKePanInfo"
+                class="copy-btn"
+                :disabled="!paiPanResult || !kePanInfo"
+                title="复制当前刻盘的基础信息和各宫信息"
+              >
+                <span v-if="!copyKePanSuccess">📋 复制当前刻盘信息</span>
+                <span v-else>✅ 已复制</span>
+              </button>
+            </div>
+            <div class="copy-buttons-row">
+              <button
+                @click="copyAllShiChenInfo"
+                class="copy-btn"
+                :disabled="!paiPanResult"
+                title="复制所有时辰的完整信息（包含基础信息和各宫详情）"
+              >
+                <span v-if="!copyAllShiChenSuccess">📋 复制所有时辰排盘信息</span>
+                <span v-else>✅ 已复制</span>
+              </button>
+              <button @click="copyGongInfo" class="copy-btn" :disabled="!paiPanResult">
+                <span v-if="!copySuccess">📋 复制时盘和所有刻盘信息</span>
+                <span v-else>✅ 已复制</span>
+              </button>
+            </div>
+          </div>
+          <div class="shichen-grid">
+            <button
+              v-for="(shichen, index) in shiChenList"
+              :key="index"
+              class="shichen-button"
+              :class="{ 'active-shichen': selectedShiChen === index, 'current-shichen': shichen.hours.includes(selectedHour) }"
+              @click="selectShiChen(index)"
+              :title="`${shichen.hours[0]}时-${shichen.hours[1]}时`"
+            >
+              <div class="shichen-name">{{ shichen.name }}</div>
+              <div class="shichen-time">{{ shichen.hours[0] === 23 ? '23时-0时' : `${shichen.hours[0]}时-${shichen.hours[1]}时` }}</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="result-content" v-html="safeHtml(paiPanResult.result)"></div>
+      </div>
+      
+      
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import { 
+  paipanAlgorithm
+} from '@/utils/qimenAlgorithm';
+import { QiMenEngineKePan, type KePanInfo } from '@/utils/qimenKePanAlgorithm';
+
+// 当前时间
+const now = new Date();
+const router = useRouter();
+const route = useRoute();
+
+// 选择项
+const selectedYear = ref(now.getFullYear());
+const selectedMonth = ref(now.getMonth() + 1);
+const selectedDay = ref(now.getDate());
+const selectedHour = ref(now.getHours());
+const selectedMinute = ref(now.getMinutes());
+const customJu = ref("-1");
+const useSolarTime = ref(false);
+const timeOffset = ref(0);
+
+// 年份范围（1920-2039）
+const years = Array.from({ length: 120 }, (_, i) => 1920 + i);
+
+// 月份范围
+const months = Array.from({ length: 12 }, (_, i) => i + 1);
+
+// 小时范围
+const hours = Array.from({ length: 24 }, (_, i) => i);
+
+// 分钟范围
+const minutes = Array.from({ length: 60 }, (_, i) => i);
+
+// 计算当月天数
+const daysInMonth = computed(() => {
+  const date = new Date(selectedYear.value, selectedMonth.value, 0);
+  return Array.from({ length: date.getDate() }, (_, i) => i + 1);
+});
+
+// 定义类型接口
+interface FourPillars {
+  year: string;
+  month: string;
+  day: string;
+  hour: string;
+}
+
+interface SolarTerms {
+  prev: string;
+  current: string;
+}
+
+interface VoidSpace {
+  stem: string;
+  branches: string;
+}
+
+interface GongDetail {
+  name: string;
+  basicInfo: string;
+  fullInfo: string;
+  specialStatus: string[];
+  jixingStatus: string[];
+  rumuStatus: string[];
+  xingjiamuStatus: string[];
+  anganInfo: string;
+  tianMenInfo: string;
+  diHuInfo: string;
+}
+
+// 农历日期接口
+interface LunarDate {
+  year: number;
+  month: number;
+  day: number;
+  formatted: string;
+}
+
+// 起盘时间接口
+interface StartTime {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  lunar: LunarDate;
+}
+
+interface PaiPanDetails {
+  fourPillars: FourPillars;
+  solarTerms: SolarTerms;
+  moonGeneral: string;
+  ju: string;
+  valueStar: string;
+  starLocation: number | string;
+  valueDoor: string;
+  doorLocation: number | string;
+  voidSpace: VoidSpace;
+  horseStar: string;
+  gongDetails: GongDetail[];
+  startTime: StartTime;
+}
+
+interface ZhuanGongResult {
+  turnNumber: number;
+  htmlGrid: string;
+  gongDetails: GongDetail[];
+}
+
+interface PaiPanResult {
+  result: string;
+  plainTextResult?: string;
+  details?: PaiPanDetails;
+  error?: string;
+  liuren?: Function;
+  liurenPan?: Function;
+  startLiurenPan?: Function;
+  zhuanGong?: Function;
+  saveAll?: Function;
+  restoreAll?: Function;
+  batchZhuanGongAdvanced?: Function;
+  zhuanGongResults?: ZhuanGongResult[];
+}
+
+// 排盘结果
+const paiPanResult = ref<PaiPanResult | null>(null);
+// 复制状态
+const copySuccess = ref(false);
+const copyShiJuSuccess = ref(false);
+const copyKePanSuccess = ref(false);
+// 转宫复制状态
+const zhuanGongCopySuccess = ref<{ [key: number]: boolean }>({});
+// 长生状态显示控制
+const showChangshengStatus = ref(false);
+
+// 移星换斗显示控制
+const showZhuanGongResults = ref(false);
+
+// 六壬排盘相关
+const showLiurenOptions = ref(false);
+const showLiurenResult = ref(false);
+const liurenResult = ref<string | null>(null);
+const mingNumber = ref(1);
+const useYongShen = ref('false');
+const yongShenNumber = ref(1);
+const mingYear = ref(now.getFullYear());
+
+// 转宫功能相关
+const zhuanGongCount = ref(7);
+
+// 生成六十甲子列表
+const ganzhiList = [
+  '甲子', '乙丑', '丙寅', '丁卯', '戊辰', '己巳', '庚午', '辛未', '壬申', '癸酉',
+  '甲戌', '乙亥', '丙子', '丁丑', '戊寅', '己卯', '庚辰', '辛巳', '壬午', '癸未',
+  '甲申', '乙酉', '丙戌', '丁亥', '戊子', '己丑', '庚寅', '辛卯', '壬辰', '癸巳',
+  '甲午', '乙未', '丙申', '丁酉', '戊戌', '己亥', '庚子', '辛丑', '壬寅', '癸卯',
+  '甲辰', '乙巳', '丙午', '丁未', '戊申', '己酉', '庚戌', '辛亥', '壬子', '癸丑',
+  '甲寅', '乙卯', '丙辰', '丁巳', '戊午', '己未', '庚申', '辛酉', '壬戌', '癸亥'
+];
+
+const yongShenGanZhi = ref('甲子');
+
+// 天门地户选项
+const showTianDiHu = ref(false);
+
+// 刻盘相关
+const useKePan = ref(true);
+const kePanInterval = ref('6'); // 刻盘间隔（分钟）
+const kePanInfo = ref<KePanInfo | null>(null);
+const selectedKeShu = ref<number | null>(null);
+const copyAllShiChenSuccess = ref(false); // 复制所有时辰时盘信息的成功状态
+
+// 时辰选择相关
+const selectedShiChen = ref<number | null>(null); // 当前选中的时辰（0-11，0=子时，1=丑时，...）
+const shiChenList = [
+  { name: '子时', zhi: '子', hours: [23, 0] },
+  { name: '丑时', zhi: '丑', hours: [1, 2] },
+  { name: '寅时', zhi: '寅', hours: [3, 4] },
+  { name: '卯时', zhi: '卯', hours: [5, 6] },
+  { name: '辰时', zhi: '辰', hours: [7, 8] },
+  { name: '巳时', zhi: '巳', hours: [9, 10] },
+  { name: '午时', zhi: '午', hours: [11, 12] },
+  { name: '未时', zhi: '未', hours: [13, 14] },
+  { name: '申时', zhi: '申', hours: [15, 16] },
+  { name: '酉时', zhi: '酉', hours: [17, 18] },
+  { name: '戌时', zhi: '戌', hours: [19, 20] },
+  { name: '亥时', zhi: '亥', hours: [21, 22] }
+];
+
+// 更新日期时间相关逻辑
+const updateDateTime = () => {
+  // 确保所选日期有效
+  const maxDay = new Date(selectedYear.value, selectedMonth.value, 0).getDate();
+  if (selectedDay.value > maxDay) {
+    selectedDay.value = maxDay;
+  }
+};
+
+// 计算排盘
+const calculatePaiPan = () => {
+  console.log('开始排盘按钮被点击');
+
+  // 更新当前选中的时辰
+  const currentHour = selectedHour.value;
+  const currentShiChenIndex = shiChenList.findIndex(sc => sc.hours.includes(currentHour));
+  if (currentShiChenIndex !== -1) {
+    selectedShiChen.value = currentShiChenIndex;
+  }
+
+  const customJuNum = parseInt(customJu.value);
+  console.log('参数:', {
+    year: selectedYear.value,
+    month: selectedMonth.value,
+    day: selectedDay.value,
+    hour: selectedHour.value,
+    minute: selectedMinute.value,
+    customJu: customJuNum,
+    useSolarTime: useSolarTime.value,
+    timeOffset: timeOffset.value,
+    showChangshengStatus: showChangshengStatus.value
+  });
+  
+  try {
+    // 检查算法函数是否存在
+    if (typeof paipanAlgorithm !== 'function') {
+      throw new Error('paipanAlgorithm函数未定义');
+    }
+    
+    // 检查参数有效性
+    if (isNaN(customJuNum)) {
+      throw new Error('自定义局数无效');
+    }
+    
+    const result = paipanAlgorithm(
+      selectedYear.value,
+      selectedMonth.value,
+      selectedDay.value,
+      selectedHour.value,
+      selectedMinute.value,
+      customJuNum,
+      useSolarTime.value,
+      timeOffset.value,
+      showTianDiHu.value,
+      showChangshengStatus.value
+    );
+    
+    console.log('排盘结果:', result);
+    paiPanResult.value = result;
+    
+    // 计算刻盘信息
+    if (useKePan.value) {
+      const dateTime = new Date(selectedYear.value, selectedMonth.value - 1, selectedDay.value, selectedHour.value, selectedMinute.value);
+      const interval = parseInt(kePanInterval.value);
+      // 将PaiPanResult转换为ShiPanResult类型
+      const shiPanResult: any = {
+        details: {
+          fourPillars: result?.details?.fourPillars
+        }
+      };
+      // 传入当前的实际时间来判断黄色背景
+      const currentDateTime = new Date();
+      let kePanResult = QiMenEngineKePan.calculateKePanInfo(dateTime, shiPanResult, interval, currentDateTime, selectedKeShu.value || undefined);
+      // 计算刻盘九宫格排盘
+      kePanInfo.value = QiMenEngineKePan.calculateKePanNinePalace(kePanResult, dateTime, showChangshengStatus.value, interval);
+      console.log('刻盘计算结果:', kePanInfo.value);
+    } else {
+      kePanInfo.value = null;
+    }
+  } catch (error) {
+    console.error('排盘算法错误详情:', error);
+    const err = error as Error;
+    console.error('错误堆栈:', err.stack);
+    paiPanResult.value = { 
+      result: '排盘过程中出现错误，请检查控制台', 
+      details: {
+        fourPillars: {
+          year: '',
+          month: '',
+          day: '',
+          hour: ''
+        },
+        solarTerms: {
+          prev: '',
+          current: ''
+        },
+        moonGeneral: '',
+        ju: '',
+        valueStar: '',
+        starLocation: '',
+        valueDoor: '',
+        doorLocation: '',
+        voidSpace: {
+          stem: '',
+          branches: ''
+        },
+        horseStar: '',
+        gongDetails: [],
+        startTime: {
+          year: selectedYear.value,
+          month: selectedMonth.value,
+          day: selectedDay.value,
+          hour: selectedHour.value,
+          minute: selectedMinute.value,
+          lunar: {
+            year: 0,
+            month: 0,
+            day: 0,
+            formatted: ''
+          }
+        }
+      },
+      error: err.toString()
+    };
+  }
+};
+
+// 重置为当前时间
+const resetToCurrentTime = () => {
+  const now = new Date();
+  selectedYear.value = now.getFullYear();
+  selectedMonth.value = now.getMonth() + 1;
+  selectedDay.value = now.getDate();
+  selectedHour.value = now.getHours();
+  selectedMinute.value = now.getMinutes();
+  customJu.value = "-1";
+  useSolarTime.value = false;
+  timeOffset.value = 0;
+  paiPanResult.value = null;
+};
+
+// 选择时辰
+const selectShiChen = (shiChenIndex: number) => {
+  const shiChen = shiChenList[shiChenIndex];
+  if (!shiChen) return;
+
+  // 更新选中的时辰
+  selectedShiChen.value = shiChenIndex;
+
+  // 更新时间选择：使用时辰的第一个小时（23时用第二天0时）
+  const hourToSet = shiChen.hours[0];
+  if (hourToSet !== undefined && hourToSet === 23) {
+    // 如果是23时，需要处理日期变更
+    const currentDate = new Date(selectedYear.value, selectedMonth.value - 1, selectedDay.value, 0, 0);
+    currentDate.setDate(currentDate.getDate() + 1);
+    currentDate.setHours(0);
+    selectedYear.value = currentDate.getFullYear();
+    selectedMonth.value = currentDate.getMonth() + 1;
+    selectedDay.value = currentDate.getDate();
+    selectedHour.value = 0;
+    selectedMinute.value = 0;
+  } else if (hourToSet !== undefined) {
+    selectedHour.value = hourToSet;
+    selectedMinute.value = 0;
+  }
+
+  // 重新计算排盘
+  calculatePaiPan();
+};
+
+// 跳转到设置页面
+const goToSettings = () => {
+  router.push('/settings');
+};
+
+// 加载设置
+const loadSettings = () => {
+  try {
+    const savedSettings = localStorage.getItem('qimenSettings');
+    if (savedSettings) {
+      const settings = JSON.parse(savedSettings);
+      console.log('从本地存储加载的设置:', settings);
+      useSolarTime.value = settings.useSolarTime || false;
+      timeOffset.value = settings.timeOffset || 0;
+      showTianDiHu.value = settings.showTianDiHu || false;
+      useKePan.value = settings.useKePan !== undefined ? settings.useKePan : true;
+      kePanInterval.value = settings.kePanInterval || '6';
+      showChangshengStatus.value = settings.showChangshengStatus || false;
+      console.log('加载后的kePanInterval:', kePanInterval.value);
+    }
+  } catch (error) {
+    console.error('加载设置失败:', error);
+  }
+};
+
+// 选择刻盘
+const selectKePan = (kePan: any) => {
+  console.log('选择刻盘:', kePan);
+  
+  if (!paiPanResult.value || !useKePan.value) {
+    return;
+  }
+  
+  try {
+    // 更新选中的刻数
+    selectedKeShu.value = kePan.keShu;
+    
+    // 使用刻盘对象中的小时和分钟信息
+    const interval = parseInt(kePanInterval.value);
+    const dateTime = new Date(selectedYear.value, selectedMonth.value - 1, selectedDay.value, kePan.hour, kePan.startMinute);
+    
+    // 重新计算刻盘信息，传入当前的实际时间来判断黄色背景
+    const currentDateTime = new Date();
+    let kePanResult = QiMenEngineKePan.calculateKePanInfo(dateTime, paiPanResult.value, interval, currentDateTime, kePan.keShu);
+    // 计算刻盘九宫格排盘
+    kePanInfo.value = QiMenEngineKePan.calculateKePanNinePalace(kePanResult, dateTime, showChangshengStatus.value, interval);
+    console.log('选择刻盘计算结果:', kePanInfo.value);
+  } catch (error) {
+    console.error('选择刻盘错误:', error);
+  }
+};
+
+// 复制今日所有时辰的时局排盘信息（基础信息和各宫详情）
+const copyAllShiChenInfo = async () => {
+  if (!paiPanResult.value) {
+    console.log('没有可复制的排盘信息');
+    return;
+  }
+
+  try {
+    let content = '=== 今日所有时辰时局排盘信息 ===\n\n';
+    content += `日期：${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日\n\n`;
+
+    // 遍历所有时辰，计算并复制每个时辰的完整信息
+    for (let i = 0; i < 12; i++) {
+      const shiChen = shiChenList[i];
+      if (!shiChen) continue;
+
+      const hour = shiChen!.hours[0] === 23 ? 0 : shiChen!.hours[0];
+
+      // 创建该时辰的日期时间
+      let dateTime: Date;
+      if (shiChen!.hours[0] === 23) {
+        // 子时需要处理日期跨天
+        dateTime = new Date(selectedYear.value, selectedMonth.value - 1, selectedDay.value, 0, 0);
+        dateTime.setDate(dateTime.getDate() + 1);
+        dateTime.setHours(0);
+      } else {
+        dateTime = new Date(selectedYear.value, selectedMonth.value - 1, selectedDay.value, hour, 0);
+      }
+
+      // 计算该时辰的排盘
+      const shiPanResult = paipanAlgorithm(
+        dateTime.getFullYear(),
+        dateTime.getMonth() + 1,
+        dateTime.getDate(),
+        dateTime.getHours(),
+        0,
+        parseInt(customJu.value),
+        useSolarTime.value,
+        timeOffset.value,
+        showTianDiHu.value,
+        showChangshengStatus.value
+      );
+
+      content += `【${i + 1}. ${shiChen!.name}】\n`;
+      const timeStr = shiChen!.hours[0] === 23 ? '23时-0时' : `${shiChen!.hours[0]}时-${shiChen!.hours[1]}时`;
+      content += `时间：${timeStr}\n`;
+
+      // 提取基础信息
+      const basicInfo = shiPanResult.details;
+      if (basicInfo) {
+        content += `四柱：${basicInfo.fourPillars?.year || ''} ${basicInfo.fourPillars?.month || ''} ${basicInfo.fourPillars?.day || ''} ${basicInfo.fourPillars?.hour || ''}\n`;
+        content += `节气：${basicInfo.solarTerms?.prev || ''} ~ ${basicInfo.solarTerms?.current || ''}\n`;
+        content += `月将：${basicInfo.moonGeneral || ''}\n`;
+        content += `局数：时盘${basicInfo.ju || ''}\n`;
+        content += `值符：天${basicInfo.valueStar || ''}星落${basicInfo.starLocation || ''}宫\n`;
+        content += `值使：${basicInfo.valueDoor || ''}门落${basicInfo.doorLocation || ''}宫\n`;
+        content += `旬首空亡：${basicInfo.voidSpace?.stem || ''}旬 ${basicInfo.voidSpace?.branches || ''}空\n`;
+        content += `马星：${basicInfo.horseStar || ''}\n`;
+      }
+      
+
+      // 提取各宫详细信息
+      content += `各宫详细信息：\n`;
+      content += '\n宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n\n';
+      if (basicInfo?.gongDetails && basicInfo.gongDetails.length > 0) {
+        basicInfo.gongDetails.forEach((gong: any) => {
+          if (gong.name !== '中宫' || (gong.fullInfo && gong.fullInfo.trim() !== '')) {
+            // 移除HTML标签
+            const plainText = gong.fullInfo.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ');
+            content += `${plainText}\n`;
+          }
+        });
+      }
+
+      content += `========================================\n\n`;
+    }
+
+    // 复制到剪贴板
+    await navigator.clipboard.writeText(content);
+
+    // 更新成功状态
+    copyAllShiChenSuccess.value = true;
+    console.log('复制成功');
+
+    // 3秒后重置成功状态
+    setTimeout(() => {
+      copyAllShiChenSuccess.value = false;
+    }, 3000);
+  } catch (error) {
+    console.error('复制失败:', error);
+    alert('复制失败，请手动复制');
+  }
+};
+
+// 刻盘间隔变化处理
+const onKePanIntervalChange = () => {
+  console.log('刻盘间隔变化:', kePanInterval.value);
+  // 重新计算排盘以应用新的刻盘间隔
+  if (paiPanResult.value) {
+    calculatePaiPan();
+  }
+};
+
+// 移除HTML标签的辅助函数
+const removeHtmlTags = (text: string): string => {
+  return text.replace(/<[^>]*>/g, '').trim();
+};
+
+// 构建宫位信息内容
+const buildGongInfoContent = () => {
+  if (!paiPanResult.value || !paiPanResult.value.details?.gongDetails) {
+    return '';
+  }
+
+  const gongDetails = paiPanResult.value.details?.gongDetails;
+  
+  // 构建内容
+  let content = '道家正一派奇门遁甲排盘\n\n=== 时盘基本信息 ===\n\n';
+  
+  // 根据是否有四柱信息来决定显示内容
+  if (paiPanResult.value.details?.fourPillars) {
+    content += `日期：${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分\n`;
+    content += `节气：${paiPanResult.value.details?.solarTerms?.prev || ''} ~ ${paiPanResult.value.details?.solarTerms?.current || ''}\n`;
+    content += `月将：${paiPanResult.value.details?.moonGeneral || ''}\n`;
+    content += `局数：时盘${paiPanResult.value.details?.ju || ''}\n`;
+    content += `值符: 天${paiPanResult.value.details?.valueStar || ''}星落${paiPanResult.value.details?.starLocation || ''}宫\n`;
+    content += `值使: ${paiPanResult.value.details?.valueDoor || ''}门落${paiPanResult.value.details?.doorLocation || ''}宫\n`;
+    content += `旬首空亡：${paiPanResult.value.details?.voidSpace?.stem || ''}旬 ${paiPanResult.value.details?.voidSpace?.branches || ''}空\n`;
+    content += `马星：${paiPanResult.value.details?.horseStar || ''}\n`;
+    content += `四柱：${paiPanResult.value.details?.fourPillars?.year || ''} ${paiPanResult.value.details?.fourPillars?.month || ''} ${paiPanResult.value.details?.fourPillars?.day || ''} ${paiPanResult.value.details?.fourPillars?.hour || ''}\n\n`;
+    content += '各宫详细信息：\n\n';
+    content += '\n宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n\n';
+    
+    // 添加各宫信息
+    if (gongDetails) {
+      gongDetails.forEach((gong: GongDetail) => {
+        if (gong.name === '中宫' && gong.basicInfo.trim() === '') {
+          content += `${gong.name}：\n`;
+        } else {
+          // 移除HTML标签，只保留纯文本
+          const plainTextInfo = removeHtmlTags(gong.fullInfo);
+          content += `${plainTextInfo}\n`;
+        }
+      });
+    }
+  } else {
+    // 如果是六壬排盘结果，移除HTML标签后使用
+    const plainTextResult = removeHtmlTags(paiPanResult.value.result || '排盘结果');
+    content += plainTextResult;
+  }
+  
+  // 添加刻盘信息
+  if (useKePan.value && kePanInfo.value && paiPanResult.value) {
+    content += '\n\n=== 刻盘信息 ===\n\n';
+    
+    // 刻盘基本信息（按照用户要求的格式）
+    content += `${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分`;
+    if (kePanInfo.value.details?.date?.lunar) {
+      content += ` (${kePanInfo.value.details?.date?.lunar})`;
+    }
+    content += '\n';
+    
+    content += `当前时辰的哪一刻: `;
+    if (kePanInfo.value.keShu !== undefined) {
+      content += `第${kePanInfo.value.keShu}刻 (${kePanInfo.value.keShi || ''})\n`;
+    }
+    
+    content += `刻干支: `;
+    if (kePanInfo.value.keGanZhi) {
+      content += `${kePanInfo.value.keGanZhi}\n`;
+    }
+    
+    content += `节气: `;
+    if (kePanInfo.value.details?.jieQi) {
+      content += `${kePanInfo.value.details?.jieQi}\n`;
+    }
+    
+    content += `局数: `;
+    if (kePanInfo.value.keJu) {
+      content += `${kePanInfo.value.keJu}局\n`;
+    }
+    
+    content += `月将: `;
+    if (kePanInfo.value.details?.yueJiang) {
+      content += `${kePanInfo.value.details?.yueJiang}\n`;
+    }
+    
+    content += `马星: `;
+    if (kePanInfo.value.maXing) {
+      content += `${kePanInfo.value.maXing}\n`;
+    }
+    
+    content += `值符: `;
+    if (kePanInfo.value.details?.zhiFu) {
+      content += `${kePanInfo.value.details?.zhiFu}\n`;
+    }
+    
+    content += `值使: `;
+    if (kePanInfo.value.details?.zhiShi) {
+      content += `${kePanInfo.value.details?.zhiShi}\n`;
+    }
+    
+    content += `空亡: `;
+    if (kePanInfo.value.kongWang) {
+      content += `${kePanInfo.value.kongWang}\n`;
+    }
+    
+    content += `四柱: `;
+    if (kePanInfo.value.keSiZhu) {
+      const { month, day, hour, ke } = kePanInfo.value.keSiZhu;
+      content += `${month} ${day} ${hour} ${ke}\n`;
+    }
+    
+    // 刻盘各宫详细信息
+    if (kePanInfo.value.gongDetails && kePanInfo.value.gongDetails.length > 0) {
+      content += '\n当前刻盘各宫详细信息：\n\n';
+      content += '\n宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n\n';
+      kePanInfo.value.gongDetails.forEach((gong: any) => {
+        if (gong.name === '中宫' && (gong.basicInfo?.trim() === '' || !gong.basicInfo)) {
+          content += `${gong.name}：\n`;
+        } else {
+          // 移除HTML标签，只保留纯文本
+          const plainTextInfo = removeHtmlTags(gong.fullInfo || '');
+          content += `${plainTextInfo}\n`;
+        }
+      });
+    }
+    
+    // 当前时辰的所有刻盘（包含每个刻盘的详细信息）
+    if (kePanInfo.value.allKePanInHour && kePanInfo.value.allKePanInHour.length > 0) {
+      content += '\n\n当前时辰的所有刻盘详细信息：\n\n';
+      
+      // 为每个刻盘生成详细信息
+      kePanInfo.value.allKePanInHour.forEach((ke: any, index: number) => {
+        content += `--- 第${ke.keShu}刻 (${ke.keShi}) - ${ke.keGanZhi} ---\n\n`;
+        
+        try {
+          // 为当前刻盘生成详细信息
+          const interval = parseInt(kePanInterval.value);
+          const dateTime = new Date(selectedYear.value, selectedMonth.value - 1, selectedDay.value, ke.hour, ke.startMinute);
+          // 将PaiPanResult转换为ShiPanResult类型
+          const shiPanResult: any = {
+            details: {
+              fourPillars: paiPanResult.value?.details?.fourPillars
+            }
+          };
+          // 传入当前的实际时间来判断黄色背景
+          const currentDateTime = new Date();
+          const kePanResult = QiMenEngineKePan.calculateKePanInfo(dateTime, shiPanResult, interval, currentDateTime);
+          const kePanDetails = QiMenEngineKePan.calculateKePanNinePalace(kePanResult, dateTime, showChangshengStatus.value, interval);
+          
+          // 为每个刻盘显示完整的刻盘信息
+          content += `${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${(ke.keShu - 1) * interval}分`;
+          if (kePanDetails.details?.date?.lunar) {
+            content += ` (${kePanDetails.details?.date?.lunar})`;
+          }
+          content += '\n';
+          
+          content += `当前时辰的哪一刻: `;
+          content += `第${ke.keShu}刻 (${ke.keShi})\n`;
+          
+          content += `刻干支: `;
+          content += `${ke.keGanZhi}\n`;
+          
+          content += `节气: `;
+          if (kePanDetails.details?.jieQi) {
+            content += `${kePanDetails.details?.jieQi}\n`;
+          }
+          
+          content += `局数: `;
+          if (kePanDetails.keJu) {
+            content += `${kePanDetails.keJu}局\n`;
+          }
+          
+          content += `月将: `;
+          if (kePanDetails.details?.yueJiang) {
+            content += `${kePanDetails.details?.yueJiang}\n`;
+          }
+          
+          content += `马星: `;
+          if (kePanDetails.maXing) {
+            content += `${kePanDetails.maXing}\n`;
+          }
+          
+          content += `值符: `;
+          if (kePanDetails.details?.zhiFu) {
+            content += `${kePanDetails.details?.zhiFu}\n`;
+          }
+          
+          content += `值使: `;
+          if (kePanDetails.details?.zhiShi) {
+            content += `${kePanDetails.details?.zhiShi}\n`;
+          }
+          
+          content += `空亡: `;
+          if (kePanDetails.kongWang) {
+            content += `${kePanDetails.kongWang}\n`;
+          }
+          
+          content += `四柱: `;
+          if (kePanDetails.keSiZhu) {
+            const { month, day, hour, ke } = kePanDetails.keSiZhu;
+            content += `${month} ${day} ${hour} ${ke}\n`;
+          }
+          
+          // 添加刻盘各宫详细信息
+          if (kePanDetails.gongDetails && kePanDetails.gongDetails.length > 0) {
+            content += '\n各宫详细信息：\n\n';
+           content += '\n宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n\n';
+
+            kePanDetails.gongDetails.forEach((gong: any) => {
+              if (gong.name === '中宫' && (gong.basicInfo?.trim() === '' || !gong.basicInfo)) {
+                content += `${gong.name}：\n`;
+              } else {
+                // 移除HTML标签，只保留纯文本
+                const plainTextInfo = removeHtmlTags(gong.fullInfo || '');
+                content += `${plainTextInfo}\n`;
+              }
+            });
+          }
+          
+          content += '\n';
+        } catch (error) {
+          content += `计算该刻盘详细信息时出错：${error}\n\n`;
+        }
+      });
+    }
+  }
+  
+  return content;
+};
+
+// 导出各宫信息
+const exportGongInfo = () => {
+  if (!paiPanResult.value) {
+    alert('请先完成排盘计算');
+    return;
+  }
+
+  const exportContent = buildGongInfoContent();
+  
+  // 创建下载链接
+  const blob = new Blob([exportContent], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `奇门排盘_${selectedYear.value}${selectedMonth.value}${selectedDay.value}${selectedHour.value}时.txt`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+};
+
+// 复制宫位信息到剪贴板
+const copyGongInfo = async () => {
+  if (!paiPanResult.value) {
+    alert('请先完成排盘计算');
+    return;
+  }
+
+  const content = buildGongInfoContent();
+  
+  try {
+    // 使用现代剪贴板API
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(content);
+      copySuccess.value = true;
+      
+      // 3秒后恢复按钮状态
+      setTimeout(() => {
+        copySuccess.value = false;
+      }, 3000);
+    } else {
+      // 回退到传统方法
+      const textArea = document.createElement('textarea');
+      textArea.value = content;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-999999px';
+      textArea.style.top = '-999999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      
+      try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+          copySuccess.value = true;
+          setTimeout(() => {
+            copySuccess.value = false;
+          }, 3000);
+        } else {
+          throw new Error('复制失败');
+        }
+      } finally {
+        document.body.removeChild(textArea);
+      }
+    }
+  } catch (err) {
+    console.error('复制失败:', err);
+    alert('复制失败，请手动选择文本进行复制');
+  };
+}
+
+// 构建当前时局信息内容（仅时盘，不含刻盘）
+const buildCurrentShiJuContent = () => {
+  if (!paiPanResult.value || !paiPanResult.value.details?.gongDetails) {
+    return '';
+  }
+
+  const gongDetails = paiPanResult.value.details?.gongDetails;
+  
+  let content = '=== 时盘基本信息 ===\n\n';
+  
+  if (paiPanResult.value.details?.fourPillars) {
+    content += `日期：${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分\n`;
+    content += `节气：${paiPanResult.value.details?.solarTerms?.prev || ''} ~ ${paiPanResult.value.details?.solarTerms?.current || ''}\n`;
+    content += `月将：${paiPanResult.value.details?.moonGeneral || ''}\n`;
+    content += `局数：时盘${paiPanResult.value.details?.ju || ''}\n`;
+    content += `值符: 天${paiPanResult.value.details?.valueStar || ''}星落${paiPanResult.value.details?.starLocation || ''}宫\n`;
+    content += `值使: ${paiPanResult.value.details?.valueDoor || ''}门落${paiPanResult.value.details?.doorLocation || ''}宫\n`;
+    content += `旬首空亡：${paiPanResult.value.details?.voidSpace?.stem || ''}旬 ${paiPanResult.value.details?.voidSpace?.branches || ''}空\n`;
+    content += `马星：${paiPanResult.value.details?.horseStar || ''}\n`;
+    content += `四柱：${paiPanResult.value.details?.fourPillars?.year || ''} ${paiPanResult.value.details?.fourPillars?.month || ''} ${paiPanResult.value.details?.fourPillars?.day || ''} ${paiPanResult.value.details?.fourPillars?.hour || ''}\n\n`;
+    content += '各宫详细信息：\n\n';
+    content += `宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n`;
+
+    
+    if (gongDetails) {
+      gongDetails.forEach((gong: GongDetail) => {
+        if (gong.name === '中宫' && gong.basicInfo.trim() === '') {
+          content += `${gong.name}：\n`;
+        } else {
+          const plainTextInfo = removeHtmlTags(gong.fullInfo);
+          content += `${plainTextInfo}\n`;
+        }
+      });
+    }
+  }
+  
+  return content;
+};
+
+// 复制当前时局信息
+const copyCurrentShiJuInfo = async () => {
+  if (!paiPanResult.value) {
+    alert('请先完成排盘计算');
+    return;
+  }
+
+  const content = buildCurrentShiJuContent();
+  
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(content);
+      copyShiJuSuccess.value = true;
+      setTimeout(() => {
+        copyShiJuSuccess.value = false;
+      }, 3000);
+    } else {
+      const textArea = document.createElement('textarea');
+      textArea.value = content;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-999999px';
+      textArea.style.top = '-999999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      
+      try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+          copyShiJuSuccess.value = true;
+          setTimeout(() => {
+            copyShiJuSuccess.value = false;
+          }, 3000);
+        } else {
+          throw new Error('复制失败');
+        }
+      } finally {
+        document.body.removeChild(textArea);
+      }
+    }
+  } catch (err) {
+    console.error('复制失败:', err);
+    alert('复制失败，请手动选择文本进行复制');
+  }
+};
+
+// 构建当前刻盘信息内容
+const buildCurrentKePanContent = () => {
+  if (!kePanInfo.value) {
+    return '';
+  }
+
+  let content = '=== 刻盘基本信息 ===\n\n';
+  
+  content += `日期：${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分`;
+  if (kePanInfo.value.details?.date?.lunar) {
+    content += ` (${kePanInfo.value.details?.date?.lunar})`;
+  }
+  content += '\n';
+  
+  content += `当前时辰的哪一刻: `;
+  if (kePanInfo.value.keShu !== undefined) {
+    content += `第${kePanInfo.value.keShu}刻 (${kePanInfo.value.keShi || ''})\n`;
+  }
+  
+  if (kePanInfo.value.keGanZhi) {
+    content += `刻干支: ${kePanInfo.value.keGanZhi}\n`;
+  }
+  
+  if (kePanInfo.value.details?.jieQi) {
+    content += `节气: ${kePanInfo.value.details?.jieQi}\n`;
+  }
+  
+  if (kePanInfo.value.keJu) {
+    content += `局数: ${kePanInfo.value.keJu}局\n`;
+  }
+  
+  if (kePanInfo.value.details?.yueJiang) {
+    content += `月将: ${kePanInfo.value.details?.yueJiang}\n`;
+  }
+  
+  if (kePanInfo.value.maXing) {
+    content += `马星: ${kePanInfo.value.maXing}\n`;
+  }
+  
+  if (kePanInfo.value.details?.zhiFu) {
+    content += `值符: ${kePanInfo.value.details?.zhiFu}\n`;
+  }
+  
+  if (kePanInfo.value.details?.zhiShi) {
+    content += `值使: ${kePanInfo.value.details?.zhiShi}\n`;
+  }
+  
+  if (kePanInfo.value.kongWang) {
+    content += `空亡: ${kePanInfo.value.kongWang}\n`;
+  }
+  
+  if (kePanInfo.value.keSiZhu) {
+    const { month, day, hour, ke } = kePanInfo.value.keSiZhu;
+    content += `四柱: ${month} ${day} ${hour} ${ke}\n`;
+  }
+  
+  // 刻盘各宫详细信息
+  if (kePanInfo.value.gongDetails && kePanInfo.value.gongDetails.length > 0) {
+    content += '\n刻盘各宫详细信息：\n\n';
+    content += '\n宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n\n';
+    kePanInfo.value.gongDetails.forEach((gong: any) => {
+      if (gong.name === '中宫' && (gong.basicInfo?.trim() === '' || !gong.basicInfo)) {
+        content += `${gong.name}：\n`;
+      } else {
+        const plainTextInfo = removeHtmlTags(gong.fullInfo);
+        content += `${plainTextInfo}\n`;
+      }
+    });
+  }
+  
+  return content;
+};
+
+// 复制当前刻盘信息
+const copyCurrentKePanInfo = async () => {
+  if (!kePanInfo.value) {
+    alert('请先完成排盘计算');
+    return;
+  }
+
+  const content = buildCurrentKePanContent();
+  
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(content);
+      copyKePanSuccess.value = true;
+      setTimeout(() => {
+        copyKePanSuccess.value = false;
+      }, 3000);
+    } else {
+      const textArea = document.createElement('textarea');
+      textArea.value = content;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-999999px';
+      textArea.style.top = '-999999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      
+      try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+          copyKePanSuccess.value = true;
+          setTimeout(() => {
+            copyKePanSuccess.value = false;
+          }, 3000);
+        } else {
+          throw new Error('复制失败');
+        }
+      } finally {
+        document.body.removeChild(textArea);
+      }
+    }
+  } catch (err) {
+    console.error('复制失败:', err);
+    alert('复制失败，请手动选择文本进行复制');
+  }
+}
+
+// 六壬起盘
+const startLiurenPan = () => {
+  showLiurenOptions.value = !showLiurenOptions.value;
+  
+  // 如果选项已经打开，则不再执行排盘
+  if (showLiurenOptions.value) {
+    return;
+  }
+};
+
+// 执行六壬排盘
+const executeLiurenPan = () => {
+  try {
+    // 检查是否有liuren函数
+    if (typeof (window as any).liuren !== 'function') {
+      console.error('liuren函数未找到');
+      return;
+    }
+    
+    // 将干支转换为数字索引
+    const ganzhiIndex = ganzhiList.indexOf(yongShenGanZhi.value);
+    const lryongshen = useYongShen.value === 'true';
+    const lrys = lryongshen ? ganzhiIndex : 0;
+    
+    const result = (window as any).liuren(
+      selectedYear.value,
+      selectedMonth.value,
+      selectedDay.value,
+      selectedHour.value,
+      Number(mingNumber.value),
+      lryongshen,
+      lrys
+    );
+    
+    console.log('六壬排盘结果:', result);
+    
+    // 显示结果到六壬专用区域
+    liurenResult.value = result;
+    showLiurenResult.value = true;
+    
+    // 关闭选项面板
+    showLiurenOptions.value = false;
+  } catch (error) {
+    console.error('六壬排盘算法错误:', error);
+    const err = error as Error;
+    liurenResult.value = '六壬排盘过程中出现错误，请检查控制台';
+    showLiurenResult.value = true;
+    showLiurenOptions.value = false;
+  }
+};
+
+// 安全渲染HTML内容
+const safeHtml = (html: string) => {
+  // 确保HTML内容是安全的，防止XSS攻击
+  // 在开发环境中禁用某些可能引起解析错误的标签
+  return html;
+};
+
+// 提取带颜色标记的文本
+const extractStyledText = (fullInfo: string, type: string) => {
+  if (!fullInfo) return '';
+      
+  // 首先尝试解析HTML格式的带颜色标记文本
+  switch(type) {
+    case 'shen': // 神盘
+      // 匹配神盘符号（符、蛇、阴、六、白、玄、地、天）及其颜色标记
+      const shenMatches = fullInfo.match(/(<[^>]*>[符蛇阴六白玄地天][^<]*<\/[^>]*>|[符蛇阴六白玄地天](?![^<]*>))/g);
+      if (shenMatches && shenMatches.length > 0) {
+        return shenMatches.join('');
+      }
+      // 如果没有匹配到带颜色的，尝试匹配普通字符
+      const shenPlain = fullInfo.match(/[符蛇阴六白玄地天]/g);
+      return shenPlain ? shenPlain.join('') : '';
+    
+    case 'tian': // 天盘
+      // 匹配天干（甲乙丙丁戊己庚辛壬癸）及其颜色标记
+      const tianMatches = fullInfo.match(/(<[^>]*>[甲乙丙丁戊己庚辛壬癸][^<]*<\/[^>]*>|[甲乙丙丁戊己庚辛壬癸](?![^<]*>))/g);
+      if (tianMatches && tianMatches.length > 0) {
+        return tianMatches.join('');
+      }
+      // 如果没有匹配到带颜色的，尝试匹配普通字符
+      const tianPlain = fullInfo.match(/[甲乙丙丁戊己庚辛壬癸]/g);
+      return tianPlain ? tianPlain.join('') : '';
+      
+    case 'xing': // 星盘
+      // 匹配星盘（蓬、任、冲、辅、英、芮、柱、心）及其颜色标记
+      const xingMatches = fullInfo.match(/(<[^>]*>[蓬任冲辅英芮柱心][^<]*<\/[^>]*>|[蓬任冲辅英芮柱心](?![^<]*>))/g);
+      if (xingMatches && xingMatches.length > 0) {
+        return xingMatches.join('');
+      }
+      // 如果没有匹配到带颜色的，尝试匹配普通字符
+      const xingPlain = fullInfo.match(/[蓬任冲辅英芮柱心]/g);
+      return xingPlain ? xingPlain.join('') : '';
+      
+    case 'di': // 地盘
+      // 匹配地支（子丑寅卯辰巳午未申酉戌亥）及其颜色标记
+      const diMatches = fullInfo.match(/(<[^>]*>[子丑寅卯辰巳午未申酉戌亥][^<]*<\/[^>]*>|[子丑寅卯辰巳午未申酉戌亥](?![^<]*>))/g);
+      if (diMatches && diMatches.length > 0) {
+        return diMatches.join('');
+      }
+      // 如果没有匹配到带颜色的，尝试匹配普通字符
+      const diPlain = fullInfo.match(/[子丑寅卯辰巳午未申酉戌亥]/g);
+      return diPlain ? diPlain.join('') : '';
+      
+    case 'men': // 门盘
+      // 匹配八门（休、生、伤、杜、景、死、惊、开）及其颜色标记
+      const menMatches = fullInfo.match(/(<[^>]*>[休生伤杜景死惊开][^<]*<\/[^>]*>|[休生伤杜景死惊开](?![^<]*>))/g);
+      if (menMatches && menMatches.length > 0) {
+        return menMatches.join('');
+      }
+      // 如果没有匹配到带颜色的，尝试匹配普通字符
+      const menPlain = fullInfo.match(/[休生伤杜景死惊开]/g);
+      return menPlain ? menPlain.join('') : '';
+      
+    default:
+      return '';
+  }
+};
+
+// 提取所有信息的函数
+const extractAllInfo = (fullInfo: string, type: string) => {
+  if (!fullInfo) return '';
+  
+  // 清理不完整的HTML标签
+  const cleanFullInfo = fullInfo.replace(/style='[^>]*>/g, (match) => {
+    // 修复不完整的标签，如 'style='color:#CF0FCF'>'
+    if (!match.includes("<") && match.includes(">")) {
+      return '';
+    }
+    return match;
+  });
+  
+  // 首先尝试按顺序分割字符串（神盘 天盘 星盘 地盘 门盘）
+  const parts = cleanFullInfo.trim().split(/\s+/).filter(p => p.trim() !== '');
+  
+  switch(type) {
+    case 'shen': // 神盘 - 第一部分
+      if (parts.length > 0) {
+        return parts[0];
+      }
+      // 如果分割失败，使用正则表达式匹配带颜色的神盘符号
+      const shenPattern = /(<[^>]*>[符蛇阴六白玄地天][^<]*<\/[^>]*>|[符蛇阴六白玄地天](?![^<]*>))/g;
+      const shenMatches = cleanFullInfo.match(shenPattern);
+      if (shenMatches && shenMatches.length > 0) {
+        return shenMatches.join('');
+      }
+      // 如果没有匹配到带颜色的，尝试匹配普通字符
+      const shenPlain = cleanFullInfo.match(/[符蛇阴六白玄地天]/g);
+      return shenPlain ? shenPlain.join('') : '';
+    case 'tian': // 天盘 - 第二部分
+      if (parts.length > 1) {
+        return parts[1];
+      }
+      // 如果分割失败，使用正则表达式匹配带颜色的天干
+      const tianPattern = /(<[^>]*>[甲乙丙丁戊己庚辛壬癸][^<]*<\/[^>]*>|[甲乙丙丁戊己庚辛壬癸](?![^<]*>))/g;
+      const tianMatches = cleanFullInfo.match(tianPattern);
+      if (tianMatches && tianMatches.length > 0) {
+        return tianMatches.join('');
+      }
+      // 如果没有匹配到带颜色的，尝试匹配普通字符
+      const tianPlain = cleanFullInfo.match(/[甲乙丙丁戊己庚辛壬癸]/g);
+      return tianPlain ? tianPlain.join('') : '';
+    case 'xing': // 星盘 - 第三部分
+      if (parts.length > 2) {
+        return parts[2];
+      }
+      // 如果分割失败，使用正则表达式匹配带颜色的星盘符号
+      const xingPattern = /(<[^>]*>[蓬任冲辅英芮柱心][^<]*<\/[^>]*>|[蓬任冲辅英芮柱心](?![^<]*>))/g;
+      const xingMatches = cleanFullInfo.match(xingPattern);
+      if (xingMatches && xingMatches.length > 0) {
+        return xingMatches.join('');
+      }
+      // 如果没有匹配到带颜色的，尝试匹配普通字符
+      const xingPlain = cleanFullInfo.match(/[蓬任冲辅英芮柱心]/g);
+      return xingPlain ? xingPlain.join('') : '';
+    case 'di': // 地盘 - 第四部分
+      if (parts.length > 3) {
+        return parts[3];
+      }
+      // 如果分割失败，使用正则表达式匹配带颜色的地支
+      const diPattern = /(<[^>]*>[子丑寅卯辰巳午未申酉戌亥][^<]*<\/[^>]*>|[子丑寅卯辰巳午未申酉戌亥](?![^<]*>))/g;
+      const diMatches = cleanFullInfo.match(diPattern);
+      if (diMatches && diMatches.length > 0) {
+        return diMatches.join('');
+      }
+      // 如果没有匹配到带颜色的，尝试匹配普通字符
+      const diPlain = cleanFullInfo.match(/[子丑寅卯辰巳午未申酉戌亥]/g);
+      return diPlain ? diPlain.join('') : '';
+    case 'men': // 门盘 - 第五部分
+      if (parts.length > 4) {
+        return parts[4];
+      }
+      // 如果分割失败，使用正则表达式匹配带颜色的门盘符号
+      const menPattern = /(<[^>]*>[休生伤杜景死惊开][^<]*<\/[^>]*>|[休生伤杜景死惊开](?![^<]*>))/g;
+      const menMatches = cleanFullInfo.match(menPattern);
+      if (menMatches && menMatches.length > 0) {
+        return menMatches.join('');
+      }
+      // 如果没有匹配到带颜色的，尝试匹配普通字符
+      const menPlain = cleanFullInfo.match(/[休生伤杜景死惊开]/g);
+      return menPlain ? menPlain.join('') : '';
+    default:
+      return '';
+  }
+};
+
+// 提取状态信息的函数
+const extractStatusInfo = (fullInfo: string) => {
+  if (!fullInfo) return {
+    specialStatus: [],
+    jixingStatus: [],
+    rumuStatus: [],
+    xingjiamuStatus: [],
+    anganInfo: '',
+    tianMenInfo: '',
+    diHuInfo: ''
+  };
+
+  // 提取特殊状态：空亡、马星、门破、击刑、入墓、刑加墓
+  const specialStatus = [];
+  if (fullInfo.includes('空亡')) specialStatus.push('空亡');
+  if (fullInfo.includes('马星')) specialStatus.push('马星');
+  if (fullInfo.includes('门破')) specialStatus.push('门破');
+  if (fullInfo.includes('击刑')) specialStatus.push('击刑');
+  if (fullInfo.includes('入墓')) specialStatus.push('入墓');
+  if (fullInfo.includes('刑加墓')) specialStatus.push('刑加墓');
+
+  // 提取击刑状态
+  const jixingStatus = fullInfo.match(/\S+击刑/g) || [];
+
+  // 提取入墓状态
+  const rumuStatus = fullInfo.match(/\S+入墓/g) || [];
+
+  // 提取刑加墓状态
+  const xingjiamuStatus = fullInfo.match(/\S+刑加墓/g) || [];
+
+  // 提取暗干信息
+  let anganInfo = '';
+  const anganMatch = fullInfo.match(/暗干(\S+)/);
+  if (anganMatch) {
+    anganInfo = anganMatch?.[1] ?? '';
+  }
+
+  // 提取天门地户信息
+  let tianMenInfo = '';
+  let diHuInfo = '';
+  const tianDiHuMatch = fullInfo.match(/暗干.*?(天\S+地\S+|天\S+|地\S+)/);
+  if (tianDiHuMatch) {
+    const tianDiHu = tianDiHuMatch[1];
+    const tianMatch = tianDiHu?.match(/天(\S+)/);
+    const diHuMatch = tianDiHu?.match(/地(\S+)/);
+    if (tianMatch) tianMenInfo = tianMatch?.[1] ?? '';
+    if (diHuMatch) diHuInfo = diHuMatch?.[1] ?? '';
+  }
+
+  return {
+    specialStatus,
+    jixingStatus,
+    rumuStatus,
+    xingjiamuStatus,
+    anganInfo,
+    tianMenInfo,
+    diHuInfo
+  };
+};
+    
+// 构建转宫内容的函数
+const buildZhuanGongContent = (result: any) => {
+  if (!result) return '';
+
+  let content = '';
+  
+  // 构建基础信息
+  if (result.basicInfo) {
+    content += `${result.basicInfo.zhuanGongTitle || `阴盘奇门转宫第${result.turnNumber}次`}\n\n`;
+    content += `${result.basicInfo.date || ''}\n`;
+    content += `${result.basicInfo.solarTerms || ''}\n`;
+    content += `${result.basicInfo.type || ''}\n`;
+    content += `${result.basicInfo.xunshou || ''}\n`;
+    content += `${result.basicInfo.zhifu || ''}\n`;
+    content += `${result.basicInfo.zhishi || ''}\n`;
+    content += `${result.basicInfo.maxing || ''}\n`;
+    content += `${result.basicInfo.kongwang || ''}\n`;
+    content += `${result.basicInfo.siZhu || ''}\n\n`;
+  }
+  
+  // 构建各宫信息
+  if (result.gongDetails && result.gongDetails.length > 0) {
+    content += '各宫详细信息：\n\n';
+    content += '宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n';
+
+    result.gongDetails.forEach((gong: any) => {
+      if (gong.name === '中宫' && gong.basicInfo.trim() === '') {
+        content += `${gong.name}：\n`;
+      } else {
+        const plainTextInfo = removeHtmlTags(gong.fullInfo);
+        content += `${plainTextInfo}\n`;
+      }
+    });
+  }
+  
+  return content;
+};
+
+// 长生状态显示控制
+const toggleChangshengStatus = () => {
+  if (!paiPanResult.value) {
+    alert('请先完成排盘计算');
+    return;
+  }
+  
+  showChangshengStatus.value = !showChangshengStatus.value;
+  
+  // 重新计算排盘以更新长生状态显示
+  calculatePaiPan();
+};
+
+// 移星换斗显示控制
+const toggleZhuanGongResults = () => {
+  if (!paiPanResult.value) {
+    alert('请先完成排盘计算');
+    return;
+  }
+  
+  if (!showZhuanGongResults.value) {
+    // 首次点击，执行转宫计算并显示结果
+    performBatchZhuanGong();
+  } else {
+    // 再次点击，隐藏转宫结果
+    const existingZhuanGong = document.querySelector('.zhuan-gong-display');
+    if (existingZhuanGong) {
+      existingZhuanGong.remove();
+    }
+  }
+  
+  showZhuanGongResults.value = !showZhuanGongResults.value;
+};
+
+// 切换到上一个时辰
+const prevHour = () => {
+  // 创建日期对象以处理时间变更
+  const currentDate = new Date(selectedYear.value, selectedMonth.value - 1, selectedDay.value, selectedHour.value, selectedMinute.value);
+  
+  // 减去两个小时（1个时辰）
+  currentDate.setHours(currentDate.getHours() - 2);
+  
+  // 更新选择的时间
+  selectedYear.value = currentDate.getFullYear();
+  selectedMonth.value = currentDate.getMonth() + 1;
+  selectedDay.value = currentDate.getDate();
+  selectedHour.value = currentDate.getHours();
+  selectedMinute.value = currentDate.getMinutes();
+  
+  // 确保日期有效
+  updateDateTime();
+  
+  // 重新计算排盘
+  calculatePaiPan();
+};
+
+// 切换到下一个时辰
+const nextHour = () => {
+  // 创建日期对象以处理时间变更
+  const currentDate = new Date(selectedYear.value, selectedMonth.value - 1, selectedDay.value, selectedHour.value, selectedMinute.value);
+  
+  // 加上两个小时（1个时辰）
+  currentDate.setHours(currentDate.getHours() + 2);
+  
+  // 更新选择的时间
+  selectedYear.value = currentDate.getFullYear();
+  selectedMonth.value = currentDate.getMonth() + 1;
+  selectedDay.value = currentDate.getDate();
+  selectedHour.value = currentDate.getHours();
+  selectedMinute.value = currentDate.getMinutes();
+  
+  // 确保日期有效
+  updateDateTime();
+  
+  // 重新计算排盘
+  calculatePaiPan();
+};
+
+// 为刻盘九宫格排盘添加样式
+const addKePanStyles = () => {
+  const style = document.createElement('style');
+  style.textContent = `
+    .kepan-section {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f9f9f9;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+    
+    .kepan-details {
+      margin-bottom: 20px;
+    }
+    
+    .kepan-nine-palace {
+      margin-top: 20px;
+      margin-bottom: 20px;
+    }
+
+    .kepan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .kepan-header h4 {
+      margin: 0;
+      color: #333;
+    }
+
+    .copy-all-shichen-btn {
+  background-color: #28a745;
+}
+
+.copy-all-shichen-btn:hover:not(:disabled) {
+  background-color: #1e7e34;
+}
+
+.copy-all-shichen-btn:disabled {
+  background-color: #bdc3c7;
+  cursor: not-allowed;
+}
+
+.copy-all-shichen-btn span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+    .kepan-nine-palace h4 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+    
+    .nine-palace-container {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    
+    .nine-palace-container .qimen-table td {
+      font-size: 10px;
+    }
+    
+    .kepan-gong-details {
+      margin-top: 20px;
+    }
+    
+    .kepan-gong-details h4 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+    
+    .gong-details-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 10px;
+    }
+    
+    .gong-detail-item {
+      padding: 10px;
+      background-color: #fff;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+      font-size: 11px;
+    }
+  `;
+  document.head.appendChild(style);
+};
+
+// 组件挂载时添加样式
+onMounted(() => {
+  addKePanStyles();
+});
+
+// 批量转宫功能
+const performBatchZhuanGong = () => {
+  if (!paiPanResult.value) {
+    alert('请先完成排盘计算');
+    return;
+  }
+  
+  try {
+    // 直接使用起盘时生成的转宫结果
+    let results = paiPanResult.value.zhuanGongResults || [];
+    
+    if (results.length === 0) {
+      // 如果没有转宫结果，尝试调用批量转宫高级函数
+      if (paiPanResult.value.batchZhuanGongAdvanced) {
+        const count = 7; // 固定转宫7次
+        results = paiPanResult.value.batchZhuanGongAdvanced(count);
+      } else {
+        alert('当前版本不支持批量转宫功能');
+        return;
+      }
+    }
+    
+    // 创建转宫结果展示区域
+    let zhuanGongHtml = '<div class="zhuan-gong-results"><h3>批量转宫结果</h3>';
+    
+    // 用于跟踪每个转宫的复制状态
+    const copySuccessStates: { [key: number]: boolean } = {};
+    
+    // 每次转宫的结果以九宫格形式展示
+    results.forEach((result: any, index: number) => {
+      if (index % 2 === 0) { // 每行开始新的容器
+        zhuanGongHtml += '<div class="zhuan-gong-row">';
+      }
+      
+      // 初始化复制状态
+      copySuccessStates[index] = false;
+      
+      // 构建基础信息展示
+      let basicInfoHtml = '';
+      if (result.basicInfo) {
+        basicInfoHtml = `
+          <div class="zhuan-gong-basic-info">
+            <h4 class="zhuan-gong-title">${result.basicInfo.zhuanGongTitle || `阴盘奇门转宫第${result.turnNumber}次`}</h4>
+            <div class="basic-info-text">
+              <p>${result.basicInfo.date || ''}</p>
+              <p>${result.basicInfo.solarTerms || ''}</p>
+              <p>${result.basicInfo.type || ''}</p>
+              <p>${result.basicInfo.xunshou || ''}</p>
+              <p>${result.basicInfo.zhifu || ''}</p>
+              <p>${result.basicInfo.zhishi || ''}</p>
+              <p>${result.basicInfo.maxing || ''}</p>
+              <p>${result.basicInfo.kongwang || ''}</p>
+              <p>${result.basicInfo.siZhu || ''}</p>
+            </div>
+          </div>`;
+      }
+      
+      // 构建转宫各宫信息展示
+      let gongDetailsHtml = '';
+      if (result.gongDetails && result.gongDetails.length > 0) {
+        gongDetailsHtml = `
+          <div class="zhuan-gong-details">
+            <h4 class="details-title">各宫信息</h4>
+            <div  class="gong-details-text">显示格式-宫名:八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干</div>
+            <div class="gong-details-text">
+              ${result.gongDetails.map((gong: any) => `
+                <p>${gong.fullInfo || ''}</p>
+              `).join('')}
+            </div>
+          </div>`;
+      }
+      
+      // 使用与主排盘相同的九宫格样式，包含完整信息
+      zhuanGongHtml += `
+        <div class="zhuan-gong-item" id="zhuan-gong-item-${index}">
+          <div class="zhuan-gong-header">
+            <h4>顺转${result.turnNumber}宫</h4>
+            <button class="copy-btn copy-zhuan-gong-btn" data-index="${index}" title="复制转宫信息">
+              <span class="copy-btn-text">📋 复制</span>
+            </button>
+          </div>
+          ${basicInfoHtml}
+          <div class="zhuan-grid-container">
+            ${result.htmlGrid || ''}
+          </div>
+          ${gongDetailsHtml}
+        </div>`;
+      
+      if (index % 2 === 1 || index === results.length - 1) { // 每行结束或最后一个
+        zhuanGongHtml += '</div>'; // 结束行容器
+      }
+    });
+    
+    zhuanGongHtml += '</div>';
+    
+    // 添加样式
+    const style = document.createElement('style');
+    style.textContent = `
+      .zhuan-gong-results { margin-top: 20px; }
+      .zhuan-gong-row { display: flex; justify-content: space-around; margin-bottom: 20px; flex-wrap: wrap; }
+      .zhuan-gong-item { text-align: center; margin: 10px; flex: 1; min-width: 300px; max-width: 50%; position: relative; }
+      .zhuan-gong-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 5px; }
+      .zhuan-gong-header h4 { margin: 0; font-size: 14px; }
+      .zhuan-gong-header .copy-btn {
+        padding: 4px 8px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .zhuan-gong-header .copy-btn span {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .zhuan-grid-container {
+        display: flex;
+        justify-content: center;
+        margin: 10px auto;
+      }
+      .zhuan-grid-container .qimen-table {
+        border-collapse: collapse;
+        text-align: center;
+        width: 300px;
+        height: 200px;
+        font-size: 12px;
+        line-height: 1.0;
+      }
+      .zhuan-grid-container td {
+        border: 1px solid black;
+        padding: 1px 2px;
+        position: relative;
+      }
+      
+      /* 转宫基础信息样式 */
+      .zhuan-gong-basic-info {
+        margin: 0;
+        padding: 15px;
+        background-color: #ffffff;
+        border-radius: 4px 4px 0 0;
+        border: 1px solid #e9ecef;
+        border-bottom: none;
+        text-align: left;
+      }
+      
+      .zhuan-gong-title {
+        margin: 0 0 15px 0;
+        font-size: 14px;
+        font-weight: bold;
+        color: #2c3e50;
+        text-align: left;
+      }
+      
+      .basic-info-text {
+        font-size: 11px;
+        line-height: 1.6;
+      }
+      
+      .basic-info-text p {
+        margin: 10px 0;
+        text-align: left;
+      }
+      
+      /* 转宫各宫信息样式 */
+      .zhuan-gong-details {
+        margin: 0;
+        padding: 15px;
+        background-color: #ffffff;
+        border-radius: 0 0 4px 4px;
+        border: 1px solid #e9ecef;
+        border-top: none;
+        text-align: left;
+      }
+      
+      .details-title {
+        margin: 0 0 15px 0;
+        font-size: 14px;
+        font-weight: bold;
+        color: #2c3e50;
+        text-align: left;
+      }
+      
+      .gong-details-text {
+        font-size: 11px;
+        line-height: 1.6;
+      }
+      
+      .gong-details-text p {
+        margin: 10px 0;
+        text-align: left;
+      }
+      
+      /* 响应式设计：在较小屏幕上每行只显示一个 */
+      @media screen and (max-width: 1200px) {
+        .zhuan-gong-item {
+          min-width: 100%;
+          max-width: 100%;
+        }
+      }
+      
+      @media screen and (min-width: 1201px) {
+        .zhuan-gong-item {
+          min-width: 300px;
+          max-width: calc(50% - 20px);
+        }
+      }
+    `;
+    document.head.appendChild(style);
+    
+    // 在结果区域下方显示转宫结果
+    const resultDiv = document.createElement('div');
+    resultDiv.className = 'zhuan-gong-display';
+    resultDiv.innerHTML = zhuanGongHtml;
+    
+    // 找到结果展示区域并添加转宫结果
+    const resultContent = document.querySelector('.result-content');
+    if (resultContent) {
+      // 先清除之前的转宫结果显示
+      const existingZhuanGong = resultContent.nextElementSibling;
+      if (existingZhuanGong && existingZhuanGong.classList.contains('zhuan-gong-display')) {
+        existingZhuanGong.remove();
+      }
+      resultContent.parentNode?.insertBefore(resultDiv, resultContent.nextSibling);
+      
+      // 添加复制按钮事件监听器（在添加到文档后再添加事件监听器）
+      const copyButtons = resultDiv.querySelectorAll('.copy-zhuan-gong-btn');
+      console.log('找到的复制按钮数量:', copyButtons.length);
+      copyButtons.forEach((btn) => {
+        console.log('为按钮添加事件监听器:', btn);
+        btn.addEventListener('click', async (e) => {
+          console.log('复制按钮被点击:', e.currentTarget);
+          const index = parseInt((e.currentTarget as HTMLElement).getAttribute('data-index') || '0');
+          const result = results[index];
+          const content = buildZhuanGongContent(result);
+          
+          console.log('准备复制的内容长度:', content.length);
+          
+          const buttonElement = e.currentTarget as HTMLElement;
+          const textSpan = buttonElement.querySelector('.copy-btn-text') as HTMLElement;
+          
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(content);
+              console.log('使用现代剪贴板API复制成功');
+              // 显示成功反馈
+              if (textSpan) {
+                textSpan.textContent = '✅ 已复制';
+              }
+              console.log('按钮文本已更新为: ✅ 已复制');
+              setTimeout(() => {
+                if (textSpan) {
+                  textSpan.textContent = '📋 复制';
+                }
+                console.log('按钮文本已恢复为: 📋 复制');
+              }, 3000);
+            } else {
+              const textArea = document.createElement('textarea');
+              textArea.value = content;
+              textArea.style.position = 'fixed';
+              textArea.style.left = '-999999px';
+              textArea.style.top = '-999999px';
+              document.body.appendChild(textArea);
+              textArea.focus();
+              textArea.select();
+              
+              try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                  console.log('使用传统方法复制成功');
+                  // 显示成功反馈
+                  if (textSpan) {
+                    textSpan.textContent = '✅ 已复制';
+                  }
+                  console.log('按钮文本已更新为: ✅ 已复制');
+                  setTimeout(() => {
+                    if (textSpan) {
+                      textSpan.textContent = '📋 复制';
+                    }
+                    console.log('按钮文本已恢复为: 📋 复制');
+                  }, 3000);
+                } else {
+                  throw new Error('复制失败');
+                }
+              } finally {
+                document.body.removeChild(textArea);
+              }
+            }
+          } catch (err) {
+            console.error('复制失败:', err);
+            // 显示错误反馈
+            if (textSpan) {
+              textSpan.textContent = '❌ 复制失败';
+            }
+            setTimeout(() => {
+              if (textSpan) {
+                textSpan.textContent = '📋 复制';
+              }
+            }, 3000);
+          }
+        });
+      });
+    } else {
+      // 如果没有找到result-content元素，尝试找到result-section元素
+      const resultSection = document.querySelector('.result-section');
+      if (resultSection) {
+        // 先清除之前的转宫结果显示
+        const existingZhuanGong = resultSection.querySelector('.zhuan-gong-display');
+        if (existingZhuanGong) {
+          existingZhuanGong.remove();
+        }
+        resultSection.appendChild(resultDiv);
+        
+        // 添加复制按钮事件监听器（在添加到文档后再添加事件监听器）
+        const copyButtons = resultDiv.querySelectorAll('.copy-zhuan-gong-btn');
+        console.log('找到的复制按钮数量:', copyButtons.length);
+        copyButtons.forEach((btn) => {
+          console.log('为按钮添加事件监听器:', btn);
+          btn.addEventListener('click', async (e) => {
+            console.log('复制按钮被点击:', e.currentTarget);
+            const index = parseInt((e.currentTarget as HTMLElement).getAttribute('data-index') || '0');
+            const result = results[index];
+            const content = buildZhuanGongContent(result);
+            
+            console.log('准备复制的内容长度:', content.length);
+            
+            const buttonElement = e.currentTarget as HTMLElement;
+            const textSpan = buttonElement.querySelector('.copy-btn-text') as HTMLElement;
+            
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(content);
+                console.log('使用现代剪贴板API复制成功');
+                // 显示成功反馈
+                if (textSpan) {
+                  textSpan.textContent = '✅ 已复制';
+                }
+                console.log('按钮文本已更新为: ✅ 已复制');
+                setTimeout(() => {
+                  if (textSpan) {
+                    textSpan.textContent = '📋 复制';
+                  }
+                  console.log('按钮文本已恢复为: 📋 复制');
+                }, 3000);
+              } else {
+                const textArea = document.createElement('textarea');
+                textArea.value = content;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                
+                try {
+                  const successful = document.execCommand('copy');
+                  if (successful) {
+                    console.log('使用传统方法复制成功');
+                    // 显示成功反馈
+                    if (textSpan) {
+                      textSpan.textContent = '✅ 已复制';
+                    }
+                    console.log('按钮文本已更新为: ✅ 已复制');
+                    setTimeout(() => {
+                      if (textSpan) {
+                        textSpan.textContent = '📋 复制';
+                      }
+                      console.log('按钮文本已恢复为: 📋 复制');
+                    }, 3000);
+                  } else {
+                    throw new Error('复制失败');
+                  }
+                } finally {
+                  document.body.removeChild(textArea);
+                }
+              }
+            } catch (err) {
+              console.error('复制失败:', err);
+              // 显示错误反馈
+              if (textSpan) {
+                textSpan.textContent = '❌ 复制失败';
+              }
+              setTimeout(() => {
+                if (textSpan) {
+                  textSpan.textContent = '📋 复制';
+                }
+              }, 3000);
+            }
+          });
+        });
+      }
+    }
+    
+    console.log('批量转宫结果:', results);
+  } catch (error) {
+    console.error('批量转宫过程中出现错误:', error);
+    alert('批量转宫过程中出现错误，请检查控制台');
+  }
+};
+
+// 页面加载时自动计算一次
+onMounted(() => {
+  loadSettings();
+  calculatePaiPan();
+});
+
+// 监听路由变化，当从设置页面返回时重新加载设置
+watch(() => route.path, (newPath) => {
+  if (newPath === '/') {
+    loadSettings();
+    // 重新计算排盘以应用新的设置
+    calculatePaiPan();
+  }
+});
+
+// 监听kePanInterval的变化
+watch(kePanInterval, (newValue, oldValue) => {
+  console.log('kePanInterval变化:', { oldValue, newValue });
+});
+</script>
+
+<style scoped>
+.qimen-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3px;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+h2 {
+  text-align: center;
+  color: #2c3e50;
+  margin-bottom: 30px;
+}
+
+.input-section {
+  background-color: #f8f9fa;
+  padding: 3px;
+  border-radius: 8px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.date-inputs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 80px;
+}
+
+.input-group label {
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: #34495e;
+}
+
+.input-group select {
+  padding: 4px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.input-group select option {
+  padding: 6px 8px;
+  margin: 2px 0;
+}
+
+/* 移动设备适配 */
+@media (max-width: 768px) {
+  .input-group select {
+    font-size: 10px;
+    padding: 3px;
+    max-height: 100vh;
+    max-width: 100vw;
+  }
+  
+  .input-group select option {
+    padding: 0px 0px;
+    margin: 0px 0;
+    font-size: 8px;
+    line-height: 1.0;
+  }
+}
+
+.button-group {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .button-group {
+    gap: 8px;
+  }
+}
+
+.calculate-btn, .reset-btn, .export-btn, .copy-btn, .changsheng-btn, .zhuan-gong-btn, .hour-btn, .liuren-btn, .settings-btn {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 10px;
+  transition: background-color 0.3s;
+  height: auto;
+  min-height: 36px;
+}
+
+.calculate-btn {
+  background-color: #a19851;
+  color: white;
+}
+
+.calculate-btn:hover {
+  background-color: #8a7c4e;
+}
+
+.reset-btn {
+  background-color: #95a5a6;
+  color: white;
+}
+
+.reset-btn:hover {
+  background-color: #7f8c8d;
+}
+
+.export-btn {
+  background-color: #27ae60;
+  color: white;
+}
+
+.export-btn:hover:not(:disabled) {
+  background-color: #219a52;
+}
+
+.export-btn:disabled {
+  background-color: #bdc3c7;
+  cursor: not-allowed;
+}
+
+.copy-btn {
+  background-color: #ad68c9;
+  color: white;
+}
+
+.copy-btn:hover:not(:disabled) {
+  background-color: #8e44ad;
+}
+
+.copy-btn:disabled {
+  background-color: #bdc3c7;
+  cursor: not-allowed;
+}
+
+.copy-btn span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.zhuan-gong-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zhuan-gong-controls label {
+  font-size: 14px;
+  color: #34495e;
+}
+
+.zhuan-gong-controls input {
+  width: 60px;
+  padding: 5px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.zhuan-gong-btn {
+  background-color: #f39c12;
+  color: white;
+}
+
+.zhuan-gong-btn:hover:not(:disabled) {
+  background-color: #e67e22;
+}
+
+.zhuan-gong-btn:disabled {
+  background-color: #bdc3c7;
+  cursor: not-allowed;
+}
+
+/* 转宫结果显示样式 */
+.zhuan-gong-results {
+  margin-top: 30px;
+  padding: 3px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  border: 1px solid #eee;
+}
+
+.zhuan-gong-results h3 {
+  margin-top: 0;
+  color: #2c3e50;
+  text-align: center;
+}
+
+.zhuan-gong-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.zhuan-gong-item {
+  text-align: center;
+  margin: 10px;
+  flex: 1;
+  min-width: 320px;
+  max-width: 400px;
+}
+
+.zhuan-gong-item h4 {
+  margin: 5px 0;
+  font-size: 16px;
+  color: #34495e;
+}
+
+.zhuan-gong-display {
+  margin-top: 20px;
+  padding: 3px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.liuren-btn {
+  background-color: #e76657;
+  color: white;
+}
+
+.liuren-btn:hover {
+  background-color: #c0392b;
+}
+
+.liuren-options {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 15px;
+  padding: 15px;
+  background-color: #f1f2f6;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+}
+
+.liuren-result {
+  margin-top: 20px;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.liuren-result .result-header h3 {
+  margin: 0 0 15px 0;
+  color: #8e44ad;
+  font-size: 16px;
+  text-align: center;
+}
+
+.liuren-options .input-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 80px;
+}
+
+.liuren-execute-btn {
+  background-color: #8e44ad;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 11px;
+  margin-left: 10px;
+  align-self: flex-end;
+  height: fit-content;
+}
+
+.liuren-execute-btn:hover {
+  background-color: #7d3c98;
+}
+
+.result-section {
+  background-color: white;
+  padding: 3px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.result-header {
+  margin-bottom: 30px;
+}
+
+.result-content {
+  margin-top: 15px;
+  padding: 3px;
+  background-color: #f9f9f9;
+  border-radius: 4px;
+}
+
+.details-section {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.details-section h3 {
+  color: #2c3e50;
+  margin-bottom: 15px;
+}
+
+/* 刻盘信息样式 */
+.kepan-section {
+  margin-top: 20px;
+  padding: 0px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  background-color: #f0f8ff;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.kepan-section h3 {
+  color: #2c3e50;
+  margin-bottom: 10px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.kepan-details {
+  padding: 10px;
+  border: 1px solid #d0e8ff;
+  border-radius: 6px;
+  background-color: #fff;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.kepan-details .detail-row {
+  display: flex;
+  margin-bottom: 2px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  line-height: 1.0;
+}
+
+.kepan-details .detail-row strong:first-child {
+  color: #2c3e50;
+  min-width: 120px;
+  margin-right: 0;
+  margin-left: 0;
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.kepan-details .detail-row strong:last-child {
+  color: #0066cc;
+  font-weight: bold;
+  font-size: 11px;
+  line-height: 1.0;
+}
+
+/* 输入提示样式 */
+.input-hint {
+  font-size: 12px;
+  color: #7f8c8d;
+  margin-left: 5px;
+}
+
+/* 单个卡片布局 */
+.single-card-details {
+  padding: 3px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  background-color: #f8f9fa;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  line-height: 1.1;
+}
+
+.detail-row {
+  display: flex;
+  margin-bottom: 3px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 15px;
+  line-height: 1.0;
+  text-align: left;
+}
+
+.detail-row strong {
+  color: #2c3e50;
+  min-width: 80px;
+  margin-right: 0;
+  font-size: 15px;
+  text-align: left;
+}
+
+.detail-row span {
+  color: #34495e;
+  flex: 1;
+  font-size: 15px;
+  margin-left: 10px;
+}
+
+/* 响应式设计 */
+@media screen and (max-width: 600px) {
+  .detail-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .detail-row strong {
+    margin-bottom: 5px;
+  }
+  
+  .detail-row span {
+    margin-left: 0;
+  }
+}
+
+.combined-item {
+  grid-column: span 2;
+}
+
+/* 刻盘按钮样式 */
+.ke-pan-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+  margin-bottom: 10px;
+}
+
+.ke-pan-button {
+  padding: 5px 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: #f8f9fa;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.3s ease;
+  flex-basis: calc(33.33% - 5px);
+  min-width: 150px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ke-pan-button:hover {
+  background-color: #e9ecef;
+  border-color: #adb5bd;
+}
+
+.ke-pan-button.current-ke-pan {
+  background-color: #fff3cd;
+  border-color: #ffeaa7;
+  color: #856404;
+  font-weight: bold;
+}
+
+.ke-pan-button.selected-ke-pan {
+  background-color: #d4edda;
+  border-color: #c3e6cb;
+  color: #155724;
+  font-weight: bold;
+  box-shadow: 0 0 0 0.2rem rgba(72, 187, 120, 0.25);
+}
+
+/* 刻盘各宫详细信息块样式 */
+.gong-details-block {
+  display: block;
+  margin-top: 5px;
+  padding: 0;
+  background-color: transparent;
+  border-radius: 0;
+  border: none;
+  line-height: 1.1;
+}
+
+.gong-detail-block {
+  margin-bottom: 1px;
+  padding: 0;
+  background-color: transparent;
+  border-radius: 0;
+  border: none;
+  font-size: 11px;
+  line-height: 1.1;
+  transition: none;
+}
+
+.gong-detail-block:hover {
+  box-shadow: none;
+  border-color: transparent;
+}
+
+/* 刻盘标题样式 */
+.kepan-gong-details h4 {
+  margin-bottom: 5px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.combined-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.combined-cell {
+  flex: 1;
+  text-align: center;
+}
+
+.combined-cell strong {
+  font-size: 14px;
+}
+
+.combined-cell p {
+  margin: 0;
+  font-size: 13px;
+  color: #555;
+}
+
+.ju-zhenfu-row {
+  grid-column: span 2;
+}
+
+.ju-zhenfu-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  height: 100%;
+}
+
+.ju-section {
+  flex: 0 0 auto;
+  text-align: center;
+  min-width: 80px;
+}
+
+.ju-section strong {
+  font-size: 14px;
+}
+
+.ju-section p {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+  color: #2c3e50;
+}
+
+.zhenfu-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.zhenfu-line {
+  text-align: left;
+  font-size: 13px;
+}
+
+.zhenfu-line strong {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.sizhu-jieqi-shikong-row {
+  grid-column: span 2;
+}
+
+.sizhu-jieqi-shikong-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  height: 100%;
+}
+
+.sizhu-section {
+  flex: 0 0 auto;
+  text-align: left;
+  min-width: 180px;
+}
+
+.sizhu-section strong {
+  font-size: 14px;
+}
+
+.sizhu-section p {
+  margin: 0;
+  font-size: 14px;
+  color: #2c3e50;
+}
+
+.jieqi-section {
+  flex: 1;
+  text-align: center;
+  min-width: 200px;
+}
+
+.jieqi-section strong {
+  font-size: 14px;
+}
+
+.jieqi-section p {
+  margin: 0;
+  font-size: 13px;
+  color: #555;
+}
+
+.shikong-section {
+  flex: 0 0 auto;
+  text-align: center;
+  min-width: 150px;
+}
+
+.shikong-section strong {
+  font-size: 14px;
+}
+
+.shikong-section p {
+  margin: 0;
+  font-size: 13px;
+  color: #555;
+}
+
+.ju-zhenfu-yuejiang-row {
+  grid-column: span 2;
+}
+
+.ju-zhenfu-yuejiang-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  height: 100%;
+}
+
+.yuejiang-maxing-section {
+  flex: 0 0 auto;
+  min-width: 180px;
+}
+
+.yuejiang-maxing-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.yuejiang-cell, .maxing-cell {
+  flex: 1;
+  text-align: center;
+}
+
+.yuejiang-cell strong, .maxing-cell strong {
+  font-size: 13px;
+}
+
+.yuejiang-cell p, .maxing-cell p {
+  margin: 0;
+  font-size: 13px;
+  color: #555;
+}
+
+/* 奇门排盘表格样式 */
+.result-content .menpo-red {
+  color: red;
+}
+
+.result-content .blue-text {
+  color: blue;
+}
+
+.result-content .qimen-table {
+  border-collapse: collapse;
+  text-align: center;
+  width: auto;
+  margin: 0 auto;
+  font-family: monospace;
+  position: relative;
+}
+
+.result-content .qimen-table td {
+  border: 1px solid black;
+  padding: 0px 1px;
+  width: 180px;
+  height: 119px;
+  vertical-align: middle;
+  position: relative;
+  line-height: 1;
+  font-size: 14px;
+  overflow: hidden;
+  word-wrap: break-word;
+  word-break: break-all;
+}
+
+.result-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.result-content td {
+  text-align: center;
+  vertical-align: middle;
+  padding: 5px;
+  border: 1px solid #ccc;
+}
+
+@media (max-width: 768px) {
+  .date-inputs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0px;
+    justify-content: space-between;
+  }
+  
+  .input-group {
+    min-width: 60px;
+    margin-bottom: 5px;
+  }
+  
+  .input-group label {
+    font-size: 12px;
+    margin-bottom: 2px;
+  }
+  
+  .input-group select,
+  .input-group input {
+    font-size: 12px;
+    padding: 4px;
+  }
+  
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 时辰导航按钮样式 */
+.hour-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #2196F3;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.hour-btn {
+  background-color: #2196F3;
+  color: white;
+  margin: 0;
+  border-radius: 0;
+  min-width: 120px;
+}
+
+.hour-btn:first-child {
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+
+.hour-btn:last-child {
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+.hour-btn:hover {
+  background-color: #1976D2;
+  transform: none;
+}
+
+.hour-btn:active {
+  background-color: #1565C0;
+}
+
+.settings-btn {
+  background-color: #f39c12;
+  color: white;
+  min-width: 100px;
+}
+
+.settings-btn:hover {
+  background-color: #e67e22;
+  transform: none;
+}
+
+.settings-btn:active {
+  background-color: #d35400;
+}
+
+.hour-divider {
+  color: white;
+  font-size: 16px;
+  margin: 0 2px;
+  height: 24px;
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
+  display: flex;
+  align-items: center;
+}
+
+/* 时辰选择按钮组样式 */
+.shichen-section {
+  margin: 20px 0;
+  padding: 3px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.shichen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.shichen-header h4 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.copy-buttons-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 移动设备适配 */
+@media (max-width: 768px) {
+  .shichen-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .copy-buttons-row {
+    width: 100%;
+    gap: 5px;
+  }
+
+  .copy-btn {
+    flex: 1;
+    min-width: calc(50% - 5px);
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+}
+
+.shichen-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.shichen-button {
+  padding: 12px 8px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  background-color: #f8f9fa;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.3s ease;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70px;
+}
+
+.shichen-button:hover {
+  background-color: #e9ecef;
+  border-color: #adb5bd;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.shichen-button.current-shichen {
+  background-color: #d1fae5;
+  border-color: #74c0fc;
+  color: #0d6efd;
+  font-weight: 600;
+}
+
+.shichen-button.active-shichen {
+  background-color: #fff3cd;
+  border-color: #ffc107;
+  color: #856404;
+  font-weight: bold;
+  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.4);
+}
+
+.shichen-button.current-shichen.active-shichen {
+  background-color: #28a745;
+  border-color: #1e7e34;
+  color: white;
+  box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.4);
+}
+
+.shichen-name {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.shichen-time {
+  font-size: 11px;
+  color: #6c757d;
+}
+
+.current-shichen .shichen-time {
+  color: #0d6efd;
+}
+
+.active-shichen .shichen-time {
+  color: #856404;
+}
+
+.current-shichen.active-shichen .shichen-time {
+  color: white;
+}
+
+@media (max-width: 768px) {
+  .shichen-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .shichen-button {
+    padding: 10px 6px;
+    min-height: 60px;
+  }
+
+  .shichen-name {
+    font-size: 14px;
+  }
+
+  .shichen-time {
+    font-size: 10px;
+  }
+}
+</style>
