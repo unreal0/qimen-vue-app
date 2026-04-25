@@ -91,27 +91,27 @@ function get宫位地支(gongIndex: number): string {
 function calculateChangshengStatus(tiangan: string, gongIndex: number, isYangDun: boolean): string {
   // 十二长生状态顺序
   const changshengOrder = ['生', '沐', '冠', '临', '旺', '衰', '病', '死', '墓', '绝', '胎', '养'];
-  
+
   // 地支顺序（顺时针）
   const diOrder = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
-  
+
   // 1. 确定天干的长生位
   const changshengPosition = getTianganChangshengPosition(tiangan);
   if (!changshengPosition) return '';
-  
+
   // 2. 确定排列方向
   const isYang = isYangTiangan(tiangan);
-  
+
   // 3. 确定宫位对应的地支
   const gongDi = get宫位地支(gongIndex);
   if (!gongDi) return '';
-  
+
   // 4. 计算长生状态
   const changshengIndex = diOrder.indexOf(changshengPosition);
   const gongDiIndex = diOrder.indexOf(gongDi);
-  
+
   if (changshengIndex === -1 || gongDiIndex === -1) return '';
-  
+
   // 阳干顺时针排列，阴干逆时针排列
   let statusIndex: number;
   if (isYang) {
@@ -121,7 +121,7 @@ function calculateChangshengStatus(tiangan: string, gongIndex: number, isYangDun
     // 阴干逆时针
     statusIndex = (changshengIndex - gongDiIndex + 12) % 12;
   }
-  
+
   return changshengOrder[statusIndex] || '';
 }
 const digan: (string | number | undefined)[] = new Array(10);
@@ -159,12 +159,12 @@ function getLunarDate(y: number, m: number, d: number): string {
   const lunarDays = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
                     '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
                     '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
-  
+
   // 简化计算，这里假设m月d日对应农历m月d日
   // 实际项目中应该使用完整的农历算法
   const lunarMonth = lunarMonths[(m - 1) % 12];
   const lunarDay = lunarDays[(d - 1) % 30];
-  
+
   return lunarMonth + '月' + lunarDay;
 }
 
@@ -179,23 +179,23 @@ function extractGanWithColor(htmlContent: string, colorCode: string): string | n
   if (!htmlContent || !htmlContent.includes(colorCode)) {
     return null;
   }
-  
+
   // 使用正则表达式提取带有指定颜色的天干
   const regex = new RegExp(`<span[^>]*style=["'][^"']*${colorCode}[^"']*["'][^>]*>([^<]+)<\/span>`, 'g');
   const matches: string[] = [];
   let match: RegExpExecArray | null;
-  
+
   while ((match = regex.exec(htmlContent)) !== null) {
     if (match[1]) {
       matches.push(match[1] as string);
     }
   }
-  
+
   // 如果没有找到具体标记的天干，返回null
   if (matches.length === 0) {
     return null;
   }
-  
+
   // 返回找到的第一个有颜色标记的天干
   return matches[0] as string;
 }
@@ -229,15 +229,15 @@ export function cyclical(num: number): string {
 // 将天干地支转换为数字序号
 function cyclicalToNumber(ganZhi: string): number {
   if (!ganZhi || ganZhi.length < 2) return 0;
-  
+
   const gan = ganZhi.substring(0, 1);
   const zhi = ganZhi.substring(1, 2);
-  
+
   const ganIndex = Gan.indexOf(gan as string);
   const zhiIndex = Zhi.indexOf(zhi as string);
-  
+
   if (ganIndex === -1 || zhiIndex === -1) return 0;
-  
+
   // 根据甲子循环计算序号
   // 甲子为0, 乙丑为1, ..., 癸亥为59
   // 由于天干10个循环，地支12个循环，最小公倍数为60
@@ -331,11 +331,9 @@ export function cDay(d: number): string {
     case 20:
       s = '二十';
       break;
-      break;  // 保持原样，与JS一致
     case 30:
       s = '三十';
       break;
-      break;  // 保持原样，与JS一致
     default:
       const tensIndex = Math.floor(d / 10);
       const unitsIndex = d % 10;
@@ -374,7 +372,7 @@ export function intw(v: number): number {
 // 奇门排盘算法主函数
 export function paipanAlgorithm(year: number, month: number, day: number, hour: number, minute: number = 0, customJu: number = -1, useSolarTime: boolean = false, timeOffset: number = 0, showTianDiHu: boolean = true, showChangshengStatus: boolean = false): any {
   let Today = new Date(year, month - 1, day, hour, minute, 0);
-  
+
   // 如果启用真太阳时和时差调整
   if (useSolarTime || timeOffset !== 0) {
     // 添加时差偏移（单位：分钟）
@@ -383,7 +381,7 @@ export function paipanAlgorithm(year: number, month: number, day: number, hour: 
   let s = `公历 :${strDate(Today)}<br> `;
 
   let lY: number, lM: number, lD: number, lL: boolean, cY: number, cM: number, cD: number;
-  
+
   // 检查是否为子时，在奇门遁甲中子时有特殊处理
   // 23时处理：23时变为第二天的0时
   if (Today.getHours() === 23) {
@@ -393,19 +391,19 @@ export function paipanAlgorithm(year: number, month: number, day: number, hour: 
   // 根据基准数据验证，为了与JavaScript原版保持一致，
   // 在某些特定情况下（如0时）可能需要调整日期
   // 使农历计算结果与权威版本匹配
-  
+
   const lDObj = Lunar.fromDate(Today); // 使用lunar-typescript库获取农历信息
   lY = lDObj.getYear(); // 农历年
   lM = lDObj.getMonth(); // 农历月
   lD = lDObj.getDay(); // 农历日
   lL = typeof (lDObj as any).isLeapMonth === 'function' ? (lDObj as any).isLeapMonth() : false; // 农历是否闰月
-  
+
   // 获取干支信息
   // 注意：年柱需要按照立春计算，而不是农历年
   const cY_str = getYearGanZhiByLiChun(Today); // 基于立春的干支年
   const cM_str = lDObj.getMonthInGanZhi(); // 干支月
   const cD_str = lDObj.getDayInGanZhi(); // 干支日
-  
+
   // 计算干支序号
   cY = cyclicalToNumber(cY_str);
   cM = cyclicalToNumber(cM_str);
@@ -426,7 +424,7 @@ export function paipanAlgorithm(year: number, month: number, day: number, hour: 
   let tmp1 = GetTerm(Today);
   if (tmp1 > 23) tmp1 = 0;  // 根据JavaScript原版算法添加的边界检查
   const tmp2 = tmp1 === 0 ? 23 : tmp1 - 1;
-  
+
   // 根据节气判断阴阳遁
   // 冬至後至夏至前為陽遁，夏至後至冬至前為陰遁
   // 22(冬至) -> 11(夏至) 为阳遁范围
@@ -443,10 +441,10 @@ export function paipanAlgorithm(year: number, month: number, day: number, hour: 
 
   const yearZhiIndex = getYearZhiIndexByLiChun(Today);
   let ju = yearZhiIndex + v + lD + (hCyl % 12 + 1);
-  
+
   ju = ju % 9;
   if (ju === 0) ju = 9;
-  
+
   // 根据节气索引判断阴阳遁
   let yy: string;
   if (tmp2 >= 11 && tmp2 < 23) {
@@ -475,26 +473,26 @@ export function paipanAlgorithm(year: number, month: number, day: number, hour: 
 // 排盘剩余部分
 export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, lD: number, initialOutput: string, isCustom: boolean, cY: number, cM: number, cD: number, solarTerms1: string, solarTerms2: string, year: number, month: number, day: number, hour: number, minute: number, lY: number, lM: number, showTianDiHu: boolean = true, showChangshengStatus: boolean = false): any {
   let s = initialOutput;
-  
+
   // 查旬首 马星 旬空
   // 修正旬空（空亡）算法，使其与阴盘奇门JS算法完全一致
   let xunshou = hCyl % 60;
   xunshou = Math.floor(xunshou / 10) * 10;
-  
+
   // 计算旬空：采用与JS算法相同的数学计算方法
   // JS算法：xunkong1=(xunshou+10)%12; xunkong2=(xunshou+11)%12;
   const xunkong1 = (xunshou + 10) % 12;
   const xunkong2 = (xunshou + 11) % 12;
-  
+
   const xunma = (xunshou + 3) % 12;
   const maxing = YiMa[hCyl % 4];
-  
+
   const maw = Array(12).fill("　");
   const yiMaIndex = YiMa[hCyl % 4];
   if (yiMaIndex !== undefined && yiMaIndex >= 0 && yiMaIndex < 12) {
     maw[yiMaIndex] = "<font color=#ff0000>马</font>";
   }
-  
+
   const kong = Array(10).fill("　");
   const zhi2gong1 = zhi2gong[xunkong1];
   const zhi2gong2 = zhi2gong[xunkong2];
@@ -504,9 +502,9 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   if (zhi2gong2 !== undefined && zhi2gong2 >= 0 && zhi2gong2 < 10) {
     kong[zhi2gong2] = "<font color=#000080>◎</font>";
   }
-  
+
   const dg = Math.floor(xunshou / 10) + 4;
-  
+
   // 初始化数组
   const tiangan = Array(10).fill("");
   const digan = Array(10).fill("");
@@ -514,11 +512,11 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   const menpan = Array(10).fill("");
   const xinpan = Array(10).fill("");
   const shenpan = Array(10).fill("");
-  
+
   // 排地盘
   let dgg = 0; // 旬首落宫
   let sgg = 0; // 时干落宫
-  
+
   for (let i = 0; i < 9; i++) {
     let g;
     if (yy === "阴") {
@@ -528,7 +526,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     }
     if (g > 9) g -= 9;
     if (g < 1) g += 9;
-    
+
     const liuyiValue = liuyi[i + 1];
     if (liuyiValue !== undefined && liuyiValue >= 0 && liuyiValue < Gan.length) {
       digan[g] = Gan[liuyiValue] + "　";
@@ -552,7 +550,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   const fzhuanDggVal = fzhuan[dgg] || 0;
   let ZhiFu = xing[fzhuanDggVal] || "";
   if (dgg === 5) ZhiFu = "禽";
-  
+
   const ZhiShi = men[fzhuanDggVal] || "";
 
   let mgg: number;
@@ -651,7 +649,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     } else {
       v_calc = hCyl % 10;
     }
-    
+
     let j;
     for (j = 1; j < 10; j++) {
       if (v_calc === liuyi[j]) break;
@@ -662,7 +660,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     } else {
       v_calc = j + 4;
     }
-    
+
     for (let i = 1; i < 10; i++) {
       let g;
       if (yy === "阳") {
@@ -685,7 +683,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
 
       if (yy === "阳") v_calc = j - 4;
       else v_calc = j + 4;
-      
+
       for (let i = 1; i < 10; i++) {
         let g;
         if (yy === "阳") {
@@ -702,7 +700,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
 
     angan[2] = angan[2].substring(0, 1) + angan[5].substring(0, 1);
     angan[5] = "　";
-    
+
     // 为巽宫（宫位索引4）添加双暗干处理
     if (angan[4] && angan[4].length > 1 && angan[4].includes("　")) {
       angan[4] = angan[4].replace(/\s/g, ''); // 清理空格
@@ -711,18 +709,18 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
 
   // 计算天门地户
   const dihustr = ["建","除","满","平","定","执","破","危","成","收","开","闭"];
-  
+
   // 清空天门地户数组
   for (let i = 0; i < 12; i++) {
     if (tianmen && i < tianmen.length) tianmen[i] = undefined;
     if (dihu && i < dihu.length) dihu[i] = undefined;
   }
-  
+
   // 计算天门：根据月将和时柱来确定位置
   for (let i = 0; i < 12; i++) {
     const k = (jiang + 12 - i) % 12;
     const index = (hCyl + i) % 12;
-    
+
     if (tianmen && index >= 0 && index < tianmen.length) {
       tianmen[index] = tianmenshen[k];
       // 特殊标记：太乙、传送、小吉位置加深色
@@ -731,11 +729,11 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       }
     }
   }
-  
+
   // 计算地户：根据时柱循环来确定位置
   for (let i = 0; i < 12; i++) {
     const index = (hCyl + i) % 12;
-    
+
     if (dihu && index >= 0 && index < dihu.length) {
       // 每三个中的第二个为深色（除、危、收）
       if ((i % 3) === 1) {
@@ -745,23 +743,23 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       }
     }
   }
-  
+
   // 将天门地户信息映射到九宫
   // 根据九宫飞星排法，需要将天门地户信息映射到对应的宫位
   // 使用地支与宫位的对应关系来映射
   // 每个宫位可能有多个地支，因此需要累积天门地户信息
   // 为了按配对显示（如"天罡定 太乙执"），我们需要将天门和地户信息组合
   const tianmenDihuGong = Array(10).fill(undefined);
-  
+
   // 根据地支对应的宫位来设置天门地户配对
   for (let i = 0; i < 12; i++) {
     const gongIndex = zhi2gong[i]; // 通过地支映射到宫位
     if (gongIndex !== undefined && typeof gongIndex === 'number' && gongIndex >= 1 && gongIndex <= 9) {
       const index = gongIndex as number;
-      
+
       // 获取当前地支
       const currentZhi = Zhi[i];
-      
+
       // 将天门和地户信息配对组合，添加地支
       let pairedInfo = '';
       if (tianmen[i]) {
@@ -772,7 +770,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       if (dihu[i]) {
         pairedInfo += dihu[i];
       }
-      
+
       if (pairedInfo) {
         if (tianmenDihuGong[index]) {
           // 累积多个配对信息，用空格分隔
@@ -783,7 +781,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       }
     }
   }
-  
+
   // 将宫位对应的天门地户配对信息复制回原数组（用于九宫格显示）
   for (let i = 1; i <= 9; i++) {
     // 将配对信息同时赋给tianmen，这样可以在九星后显示完整的配对信息
@@ -841,7 +839,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     if (gan && gan.length > 0) {
       const isJiXing = jiXingRules[gan]?.includes(i) || false;
       const isRuMu = ruMuRules[gan]?.includes(i) || false;
-      
+
       // 优先检测刑加墓
       if (isJiXing && isRuMu) {
         tempTg1[i] = `<span style='color:#0000FF'>${gan}</span>`;
@@ -859,7 +857,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     if (gan && gan.length > 0) {
       const isJiXing = jiXingRules[gan]?.includes(i) || false;
       const isRuMu = ruMuRules[gan]?.includes(i) || false;
-      
+
       // 优先检测刑加墓
       if (isJiXing && isRuMu) {
         tempTg2[i] = `<span style='color:#0000FF'>${gan}</span>`;
@@ -870,7 +868,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       }
     }
   }
-  
+
   // 旬首入墓处理 - 天盘（优先级高于击刑，低于刑加墓）
   // 正确的旬首入墓逻辑：旬首天干落入其墓库宫
   // 甲的墓库宫是坤宫（宫位2）
@@ -882,7 +880,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   if (xunshouGan === '甲' && !tempTg2[2].includes('color:#0000FF')) {
     tempTg2[2] = "<span style='color:#F39B17'>" + tg2[2] + "</span>";
   }
-  
+
   // 击刑且入墓处理旬首情况
   // 只有当旬首天干入墓且天盘天干构成击刑时，才标记为刑加墓
   if (xunshouGan === '甲' && (tg1[2] === "己") && !tempTg1[2].includes('color:#0000FF')) {
@@ -892,12 +890,12 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   if (xunshouGan === '甲' && (tg2[2] === "己") && !tempTg2[2].includes('color:#0000FF')) {
     tempTg2[2] = "<span style='color:#0000FF'>" + tg2[2] + "</span>";
   }
-  
+
   // 更新最终值
   tg1[1] = tempTg1[1]; tg1[2] = tempTg1[2]; tg1[3] = tempTg1[3]; tg1[4] = tempTg1[4]; tg1[5] = tempTg1[5]; tg1[6] = tempTg1[6]; tg1[7] = tempTg1[7]; tg1[8] = tempTg1[8]; tg1[9] = tempTg1[9];
   tg2[1] = tempTg2[1]; tg2[2] = tempTg2[2]; tg2[3] = tempTg2[3]; tg2[4] = tempTg2[4]; tg2[5] = tempTg2[5]; tg2[6] = tempTg2[6]; tg2[7] = tempTg2[7]; tg2[8] = tempTg2[8]; tg2[9] = tempTg2[9];
 
-  
+
 
   for (let i = 1; i < 10; i++) {
     tiangan[i] = tg1[i] + tg2[i];
@@ -924,7 +922,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     if (gan && gan.length > 0) {
       const isJiXing = jiXingRules[gan]?.includes(i) || false;
       const isRuMu = ruMuRules[gan]?.includes(i) || false;
-      
+
       // 优先检测刑加墓
       if (isJiXing && isRuMu) {
         tempTg1_diban[i] = `<span style='color:#0000FF'>${gan}</span>`;
@@ -942,7 +940,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     if (gan && gan.length > 0) {
       const isJiXing = jiXingRules[gan]?.includes(i) || false;
       const isRuMu = ruMuRules[gan]?.includes(i) || false;
-      
+
       // 优先检测刑加墓
       if (isJiXing && isRuMu) {
         tempTg2_diban[i] = `<span style='color:#0000FF'>${gan}</span>`;
@@ -954,12 +952,12 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     }
   }
 
-  
+
   // 更新最终值
   tg1[1] = tempTg1_diban[1]; tg1[2] = tempTg1_diban[2]; tg1[3] = tempTg1_diban[3]; tg1[4] = tempTg1_diban[4]; tg1[5] = tempTg1_diban[5]; tg1[6] = tempTg1_diban[6]; tg1[7] = tempTg1_diban[7]; tg1[8] = tempTg1_diban[8]; tg1[9] = tempTg1_diban[9];
   tg2[1] = tempTg2_diban[1]; tg2[2] = tempTg2_diban[2]; tg2[3] = tempTg2_diban[3]; tg2[4] = tempTg2_diban[4]; tg2[5] = tempTg2_diban[5]; tg2[6] = tempTg2_diban[6]; tg2[7] = tempTg2_diban[7]; tg2[8] = tempTg2_diban[8]; tg2[9] = tempTg2_diban[9];
 
-  
+
 
   for (let i = 1; i < 10; i++) {
     digan[i] = tg1[i] + tg2[i];
@@ -983,17 +981,17 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
 
   // 构建排盘HTML输出
   let qm = "<br><br>";
-  
+
   // 辅助函数：提取天干和颜色信息
   const extractGanWithColor = (text: string | undefined): Array<{gan: string, color: string | null}> => {
     if (!text) return [];
-    
+
     const result: Array<{gan: string, color: string | null}> = [];
-    
+
     // 匹配带颜色的天干：<span style='color:#FF0000'>庚</span>
     const colorRegex = /<span style='color:([^']+)'>([^<]+)<\/span>/g;
     let match: RegExpExecArray | null;
-    
+
     while ((match = colorRegex.exec(text)) !== null) {
       const color = match[1] || null;
       const gan = (match[2] || '').replace(/[\s\u3000]/g, '');
@@ -1003,10 +1001,10 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         }
       }
     }
-    
+
     // 提取纯文本天干（包括没有颜色的部分）
     const cleanText = text.replace(/<[^>]*>/g, '').replace(/[\s\u3000]/g, '');
-    
+
     // 如果结果数量与清理后的文本长度不一致，说明有部分文本没有颜色
     if (result.length !== cleanText.length) {
       // 重新构建结果，确保所有字符都被包含
@@ -1020,7 +1018,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       }
       return newResult;
     }
-    
+
     // 如果没有匹配到颜色，返回纯文本结果
     if (result.length === 0) {
       for (const gan of cleanText) {
@@ -1029,25 +1027,25 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         }
       }
     }
-    
+
     return result;
   };
-  
+
   // 九宫处理天干显示（带长生状态和颜色）
   const getTianGanWithChangsheng = (text: string | undefined, palaceIndex: number): string => {
     if (!text) return '';
-    
+
     const ganWithColor = extractGanWithColor(text);
     if (!showChangshengStatus || ganWithColor.length === 0) {
       return text;
     }
-    
+
     let result = '';
     for (const { gan, color } of ganWithColor) {
       if (!gan || gan === ' ' || gan === '　') continue;
-      
+
       const changshengStatus = calculateChangshengStatus(gan, palaceIndex, true);
-      
+
       if (color) {
         // 保留颜色信息
         if (changshengStatus) {
@@ -1067,27 +1065,27 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     }
     return result.trim();
   };
-  
+
   // 辅助函数：生成单个宫位的HTML（与转宫九宫格保持一致）
   function generateMainGridCell(palaceIndex: number, isFullSize: boolean): string {
     const maxing = YiMa[parseInt(String(hCyl % 4))] || 0;
     const isMa = zhi2gong[maxing] === palaceIndex;
     const isKong = kong[palaceIndex] && kong[palaceIndex] !== '　';
-    
+
     const width = isFullSize ? '180px' : '80px';
     const height = isFullSize ? '130px' : '35px';
-    
+
     let cellHtml = '<td style="border: 1px solid black; padding: 1px 2px; width: ' + width + '; height: ' + height + '; position: relative;">';
-    
+
     // 马星标记
     cellHtml += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (isMa ? '马' : '') + '</div>';
-    
+
     // 空亡标记（右上角，与马星平齐）
     cellHtml += '<div style="position: absolute; top: 2px; right: 15px; font-size: 12px;">' + (isKong ? kong[palaceIndex] : '') + '</div>';
-    
+
     // 神盘
     cellHtml += '<div style="' + (isFullSize ? 'position: absolute; top: 2px; left: 2px; font-size: 14px;' : 'position: absolute; margin-top: -0.3em; margin-left: -0.1em;') + '">' + (shenpan[palaceIndex] || '') + '</div>';
-    
+
     // 天盘 + 星盘（带长生状态）
     const tianGanWithChangsheng = getTianGanWithChangsheng(tiangan[palaceIndex], palaceIndex);
     if (isFullSize) {
@@ -1095,7 +1093,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     } else {
       cellHtml += '<div style="position: absolute; margin-top: 0.5em; margin-left: -0.1em;">' + (tianGanWithChangsheng || '') + ' ' + (xinpan[palaceIndex] || '') + '</div>';
     }
-    
+
     // 地盘（与天盘干上下对齐，带长生状态）
     const diGanWithChangsheng = getTianGanWithChangsheng(digan[palaceIndex], palaceIndex);
     if (isFullSize) {
@@ -1103,7 +1101,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     } else {
       cellHtml += '<div style="position: absolute; margin-top: 0.9em; margin-left: -0.1em;">' + (diGanWithChangsheng || '') + '</div>';
     }
-    
+
     // 暗干（显示所有天干）- 在宫格外显示
     let anganInfo = '';
     if (angan[palaceIndex] && angan[palaceIndex] !== 'undefined' && angan[palaceIndex] !== undefined) {
@@ -1138,14 +1136,14 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       }
       cellHtml += '<div style="' + anganStyle + '">' + anganInfo + '</div>';
     }
-    
+
     // 门盘（在暗干右侧）
     if (isFullSize) {
       cellHtml += '<div style="position: absolute; top: 50px; right: 4px; font-size: 12px;">' + (menpan[palaceIndex] || '') + '</div>';
     } else {
       cellHtml += '<div style="position: absolute; margin-top: 0.9em; margin-left: -0.1em;">' + (digan[palaceIndex] || '') + ' ' + (menpan[palaceIndex] || '') + '</div>';
     }
-    
+
     // 天门地户信息（最底层，居中）- 只在showTianDiHu为true时显示
     if (showTianDiHu) {
       let tianmenInfo = typeof tianmen[palaceIndex] === 'string' ? tianmen[palaceIndex] : '';
@@ -1159,14 +1157,14 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         }
       }
     }
-    
+
     cellHtml += '</td>';
     return cellHtml;
   }
-  
+
   // 使用标准九宫格布局，暗干在宫格外指定位置，空亡和马星在相应宫格右上角
   qm += '<table class="qimen-table" style="border-collapse: collapse; text-align: center; width: auto; margin: 0 auto; font-family: monospace; font-size: 10px; line-height: 1.1;">';
-  
+
   // 顶部 - 离宫暗干
   let anganInfo9 = '';
   if (angan[9] && angan[9] !== 'undefined' && angan[9] !== undefined) {
@@ -1177,7 +1175,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     }
   }
   qm += '<tr><td colspan="5" style="border: none; padding: 0; text-align: center;"><div style="font-size: 11px; color: #666666;">' + anganInfo9 + '</div></td></tr>';
-  
+
   // 第一行：巽宫 | 离宫 | 坤宫
   qm += '<tr>';
   // 巽宫左边暗干
@@ -1190,7 +1188,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     }
   }
   qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #666666;">' + anganInfo4 + '</div></td>';
-  
+
   // 巽宫(4)
   qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 4 ? '马' : '') + '</div>';
@@ -1208,7 +1206,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo4 + '</div>';
   qm += '</td>';
-  
+
   // 离宫(9)
   qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 9 ? '马' : '') + '</div>';
@@ -1225,7 +1223,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo9 + '</div>';
   qm += '</td>';
-  
+
   // 坤宫(2)
   qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 2 ? '马' : '') + '</div>';
@@ -1242,7 +1240,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo2 + '</div>';
   qm += '</td>';
-  
+
   // 坤宫右边暗干
   let anganInfo2 = '';
   if (angan[2] && angan[2] !== 'undefined' && angan[2] !== undefined) {
@@ -1254,7 +1252,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #666666;">' + anganInfo2 + '</div></td>';
   qm += '</tr>';
-  
+
   // 第二行：震宫 | 中宫 | 兑宫
   qm += '<tr>';
   // 震宫左边暗干
@@ -1267,7 +1265,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     }
   }
   qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #666666;">' + anganInfo3 + '</div></td>';
-  
+
   // 震宫(3)
   qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 3 ? '马' : '') + '</div>';
@@ -1284,7 +1282,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo3 + '</div>';
   qm += '</td>';
-  
+
   // 中宫(5)
   qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 8px; color: red;">' + (zhi2gong[maxing || 0] == 5 ? '马' : '') + '</div>';
@@ -1301,7 +1299,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo5 + '</div>';
   qm += '</td>';
-  
+
   // 兑宫(7)
   qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 7 ? '马' : '') + '</div>';
@@ -1318,7 +1316,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo7 + '</div>';
   qm += '</td>';
-  
+
   // 兑宫右边暗干
   let anganInfo7 = '';
   if (angan[7] && angan[7] !== 'undefined' && angan[7] !== undefined) {
@@ -1330,7 +1328,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #666666;">' + anganInfo7 + '</div></td>';
   qm += '</tr>';
-  
+
   // 第三行：艮宫 | 坎宫 | 乾宫
   qm += '<tr>';
   // 艮宫左边暗干
@@ -1343,7 +1341,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     }
   }
   qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #666666;">' + anganInfo8 + '</div></td>';
-  
+
   // 艮宫(8)
   qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 8 ? '马' : '') + '</div>';
@@ -1360,7 +1358,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo8 + '</div>';
   qm += '</td>';
-  
+
   // 坎宫(1)
   qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 1 ? '马' : '') + '</div>';
@@ -1377,7 +1375,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo1 + '</div>';
   qm += '</td>';
-  
+
   // 乾宫(6)
   qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 6 ? '马' : '') + '</div>';
@@ -1394,7 +1392,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo6 + '</div>';
   qm += '</td>';
-  
+
   // 乾宫右边暗干
   let anganInfo6 = '';
   if (angan[6] && angan[6] !== 'undefined' && angan[6] !== undefined) {
@@ -1406,7 +1404,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #666666;">' + anganInfo6 + '</div></td>';
   qm += '</tr>';
-  
+
   // 底部 - 坎宫暗干
   let anganInfo1 = '';
   if (angan[1] && angan[1] !== 'undefined' && angan[1] !== undefined) {
@@ -1418,14 +1416,14 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   }
   qm += '<tr><td colspan="5" style="border: none; padding: 0; text-align: center;"><div style="font-size: 11px; color: #666666;">' + anganInfo1 + '</div></td></tr>';
 
-  
+
   // 底部月将
   qm += '<tr><td colspan="5" style="text-align: center; border: none; padding: 2px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>';
-  
+
   qm += '</table>';
   s = `<div style="font-family: Arial, sans-serif; font-size: 14px;">`;
   s += qm;
-  
+
   // 保存当前排盘状态的函数
   function saveAll() {
     for (let i = 1; i < 10; i++) {
@@ -1495,7 +1493,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       8: ['伤', '杜'],  // 艮宫
       9: ['休'],        // 离宫
     };
-    
+
     return menPoRules[palaceIndex]?.includes(men) || false;
   }
 
@@ -1504,7 +1502,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     for (let i = 1; i < 10; i++) {
       const men = menpan[i] || '';
       const cleanMen = men.replace(/<[^>]*>/g, '').trim();
-      
+
       if (cleanMen && isMenPo(cleanMen, i)) {
         menpan[i] = `<span style='color:#FF0000'>${cleanMen}</span>`;
       } else if (cleanMen) {
@@ -1523,11 +1521,11 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     const tsp = shenpan[6] || '';
     const ttm = tianmen[6] || '';
     const tdh = dihu[6] || '';
-    
+
     for (let i = 8; i > 1; i--) {
       const j = zhuan[i] || 0;
       const k = zhuan[i - 1] || 0;
-      
+
       if (j >= 1 && j <= 9 && k >= 1 && k <= 9) {
         tiangan[j] = tiangan[k] || '';
         digan[j] = digan[k] || '';
@@ -1539,7 +1537,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         dihu[j] = dihu[k] || '';
       }
     }
-    
+
     tiangan[1] = ttg;
     digan[1] = tdg;
     menpan[1] = tmp;
@@ -1549,16 +1547,16 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     tianmen[1] = ttm;
     dihu[1] = tdh;
   }
-  
+
   // 批量转宫高级函数 - 返回每次转宫后的完整九宫格HTML
   function batchZhuanGongAdvanced(n: number) {
     const results = [];
-    
+
     // 保存hCyl和YiMa，用于转宫后的九宫格生成
     const hCylForGrid = hCyl;
     const YiMaForGrid = YiMa;
     const zhi2gongForGrid = zhi2gong;
-    
+
     // 保存原始状态 - 移除HTML标签，只保留纯文本
     const originalTiangan: string[] = [];
     const originalDigan: string[] = [];
@@ -1568,7 +1566,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     const originalShenpan: string[] = [];
     const originalTianmen: string[] = [];
     const originalDihu: string[] = [];
-    
+
     for (let j = 1; j < 10; j++) {
       originalTiangan[j] = String(tiangan[j] || '').replace(/<[^>]*>/g, '').trim();
       originalDigan[j] = String(digan[j] || '').replace(/<[^>]*>/g, '').trim();
@@ -1579,7 +1577,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       originalTianmen[j] = String(tianmen[j] || '').replace(/<[^>]*>/g, '').trim();
       originalDihu[j] = String(dihu[j] || '').replace(/<[^>]*>/g, '').trim();
     }
-    
+
     for (let i = 1; i <= n; i++) {
       // 恢复到转宫前的状态再进行转宫
       if (i > 1) {
@@ -1593,7 +1591,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
           tianmen[j] = originalTianmen[j] || '';
           dihu[j] = originalDihu[j] || '';
         }
-        
+
         // 执行i次转宫
         for (let k = 0; k < i; k++) {
           zhuanGong();
@@ -1602,20 +1600,20 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         // 第一次直接转宫
         zhuanGong();
       }
-      
+
       // 转宫后重新应用门破标记
       applyMenPoMarkers();
-      
+
       // 生成完整的九宫格HTML（使用转宫后的数据）
       const htmlGrid = generateZhuanGongGridHtml(i);
-      
+
       // 计算转宫后的各宫信息
       const gongDetailsAfterZhuan: Array<any> = [];
       const gongNames = ["巽宫", "离宫", "坤宫", "震宫", "中宫", "兑宫", "艮宫", "坎宫", "乾宫"];
-      
+
       // 宫位索引映射：巽宫(4)、离宫(9)、坤宫(2)、震宫(3)、中宫(5)、兑宫(7)、艮宫(8)、坎宫(1)、乾宫(6)
       const gongIndexMapping = [4, 9, 2, 3, 5, 7, 8, 1, 6];
-      
+
       // 从kong数组中提取空亡信息
       const kongwangInfo = [];
       for (let j = 1; j < 10; j++) {
@@ -1623,7 +1621,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
           kongwangInfo.push(j);
         }
       }
-      
+
       // 从maw数组中提取马星信息
       const maxingInfo = [];
       for (let j = 0; j < 12; j++) {
@@ -1634,54 +1632,54 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
           }
         }
       }
-      
+
       for (let j = 0; j < 9; j++) {
         const actualIndex = gongIndexMapping[j] as number;
         const gongName = gongNames[j] as string;
-        
+
         // 构建完整的宫位信息 - 严格按照你提供的格式：神盘 天盘 星盘 地盘 门盘 状态信息 暗干
         let gongInfo = "";
-        
+
         // 分别获取各盘信息
         const shenInfo = (shenpan[actualIndex] && shenpan[actualIndex] !== 'undefined' && shenpan[actualIndex] !== undefined) ? shenpan[actualIndex] : '';
         const tianInfo = (tiangan[actualIndex] && tiangan[actualIndex] !== 'undefined' && tiangan[actualIndex] !== undefined) ? tiangan[actualIndex] : '';
         const xingInfo = (xinpan[actualIndex] && xinpan[actualIndex] !== 'undefined' && xinpan[actualIndex] !== undefined) ? xinpan[actualIndex] : '';
         const diInfo = (digan[actualIndex] && digan[actualIndex] !== 'undefined' && digan[actualIndex] !== undefined) ? digan[actualIndex] : '';
         const menInfo = (menpan[actualIndex] && menpan[actualIndex] !== 'undefined' && menpan[actualIndex] !== undefined) ? menpan[actualIndex] : '';
-        
+
         // 移除HTML标签，只保留文本内容
         const cleanShenInfo = shenInfo.replace(/<[^>]*>/g, '').trim();
         const cleanTianInfo = tianInfo.replace(/<[^>]*>/g, '').trim();
         const cleanXingInfo = xingInfo.replace(/<[^>]*>/g, '').trim();
         const cleanDiInfo = diInfo.replace(/<[^>]*>/g, '').trim();
         const cleanMenInfo = menInfo.replace(/<[^>]*>/g, '').trim();
-        
+
         // 构建基础宫位信息
         gongInfo = `${cleanShenInfo} ${cleanTianInfo} ${cleanXingInfo} ${cleanDiInfo} ${cleanMenInfo}`;
-        
+
         // 特殊状态标记
         const specialStatus = [];
-        
+
         // 空亡标记
         if (kongwangInfo.includes(actualIndex)) {
           specialStatus.push('空亡');
         }
-        
+
         // 马星标记
         if (maxingInfo.includes(actualIndex)) {
           specialStatus.push('马星');
         }
-        
+
         // 门破标记 - 使用isMenPo函数判断
         if (cleanMenInfo && isMenPo(cleanMenInfo, actualIndex)) {
           specialStatus.push('门破');
         }
-        
+
         // 击刑和入墓标记 - 根据计算结果判断
         const zhuanGongJixingStatus: string[] = [];
         const zhuanGongRumuStatus: string[] = [];
         const zhuanGongXingjiamuStatus: string[] = [];
-        
+
         // 计算天盘天干的特殊状态
         if (cleanTianInfo) {
           const tianGans = cleanTianInfo.split('');
@@ -1703,7 +1701,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
             }
           }
         }
-        
+
         // 计算地盘天干的特殊状态
         if (cleanDiInfo) {
           const diGans = cleanDiInfo.split('');
@@ -1725,7 +1723,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
             }
           }
         }
-        
+
         // 添加暗干信息
         let anganInfo = '';
         if (angan[actualIndex] && angan[actualIndex] !== 'undefined' && angan[actualIndex] !== undefined && angan[actualIndex].trim() !== '') {
@@ -1734,10 +1732,10 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
             anganInfo = '暗干' + cleanAnGan;
           }
         }
-        
+
         // 构建完整的宫位信息字符串，按照用户要求的格式
         const fullInfo = `${gongName}：${cleanShenInfo} ${cleanTianInfo} ${cleanXingInfo} ${cleanDiInfo} ${cleanMenInfo} ${specialStatus.join(' ')} ${zhuanGongJixingStatus.join(' ')} ${zhuanGongRumuStatus.join(' ')} ${zhuanGongXingjiamuStatus.join(' ')} ${anganInfo}`.trim();
-        
+
         gongDetailsAfterZhuan.push({
           name: gongName,
           basicInfo: gongInfo.trim(),
@@ -1749,7 +1747,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
           fullInfo: fullInfo
         });
       }
-      
+
       // 生成转宫后的基础信息
       const zhuanGongBasicInfo = {
         title: '阴盘奇门',
@@ -1765,7 +1763,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         siZhu: `四柱 ${cyclical(cY)} ${cyclical(cM)} ${cyclical(cD)} ${cyclical(hCyl)}`,
         zhuanGong: `顺转${i}宫`
       };
-      
+
       results.push({
         turnNumber: i,
         htmlGrid: htmlGrid, // 新增：完整的九宫格HTML
@@ -1773,7 +1771,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         gongDetails: gongDetailsAfterZhuan
       });
     }
-    
+
     // 恢复到原始状态
     for (let j = 1; j < 10; j++) {
       tiangan[j] = originalTiangan[j] || '';
@@ -1785,67 +1783,67 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       tianmen[j] = originalTianmen[j] || '';
       dihu[j] = originalDihu[j] || '';
     }
-    
+
     return results;
   }
-  
+
   // 生成九宫格HTML的辅助函数
   function generateQimenGridHtml(hCylValue: any, YiMaValue: any, zhi2gongValue: any): string {
     let qm = '<table class="qimen-table" style="border-collapse: collapse; text-align: center; width: 300px; height: 200px; margin: 0 auto; font-size: 11px; line-height: 1.0;">';
-    
+
     // 第一行宫位
     qm += '<tr>';
     qm += generateGridCell(4, true, hCylValue, YiMaValue, zhi2gongValue);
     qm += generateGridCell(9, true, hCylValue, YiMaValue, zhi2gongValue);
     qm += generateGridCell(2, true, hCylValue, YiMaValue, zhi2gongValue);
     qm += '</tr>';
-    
+
     // 中间行
     qm += '<tr>';
     qm += generateGridCell(3, true, hCylValue, YiMaValue, zhi2gongValue);
     qm += generateGridCell(5, false, hCylValue, YiMaValue, zhi2gongValue);
     qm += generateGridCell(7, true, hCylValue, YiMaValue, zhi2gongValue);
     qm += '</tr>';
-    
+
     // 第三行宫位
     qm += '<tr>';
     qm += generateGridCell(8, true, hCylValue, YiMaValue, zhi2gongValue);
     qm += generateGridCell(1, true, hCylValue, YiMaValue, zhi2gongValue);
     qm += generateGridCell(6, true, hCylValue, YiMaValue, zhi2gongValue);
     qm += '</tr>';
-    
+
     qm += '</table>';
-    
+
     return qm;
   }
 
   // 生成转宫后的九宫格HTML
   function generateZhuanGongGridHtml(turnNumber: number): string {
     let qm = '<table class="qimen-table" style="border-collapse: collapse; text-align: center; width: 300px; height: 200px; margin: 0 auto; font-size: 10px; line-height: 1.0;">';
-    
+
     // 第一行宫位
     qm += '<tr>';
     qm += generateZhuanGongGridCell(4, true, turnNumber);
     qm += generateZhuanGongGridCell(9, true, turnNumber);
     qm += generateZhuanGongGridCell(2, true, turnNumber);
     qm += '</tr>';
-    
+
     // 中间行
     qm += '<tr>';
     qm += generateZhuanGongGridCell(3, true, turnNumber);
     qm += generateZhuanGongGridCell(5, false, turnNumber);
     qm += generateZhuanGongGridCell(7, true, turnNumber);
     qm += '</tr>';
-    
+
     // 第三行宫位
     qm += '<tr>';
     qm += generateZhuanGongGridCell(8, true, turnNumber);
     qm += generateZhuanGongGridCell(1, true, turnNumber);
     qm += generateZhuanGongGridCell(6, true, turnNumber);
     qm += '</tr>';
-    
+
     qm += '</table>';
-    
+
     return qm;
   }
 
@@ -1854,10 +1852,10 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     const maxing = YiMa[parseInt(String(hCyl % 4))] || 0;
     const isMa = zhi2gong[maxing] === palaceIndex;
     const isKong = kong[palaceIndex] && kong[palaceIndex] !== '　';
-    
+
     const width = isFullSize ? '100px' : '80px';
     const height = isFullSize ? '67px' : '35px';
-    
+
     // 处理天盘
     let tianganHtml = tiangan[palaceIndex] || '';
     if (tianganHtml) {
@@ -1867,7 +1865,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       const tg2 = cleanTiangan.substring(1, 2);
       const mtg1 = tg1;
       const mtg2 = tg2;
-      
+
       // 击刑规则映射表
       const jiXingRules: Record<string, number[]> = {
         '戊': [3],  // 戊在震三宫击刑
@@ -1897,7 +1895,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       if (tg1) {
         const isJiXing = jiXingRules[tg1]?.includes(palaceIndex) || false;
         const isRuMu = ruMuRules[tg1]?.includes(palaceIndex) || false;
-        
+
         // 检查是否需要斜体
         let needItalic = false;
         if (tg1 === '戊' && palaceIndex === 3) needItalic = true;
@@ -1905,7 +1903,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         else if (tg1 === '庚' && palaceIndex === 8) needItalic = true;
         else if (tg1 === '辛' && palaceIndex === 9) needItalic = true;
         else if ((tg1 === '壬' || tg1 === '癸') && palaceIndex === 4) needItalic = true;
-        
+
         // 添加颜色标记
         if (isJiXing && isRuMu) {
           tg1Html = `<span style='color:#0000FF'>${tg1}</span>`;
@@ -1916,7 +1914,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         } else {
           tg1Html = tg1;
         }
-        
+
         // 添加斜体（包裹在颜色标记外层）
         if (needItalic) {
           tg1Html = `<i>${tg1Html}</i>`;
@@ -1928,7 +1926,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       if (tg2) {
         const isJiXing = jiXingRules[tg2]?.includes(palaceIndex) || false;
         const isRuMu = ruMuRules[tg2]?.includes(palaceIndex) || false;
-        
+
         // 检查是否需要斜体
         let needItalic = false;
         if (tg2 === '戊' && palaceIndex === 3) needItalic = true;
@@ -1936,7 +1934,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         else if (tg2 === '庚' && palaceIndex === 8) needItalic = true;
         else if (tg2 === '辛' && palaceIndex === 9) needItalic = true;
         else if ((tg2 === '壬' || tg2 === '癸') && palaceIndex === 4) needItalic = true;
-        
+
         // 添加颜色标记
         if (isJiXing && isRuMu) {
           tg2Html = `<span style='color:#0000FF'>${tg2}</span>`;
@@ -1947,7 +1945,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         } else {
           tg2Html = tg2;
         }
-        
+
         // 添加斜体（包裹在颜色标记外层）
         if (needItalic) {
           tg2Html = `<i>${tg2Html}</i>`;
@@ -1956,7 +1954,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
 
       // 重新构建天盘HTML，确保不包含嵌套的HTML标签
       const newTianganHtml = tg1Html + tg2Html;
-      
+
       // 添加长生状态
       if (showChangshengStatus) {
         let tianganWithChangsheng = '';
@@ -1970,7 +1968,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
             } else if (tg2 === gan) {
               ganHtml = tg2Html;
             }
-            
+
             if (changshengStatus) {
               tianganWithChangsheng += `${ganHtml}[${changshengStatus}] `;
             } else {
@@ -1983,7 +1981,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         tianganHtml = newTianganHtml;
       }
     }
-    
+
     // 处理地盘
     let diganHtml = digan[palaceIndex] || '';
     if (diganHtml) {
@@ -1991,7 +1989,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       const cleanDigan = diganHtml.replace(/<[^>]*>/g, '').trim();
       const tg1 = cleanDigan.substring(0, 1);
       const tg2 = cleanDigan.substring(1, 2);
-      
+
       // 击刑规则映射表
       const jiXingRules: Record<string, number[]> = {
         '戊': [3],  // 戊在震三宫击刑
@@ -2021,7 +2019,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       if (tg1) {
         const isJiXing = jiXingRules[tg1]?.includes(palaceIndex) || false;
         const isRuMu = ruMuRules[tg1]?.includes(palaceIndex) || false;
-        
+
         // 检查是否需要斜体
         let needItalic = false;
         if (tg1 === '戊' && palaceIndex === 3) needItalic = true;
@@ -2029,7 +2027,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         else if (tg1 === '庚' && palaceIndex === 8) needItalic = true;
         else if (tg1 === '辛' && palaceIndex === 9) needItalic = true;
         else if ((tg1 === '壬' || tg1 === '癸') && palaceIndex === 4) needItalic = true;
-        
+
         // 添加颜色标记
         if (isJiXing && isRuMu) {
           tg1Html = `<span style='color:#0000FF'>${tg1}</span>`;
@@ -2040,7 +2038,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         } else {
           tg1Html = tg1;
         }
-        
+
         // 添加斜体（包裹在颜色标记外层）
         if (needItalic) {
           tg1Html = `<i>${tg1Html}</i>`;
@@ -2052,7 +2050,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       if (tg2) {
         const isJiXing = jiXingRules[tg2]?.includes(palaceIndex) || false;
         const isRuMu = ruMuRules[tg2]?.includes(palaceIndex) || false;
-        
+
         // 检查是否需要斜体
         let needItalic = false;
         if (tg2 === '戊' && palaceIndex === 3) needItalic = true;
@@ -2060,7 +2058,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         else if (tg2 === '庚' && palaceIndex === 8) needItalic = true;
         else if (tg2 === '辛' && palaceIndex === 9) needItalic = true;
         else if ((tg2 === '壬' || tg2 === '癸') && palaceIndex === 4) needItalic = true;
-        
+
         // 添加颜色标记
         if (isJiXing && isRuMu) {
           tg2Html = `<span style='color:#0000FF'>${tg2}</span>`;
@@ -2071,7 +2069,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         } else {
           tg2Html = tg2;
         }
-        
+
         // 添加斜体（包裹在颜色标记外层）
         if (needItalic) {
           tg2Html = `<i>${tg2Html}</i>`;
@@ -2080,7 +2078,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
 
       // 重新构建地盘HTML，确保不包含嵌套的HTML标签
       const newDiganHtml = tg1Html + tg2Html;
-      
+
       // 添加长生状态
       if (showChangshengStatus) {
         let diganWithChangsheng = '';
@@ -2094,7 +2092,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
             } else if (tg2 === gan) {
               ganHtml = tg2Html;
             }
-            
+
             if (changshengStatus) {
               diganWithChangsheng += `${ganHtml}[${changshengStatus}] `;
             } else {
@@ -2107,29 +2105,29 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         diganHtml = newDiganHtml;
       }
     }
-    
+
     // 移星换斗 处理门盘
     const menpanHtml = menpan[palaceIndex] || '';
     // 门破标记已经在applyMenPoMarkers()中处理，直接使用menpan数组中的值
     // 不需要在这里重复处理
-    
+
     let cellHtml = '<td style="border: 1px solid black; padding: 1px 2px; width: ' + width + '; height: ' + height + '; position: relative;">';
-    
+
     // 马星标记
     cellHtml += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (isMa ? '马' : '') + '</div>';
-    
+
     // 空亡标记
     cellHtml += '<div style="position: absolute; top: 2px; right: 15px; font-size: 12px;">' + (isKong ? kong[palaceIndex] : '') + '</div>';
-    
+
     // 神盘
     cellHtml += '<div style="position: absolute; top: 2px; left: 2px; font-size: 12px;">' + (shenpan[palaceIndex] || '') + '</div>';
-    
+
     // 天盘 + 星盘
     cellHtml += '<div style="position: absolute; top: 25px; left: 2px; font-size: 10px;">' + (tianganHtml || '') + ' ' + (xinpan[palaceIndex] || '') + '</div>';
-    
+
     // 地盘 + 门盘
     cellHtml += '<div style="position: absolute; top: 42px; left: 2px; font-size: 10px;">' + (diganHtml || '') + ' ' + (menpanHtml || '') + '</div>';
-    
+
     // 暗干（显示在底部右侧）
     let anganInfo = '';
     const cleanAnGan = angan[palaceIndex]?.replace(/[\u3000\s]/g, '') || '';
@@ -2142,7 +2140,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     if (anganInfo) {
       cellHtml += '<div style="position: absolute; bottom: 0; right: 0; font-size: 12px; color: #888888;">' + anganInfo + '</div>';
     }
-    
+
     cellHtml += '</td>';
     return cellHtml;
   }
@@ -2152,33 +2150,33 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     const maxing = YiMaValue[parseInt(String(hCylValue % 4))] || 0;
     const isMa = zhi2gongValue[maxing] === palaceIndex;
     const isKong = kong[palaceIndex] && kong[palaceIndex] !== '　';
-    
+
     const width = isFullSize ? '100px' : '80px';
     const height = isFullSize ? '67px' : '35px';
     const fontSize = isFullSize ? '12px' : '10px';
-    const positionStyle = isFullSize ? 
-      `position: absolute; top: ${isFullSize ? '10px' : '5px'}; left: 4px; font-size: ${fontSize};` : 
+    const positionStyle = isFullSize ?
+      `position: absolute; top: ${isFullSize ? '10px' : '5px'}; left: 4px; font-size: ${fontSize};` :
       `position: absolute; margin-top: -0.3em; margin-left: -0.1em;`;
-    
+
     let cellHtml = '<td style="border: 1px solid black; padding: 1px 2px; width: ' + width + '; height: ' + height + '; position: relative;">';
-    
+
     // 马星标记
     cellHtml += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (isMa ? '马' : '') + '</div>';
-    
+
     // 空亡标记（右上角，与马星平齐）
     cellHtml += '<div style="position: absolute; top: 2px; right: 15px; font-size: 12px;">' + (isKong ? kong[palaceIndex] : '') + '</div>';
-    
+
     // 神盘
     cellHtml += '<div style="position: absolute; top: 2px; left: 2px; font-size: 14px;">' + (shenpan[palaceIndex] || '') + '</div>';
-    
+
     // 天盘 + 星盘（带长生状态）
     const tianGanWithChangsheng = getTianGanWithChangsheng(tiangan[palaceIndex], palaceIndex);
     cellHtml += '<div style="position: absolute; top: 25px; left: 2px; font-size: 11px;">' + (tianGanWithChangsheng || '') + ' ' + (xinpan[palaceIndex] || '') + '</div>';
-    
+
     // 地盘 + 门盘（合并在一行，带长生状态）
     const diGanWithChangsheng = getTianGanWithChangsheng(digan[palaceIndex], palaceIndex);
     cellHtml += '<div style="position: absolute; top: 42px; left: 2px; font-size: 11px;">' + (diGanWithChangsheng || '') + ' ' + (menpan[palaceIndex] || '') + '</div>';
-    
+
     // 暗干（显示在底部右侧）
     let anganInfo = '';
     const cleanAnGan = angan[palaceIndex]?.replace(/[\u3000\s]/g, '') || '';
@@ -2192,22 +2190,22 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     if (anganInfo) {
       cellHtml += '<div style="position: absolute; bottom: 0; right: 0; font-size: 12px; color: #888888;">' + anganInfo + '</div>';
     }
-    
+
     cellHtml += '</td>';
-    
+
     return cellHtml;
   }
-  
+
 
 
   // 构建各宫详细信息数组 - 严格按照你提供的格式
   const gongDetails: Array<any> = [];
   // 宫位顺序：巽宫、离宫、坤宫、震宫、中宫、兑宫、艮宫、坎宫、乾宫
   const gongNames = ["巽宫", "离宫", "坤宫", "震宫", "中宫", "兑宫", "艮宫", "坎宫", "乾宫"];
-      
+
   // 宫位索引映射：巽宫(4)、离宫(9)、坤宫(2)、震宫(3)、中宫(5)、兑宫(7)、艮宫(8)、坎宫(1)、乾宫(6)
   const gongIndexMapping = [4, 9, 2, 3, 5, 7, 8, 1, 6];
-      
+
   // 从kong数组中提取空亡信息
   const kongwangInfo = [];
   for (let i = 1; i < 10; i++) {
@@ -2215,7 +2213,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       kongwangInfo.push(i);
     }
   }
-      
+
   // 从maw数组中提取马星信息
   const maxingInfo = [];
   for (let i = 0; i < 12; i++) {
@@ -2226,21 +2224,21 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       }
     }
   }
-      
+
   for (let i = 0; i < 9; i++) {
     const actualIndex = gongIndexMapping[i] as number;
     const gongName = gongNames[i] as string;
-        
+
     // 构建完整的宫位信息 - 严格按照你提供的格式：神盘 天盘 星盘 地盘 门盘 状态信息 暗干
     let gongInfo = "";
-        
+
     // 分别获取各盘信息（保留颜色标记）
     const shenInfo = (shenpan[actualIndex] && shenpan[actualIndex] !== 'undefined' && shenpan[actualIndex] !== undefined) ? shenpan[actualIndex] : '';
     const tianInfo = (tiangan[actualIndex] && tiangan[actualIndex] !== 'undefined' && tiangan[actualIndex] !== undefined) ? tiangan[actualIndex] : '';
     const xingInfo = (xinpan[actualIndex] && xinpan[actualIndex] !== 'undefined' && xinpan[actualIndex] !== undefined) ? xinpan[actualIndex] : '';
-    let diInfo = (digan[actualIndex] && digan[actualIndex] !== 'undefined' && digan[actualIndex] !== undefined) ? digan[actualIndex] : '';
+    const diInfo = (digan[actualIndex] && digan[actualIndex] !== 'undefined' && digan[actualIndex] !== undefined) ? digan[actualIndex] : '';
     const menInfo = (menpan[actualIndex] && menpan[actualIndex] !== 'undefined' && menpan[actualIndex] !== undefined) ? menpan[actualIndex] : '';
-        
+
     // 构建包含各盘信息的结构化字符串，用空格分隔
     // 移除所有HTML标签，只保留纯文本
     const cleanedShenInfo = shenInfo.replace(/<[^>]*>/g, '').trim();
@@ -2248,33 +2246,33 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     const cleanedXingInfo = xingInfo.replace(/<[^>]*>/g, '').trim();
     const cleanedDiInfo = diInfo.replace(/<[^>]*>/g, '').trim();
     const cleanedMenInfo = menInfo.replace(/<[^>]*>/g, '').trim();
-    
+
     gongInfo = `${cleanedShenInfo} ${cleanedTianInfo} ${cleanedXingInfo} ${cleanedDiInfo} ${cleanedMenInfo}`.trim();
-        
+
     // 特殊状态标记 - 从九宫格显示中提取，而不是重新计算
     const specialStatus = [];
-        
+
     // 空亡标记（从九宫格右上角显示的○符号判断）
     if (kongwangInfo.includes(actualIndex)) {
       specialStatus.push('空亡');
     }
-        
+
     // 马星标记（从九宫格右上角显示的马字判断）
     if (maxingInfo.includes(actualIndex)) {
       specialStatus.push('马星');
     }
-        
+
     // 门破标记 - 使用isMenPo函数判断
     const cleanMenInfo = menInfo.replace(/<[^>]*>/g, '').trim();
     if (cleanMenInfo && isMenPo(cleanMenInfo, actualIndex)) {
       specialStatus.push('门破');
     }
-        
+
     // 击刑和入墓标记 - 基于算法计算，支持多个天干
     const originalJixingStatus: string[] = [];
     const originalRumuStatus: string[] = [];
     const originalXingjiamuStatus: string[] = [];
-        
+
     // 处理天盘天干的特殊状态
     if (cleanedTianInfo) {
       // 分割多个天干（如"丙己"）
@@ -2299,7 +2297,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         }
       }
     }
-        
+
     // 处理地盘天干的特殊状态
     if (cleanedDiInfo) {
       // 提取所有天干（排除地支）
@@ -2324,7 +2322,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         }
       }
     }
-        
+
     // 添加暗干信息（从九宫格右下角提取）
     let anganInfo = '';
     if (angan[actualIndex] && angan[actualIndex] !== 'undefined' && angan[actualIndex] !== undefined && angan[actualIndex].trim() !== '') {
@@ -2333,18 +2331,18 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         anganInfo = '暗干' + cleanAnGan;
       }
     }
-        
+
     // 定义天门地户信息变量
     let tianMenInfo: string = String(tianmen[actualIndex] ?? '');
     let diHuInfo: string = String(dihu[actualIndex] ?? '');
-    
+
     // 如果开启了天门地户显示，添加天门地户信息到暗干后面
     if (showTianDiHu) {
       if (tianMenInfo || diHuInfo) {
         // 清理HTML标签后再添加
         tianMenInfo = stripAllHtmlTags(tianMenInfo);
         diHuInfo = stripAllHtmlTags(diHuInfo);
-        
+
         // 将天门地户信息附加到暗干后面
         if (anganInfo) {
           anganInfo += ' ' + tianMenInfo + diHuInfo;
@@ -2353,20 +2351,20 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         }
       }
     }
-        
+
       // 构建完整的宫位信息字符串
     let fullInfo = `${gongName}：`;
-    
+
     // 添加神信息
     if (cleanedShenInfo) {
       fullInfo += `${cleanedShenInfo} `;
     }
-    
+
     // 处理天盘天干，添加长生状态
     if (cleanedTianInfo) {
       // 提取天盘天干（所有天干字符）
       const tianGanMatches = cleanedTianInfo.match(/[甲乙丙丁戊己庚辛壬癸]+/g);
-      
+
       // 显示的各宫详细信息 显示天盘天干（带长生状态）
       if (tianGanMatches && tianGanMatches.length > 0) {
         const tianGans = tianGanMatches[0];
@@ -2387,16 +2385,16 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         }
       }
     }
-    
+
     // 添加其他信息
     fullInfo += `${cleanedXingInfo} `;
-    
+
     // 处理地盘天干，添加长生状态
     if (cleanedDiInfo) {
       // 提取地盘天干（所有天干字符）和地支
       const diGanMatches = cleanedDiInfo.match(/[甲乙丙丁戊己庚辛壬癸]+/g);
       const diZhiMatch = cleanedDiInfo.match(/[子丑寅卯辰巳午未申酉戌亥]/);
-      
+
       // 显示地盘天干（带长生状态）
       if (diGanMatches && diGanMatches.length > 0) {
         const diGans = diGanMatches[0];
@@ -2416,17 +2414,17 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
           fullInfo += `${diGans} `;
         }
       }
-      
+
       // 显示地盘地支
       if (diZhiMatch) {
         fullInfo += `${diZhiMatch[0]} `;
       }
     }
-    
+
     // 合并状态时，确保刑加墓优先级最高，避免重复显示
     const finalStatus: string[] = [];
     const processedGans = new Set<string>();
-    
+
     // 1. 先添加刑加墓状态
     for (const status of originalXingjiamuStatus) {
       finalStatus.push(status);
@@ -2437,7 +2435,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         processedGans.add(gan);
       }
     }
-    
+
     // 2. 再添加击刑状态（排除已经处理过的天干）
     for (const status of originalJixingStatus) {
       const match = status.match(/[甲乙丙丁戊己庚辛壬癸]/);
@@ -2449,7 +2447,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         }
       }
     }
-    
+
     // 3. 再添加入墓状态（排除已经处理过的天干）
     for (const status of originalRumuStatus) {
       const match = status.match(/[甲乙丙丁戊己庚辛壬癸]/);
@@ -2461,14 +2459,14 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         }
       }
     }
-    
+
     // 4. 最后添加其他特殊状态
     for (const status of specialStatus) {
       finalStatus.push(status);
     }
-    
+
     fullInfo += `${cleanedMenInfo} ${finalStatus.join(' ')} ${anganInfo}`.trim();
-        
+
     gongDetails.push({
       name: gongName,
       basicInfo: gongInfo.trim(),
@@ -2486,40 +2484,41 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   // 按照时盘数据格式输出详细信息
   s += `<br>`;
   // s = `<div style="font-family: Arial, sans-serif; font-size: 14px;">`;
-  s += `<strong>基础信息</strong><br>`;
-  s += `<br>`;
-  s += `阴盘奇门<br>`;
-  s += `事项<br>`;
+
+  // s += `<strong>基础信息</strong><br>`;
+  // s += `<br>`;
+  // s += `阴盘奇门<br>`;
+  // s += `事项<br>`;
   // 使用真实的农历日期
-  const lunarDateString = `${lY}年${lM > 0 ? monthName[lM % 12] : '正'}月${cDay(lD)}`;
-  s += `日期 ${year}年${month}月${day}日${hour}时${minute}分 (${lunarDateString})<br>`;
-  s += `节气 ${solarTerms2}～${solarTerms1}<br>`;
-  s += `类型 时盘·${yy}遁${ju}局【月将${Zhi[11 - jiang]}】<br>`;
-  s += `旬首 ${cyclical(xunshou)}<br>`;
-  s += `值符 ${ZhiFu || ''}<br>`;
-  s += `值使 ${ZhiShi || ''}<br>`;
-  s += `马星 ${Zhi[maxing || 0]}<br>`;
-  s += `空亡 ${Zhi[xunkong1]}${Zhi[xunkong2]}<br>`;
-  s += `四柱 ${cyclical(cY)} ${cyclical(cM)} ${cyclical(cD)} ${cyclical(hCyl)}<br>`;
-  s += `<br>`;
+  // const lunarDateString = `${lY}年${lM > 0 ? monthName[lM % 12] : '正'}月${cDay(lD)}`;
+  // s += `日期 ${year}年${month}月${day}日${hour}时${minute}分 (${lunarDateString})<br>`;
+  // s += `节气 ${solarTerms2}～${solarTerms1}<br>`;
+  // s += `类型 时盘·${yy}遁${ju}局【月将${Zhi[11 - jiang]}】<br>`;
+  // s += `旬首 ${cyclical(xunshou)}<br>`;
+  // s += `值符 ${ZhiFu || ''}<br>`;
+  // s += `值使 ${ZhiShi || ''}<br>`;
+  // s += `马星 ${Zhi[maxing || 0]}<br>`;
+  // s += `空亡 ${Zhi[xunkong1]}${Zhi[xunkong2]}<br>`;
+  // s += `四柱 ${cyclical(cY)} ${cyclical(cM)} ${cyclical(cD)} ${cyclical(hCyl)}<br>`;
+  // s += `<br>`;
 
   // 使用gongDetails数组生成HTML显示 - 严格按照你提供的格式
-  s += '<strong>各宫信息</strong><br><br>';
-  s += '<strong>宫名:  八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干</strong><br>';
-  for (let i = 0; i < gongDetails.length; i++) {
-    const gongDetail = gongDetails[i];
-    if (!gongDetail) continue;
-    
-    if (gongDetail.name === '中宫') {
-      s += '中宫：<br>';
-      continue;
-    }
-    
-    s += gongDetail.fullInfo + '<br>';
-  }
-  
+  // s += '<strong>各宫信息</strong><br><br>';
+  // s += '<strong>宫名:  八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干</strong><br>';
+  // for (let i = 0; i < gongDetails.length; i++) {
+  //   const gongDetail = gongDetails[i];
+  //   if (!gongDetail) continue;
 
-  
+  //   if (gongDetail.name === '中宫') {
+  //     s += '中宫：<br>';
+  //     continue;
+  //   }
+
+  //   s += gongDetail.fullInfo + '<br>';
+  // }
+
+
+
   // 绘制排盘函数 - 对应js版的DrawPaipan函数
   // function drawPaipan(showTianDiHuParam: boolean = true) {
   //   // 检测入墓击刑
@@ -2527,9 +2526,9 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   //   const tg2: (string | undefined)[] = new Array(10).fill("");
   //   const mtg1: (string | undefined)[] = new Array(10).fill("");
   //   const mtg2: (string | undefined)[] = new Array(10).fill("");
-    
+
   //   tiangan[5] = "";
-    
+
   //   for (let i = 1; i < 10; i++) {
   //     const tian = tiangan[i] || "";
   //     tg1[i] = tian.substring(0, 1);
@@ -2537,7 +2536,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   //     mtg1[i] = tg1[i];
   //     mtg2[i] = tg2[i];
   //   }
-    
+
   //   // 天盘干特殊标记
   //   if (tg1[3] === "戊") tg1[3] = "<i>" + tg1[3] + "</i>";
   //   if (tg1[2] === "己") tg1[2] = "<i>" + tg1[2] + "</i>";
@@ -2551,36 +2550,36 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   //   if (tg2[9] === "辛") tg2[9] = "<i>" + tg2[9] + "</i>";
   //   if (tg2[4] === "壬") tg2[4] = "<i>" + tg2[4] + "</i>";
   //   if (tg2[4] === "癸") tg2[4] = "<i>" + tg2[4] + "</i>";
-    
+
   //   // 天盘干入墓标记
   //   if (mtg1[2] === "癸")   tg1[2] = "<span style='color:#FF0000'>" + (tg1[2] || "") + "</span>";
   //   if (mtg1[6] === "戊" || mtg1[6] === "丙" || mtg1[6] === "乙")
   //     tg1[6] = "<span style='color:#FF0000'>" + (tg1[6] || "") + "</span>";
   //   if (mtg1[8] === "庚" || mtg1[8] === "丁" || mtg1[8] === "己")
   //     tg1[8] = "<span style='color:#FF0000'>" + (tg1[8] || "") + "</span>";
-  //   if (mtg1[4] === "辛" || mtg1[4] === "壬") 
+  //   if (mtg1[4] === "辛" || mtg1[4] === "壬")
   //     tg1[4] = "<span style='color:#FF0000'>" + (tg1[4] || "") + "</span>";
   //   if (mtg2[2] === "癸")  tg2[2] = "<span style='color:#FF0000'>" + (tg2[2] || "") + "</span>";
   //   if (mtg2[6] === "戊" || mtg2[6] === "丙" || mtg2[6] === "乙")
   //     tg2[6] = "<span style='color:#FF0000'>" + (tg2[6] || "") + "</span>";
   //   if (mtg2[8] === "庚" || mtg2[8] === "丁" || mtg2[8] === "己")
   //     tg2[8] = "<span style='color:#FF0000'>" + (tg2[8] || "") + "</span>";
-  //   if (mtg2[4] === "辛" || mtg2[4] === "壬") 
+  //   if (mtg2[4] === "辛" || mtg2[4] === "壬")
   //     tg2[4] = "<span style='color:#FF0000'>" + (tg2[4] || "") + "</span>";
-    
+
   //   // 旬首击刑标记
-  //   if (mtg1[2] === Gan[dg]) 
+  //   if (mtg1[2] === Gan[dg])
   //     tg1[2] = "<span style='color:#FF0000'>" + (tg1[2] || "") + "</span>";
   //   if (mtg2[2] === Gan[dg])
   //     tg2[2] = "<span style='color:#FF0000'>" + (tg2[2] || "") + "</span>";
-    
+
   //   for (let i = 1; i < 10; i++) {
   //     tiangan[i] = (tg1[i] || "") + (tg2[i] || "");
   //   }
-    
+
   //   // 地盘干特殊标记
   //   digan[5] = "";
-    
+
   //   for (let i = 1; i < 10; i++) {
   //     const di = digan[i] || "";
   //     tg1[i] = di.substring(0, 1);
@@ -2588,7 +2587,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   //     mtg1[i] = tg1[i];
   //     mtg2[i] = tg2[i];
   //   }
-    
+
   //   // 地盘干特殊标记
   //   if (tg1[3] === "戊") tg1[3] = "<i>" + tg1[3] + "</i>";
   //   if (tg1[2] === "己") tg1[2] = "<i>" + tg1[2] + "</i>";
@@ -2602,33 +2601,33 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   //   if (tg2[9] === "辛") tg2[9] = "<i>" + tg2[9] + "</i>";
   //   if (tg2[4] === "壬") tg2[4] = "<i>" + tg2[4] + "</i>";
   //   if (tg2[4] === "癸") tg2[4] = "<i>" + tg2[4] + "</i>";
-    
+
   //   // 地盘干入墓标记
   //   if (mtg1[2] === "癸")   tg1[2] = "<span style='color:#FF0000'>" + (tg1[2] || "") + "</span>";
   //   if (mtg1[6] === "戊" || mtg1[6] === "丙" || mtg1[6] === "乙")
   //     tg1[6] = "<span style='color:#FF0000'>" + (tg1[6] || "") + "</span>";
   //   if (mtg1[8] === "庚" || mtg1[8] === "丁" || mtg1[8] === "己")
   //     tg1[8] = "<span style='color:#FF0000'>" + (tg1[8] || "") + "</span>";
-  //   if (mtg1[4] === "辛" || mtg1[4] === "壬") 
+  //   if (mtg1[4] === "辛" || mtg1[4] === "壬")
   //     tg1[4] = "<span style='color:#FF0000'>" + (tg1[4] || "") + "</span>";
   //   if (mtg2[2] === "癸")  tg2[2] = "<span style='color:#FF0000'>" + (tg2[2] || "") + "</span>";
   //   if (mtg2[6] === "戊" || mtg2[6] === "丙" || mtg2[6] === "乙")
   //     tg2[6] = "<span style='color:#FF0000'>" + (tg2[6] || "") + "</span>";
   //   if (mtg2[8] === "庚" || mtg2[8] === "丁" || mtg2[8] === "己")
   //     tg2[8] = "<span style='color:#FF0000'>" + (tg2[8] || "") + "</span>";
-  //   if (mtg2[4] === "辛" || mtg2[4] === "壬") 
+  //   if (mtg2[4] === "辛" || mtg2[4] === "壬")
   //     tg2[4] = "<span style='color:#FF0000'>" + (tg2[4] || "") + "</span>";
-    
+
   //   // 地盘旬首击刑标记
-  //   if (mtg1[2] === Gan[dg]) 
+  //   if (mtg1[2] === Gan[dg])
   //     tg1[2] = "<span style='color:#FF0000'>" + (tg1[2] || "") + "</span>";
   //   if (mtg2[2] === Gan[dg])
   //     tg2[2] = "<span style='color:#FF0000'>" + (tg2[2] || "") + "</span>";
-    
+
   //   for (let i = 1; i < 10; i++) {
   //     digan[i] = (tg1[i] || "") + (tg2[i] || "");
   //   }
-    
+
   //   // 门迫标记
   //   if (menpan[1] === "生" || menpan[1] === "死") menpan[1] = "<i><span style='color:#FF0000'>" + (menpan[1] || "") + "</span></i>";
   //   if (menpan[2] === "伤" || menpan[2] === "杜")  menpan[2] = "<i><span style='color:#FF0000'>" + (menpan[2] || "") + "</span></i>";
@@ -2638,18 +2637,18 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   //   if (menpan[7] === "景")  menpan[7] = "<i><span style='color:#FF0000'>" + (menpan[7] || "") + "</span></i>";
   //   if (menpan[8] === "伤" || menpan[8] === "杜")  menpan[8] = "<i><span style='color:#FF0000'>" + (menpan[8] || "") + "</span></i>";
   //   if (menpan[9] === "休")  menpan[9] = "<i><span style='color:#FF0000'>" + (menpan[9] || "") + "</span></i>";
-    
+
   //   // 构建排盘输出
   //   let qm = "<br><br>";
-    
+
   //   // 初始化洛书数组
   //   const heluoLocal: string[] = new Array(10).fill("　");
-    
+
   //   // 处理暗干格式
   //   if (angan[2] && (angan[2] as string).substring(1, 2) === "　") angan[2] = "　" + (angan[2] as string).substring(0, 1);
   //   if (angan[7] && (angan[7] as string).substring(1, 7) === "　") angan[7] = "　" + (angan[7] as string).substring(0, 1);
   //   if (angan[6] && (angan[6] as string).substring(1, 6) === "　") angan[6] = "　" + (angan[6] as string).substring(0, 1);
-    
+
   //   // 根据是否显示天门地户来构建排盘
   //   if (!showTianDiHuParam) {
   //     // 不显示天门地户的传统排盘
@@ -2688,17 +2687,17 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   //     qm += "　　└────┴────┴────┘<br>";
   //     qm += "　" + String(maw[2] || "") + "　　　　　　　" + String(angan[1] || "") + (tianmen[1] ? " " + String(tianmen[1]) : "") + (dihu[1] ? " " + String(dihu[1]) : "") + "　　　　　　　" + String(maw[11] || "") + "<br>";
   //   }
-    
+
   //   if (!cycling)
   //     qm += "<br><br> 道家正一派奇门遁甲排盘 <br>  老白作品 2008年 2月。";
-    
+
   //   return qm;
   // }
-  
+
   // 调用绘制排盘函数
   // const drawResult = drawPaipan(showTianDiHu);
   // s += drawResult;
-  
+
   s += "<br><br><div class='no-print' style='opacity: 0.5; color: #808080;'>道家正一派奇门遁甲排盘</div><div class='no-print' style='opacity: 0.5; color: #808080;'>子非鱼作品 2026年 2月。</div></div>";
 
   // 六壬排盘功能 - 对应js版的liuren函数
@@ -2711,32 +2710,32 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     const tMing = (ming % 60 + 60) % 60;
     const tlrys = lryongshen;
     const tys = Math.floor(lrys);
-    
+
     let tyongshen = 0;
-    
+
     // 创建日期对象
     const Today = new Date(tY, tM - 1, tD, tH, 0, 0);
-    
+
     // 格式化日期显示
     const yearStr = Today.getFullYear().toString();
     const monthStr = (Today.getMonth() + 1).toString();
     const dayStr = Today.getDate().toString();
     const hourStr = Today.getHours().toString();
-    
+
     let s_lr = `公历 :${yearStr}年${monthStr}月${dayStr}日${hourStr}时<br>`;
-    
+
     if (tH === 23) {
       Today.setHours(24);
       tH = 0;
     }
-    
+
     // 计算农历信息
     const lDObj = Lunar.fromDate(Today);
     const lY_lr = lDObj.getYear();  // 农历年
     const lM_lr = lDObj.getMonth(); // 农历月
     const lD_lr = lDObj.getDay(); // 农历日
     const lL_lr = typeof (lDObj as any).isLeapMonth === 'function' ? (lDObj as any).isLeapMonth() : false; // 农历是否闰月
-    
+
     // 获取干支信息
     // 年柱需要按照立春计算，而不是农历年
     const cY_lr_str = getYearGanZhiByLiChun(Today); // 基于立春的干支年
@@ -2747,13 +2746,13 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     const cY_lr = cyclicalToNumber(cY_lr_str);
     const cM_lr = cyclicalToNumber(cM_lr_str);
     const cD_lr = cyclicalToNumber(cD_lr_str);
-    
+
     // 计算时柱
     const tZhi = Math.round(tH / 2);
     let hGan = cD_lr % 10;
     if (hGan > 4) hGan -= 5;
     const hCyl_lr = hGan * 12 + tZhi;
-    
+
     // 计算节气相关信息
     let tmp1 = GetTerm(Today);
     if (tmp1 > 23) tmp1 = 0;
@@ -2761,12 +2760,12 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     const tmp2 = (tmp1 === 0) ? 23 : tmp1 - 1;
     const solarTerms2_lr = solarTerm[tmp2] || "";
     const jiang_lr = 11 - (yuejiang[tmp2] || 0);
-    
+
     // 输出农历信息
     s_lr += `农历 :${lY_lr}年`;
     if (lL_lr) s_lr += "闰";
     s_lr += monthName[lM_lr % 12] + cDay(lD_lr) + "日 <br>";
-    
+
     // 输出四柱
     s_lr += `四柱: ${cyclical(cY_lr)}　${cyclical(cM_lr)}　${cyclical(cD_lr)}　${cyclical(hCyl_lr)}<br>`;
     // 使用正确的命宫计算方式，tMing是宫位编号(1-9)，需要映射到地支
@@ -2774,12 +2773,12 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     // 这里简单地将宫位编号映射到地支，宫1对应子，宫2对应丑，以此类推
     const mingZhiIndex = (tMing - 1) % 12; // 宫位编号从1-9，减1后变成0-8
     s_lr += `节气:${solarTerms2_lr}～${solarTerms1_lr}　月将:${Zhi[jiang_lr]} 命:${Zhi[mingZhiIndex]}`;
-    
+
     // 用神计算
     if (tlrys) tyongshen = tys;
     else tyongshen = cD_lr;
     tyongshen = tyongshen % 60;
-    
+
     // 查旬首 马星 旬空
     let xunshou_lr = tyongshen % 60;
     xunshou_lr = Math.floor(xunshou_lr / 10) * 10;
@@ -2787,20 +2786,20 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     const xunkong2_lr = (xunshou_lr + 11) % 12;
     const xunma = (xunshou_lr + 3) % 12;
     const maxing_lr = YiMa[tyongshen % 4] || 0;
-    
+
     s_lr += `<br>空亡:${cyclical(xunshou_lr)}旬 ${Zhi[xunkong1_lr]}${Zhi[xunkong2_lr]} 空 马星 ${Zhi[maxing_lr]}<br>`;
-    
+
     // 天盘计算
     const tianpan: number[] = new Array(12).fill(0);
     const tianmen_lr: (string | number)[] = new Array(12).fill(0);
-    
+
     for (let i = 0; i < 12; i++) {
       const k = (jiang_lr + i) % 12;
       const hCylIndex = (hCyl_lr + i) % 12;
       tianmen_lr[hCylIndex] = Zhi[k] || "";
       tianpan[hCylIndex] = k;
     }
-    
+
     // 12天官
     const tianguan: number[] = new Array(12).fill(0);
     const tianguantable = ["贵", "滕", "朱", "六", "勾", "青", "空", "白", "常", "玄", "阴", "后"];
@@ -2808,16 +2807,16 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       1, 0, 11, 11, 1, 0, 1, 6, 5, 5, // 昼
       7, 8, 9, 9, 7, 8, 7, 2, 3, 3  // 夜
     ];
-    
+
     let zhouye = 1; // 1为夜，0为昼
     if (hCyl_lr % 12 >= 3 && hCyl_lr % 12 <= 8) zhouye = 0; // 寅卯辰巳午未为昼
-    
+
     const guiren = guirentable[zhouye * 10 + tyongshen % 10];
     let u;
     for (u = 0; u < 12; u++) {
       if (tianpan[u] === guiren) break;
     }
-    
+
     let shunni = 1;
     if (u > 4 && u < 11) shunni = 11;
     let vv = 0;
@@ -2825,7 +2824,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       tianguan[(u + tv) % 12] = vv;
       vv = (vv + shunni) % 12;
     }
-    
+
     // 排干
     const nagan: number[] = new Array(12).fill(0);
     const tv2 = -(tianpan[0] || 0);
@@ -2843,7 +2842,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     for (let i = 0; i < 12; i++) {
       nagan[(i + jiazhi) % 12] = i % 10;
     }
-    
+
     // 四课
     const sk: number[] = new Array(8).fill(0);
     const fuyinzhi = [
@@ -2851,7 +2850,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       3, 7, 5, 0, 10, 8, 0, 10, 2, 3, 1, 5  // 补充数据
     ];
     const jigong = [2, 4, 5, 7, 5, 7, 8, 10, 11, 1];
-    
+
     // 正确的fuyinzhi数组（48个元素，每4个一组代表一个地支的天地人鬼神）
     const fuyinzhi_full = [
       3, 0, 10, 3,   // 子
@@ -2867,7 +2866,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       1, 10, 7, 1,   // 戌
       5, 8, 2, 5     // 亥
     ];
-    
+
     sk[0] = rigan;
     sk[4] = tyongshen % 12;
     if (tv2 === 0) {
@@ -2875,7 +2874,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       sk[1] = fuyinzhi_full[jigongIndex * 4 + 1] || 0;
       sk[2] = fuyinzhi_full[jigongIndex * 4 + 2] || 0;
       sk[3] = fuyinzhi_full[jigongIndex * 4 + 3] || 0;
-      
+
       const sk4Index = sk[4] || 0;
       sk[5] = fuyinzhi_full[sk4Index * 4 + 1] || 0;
       sk[6] = fuyinzhi_full[sk4Index * 4 + 2] || 0;
@@ -2887,7 +2886,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       sk[2] = tianpan[sk1Index] || 0;
       const sk2Index = sk[2] || 0;
       sk[3] = tianpan[sk2Index] || 0;
-      
+
       const sk4Index2 = sk[4] || 0;
       sk[5] = tianpan[sk4Index2] || 0;
       const sk5Index = sk[5] || 0;
@@ -2895,7 +2894,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       const sk6Index = sk[6] || 0;
       sk[7] = tianpan[sk6Index] || 0;
     }
-    
+
     // 三传
     const sc: number[] = new Array(3).fill(0);
     xunshou_lr = Math.floor((hCyl_lr % 60) / 10) * 10;
@@ -2904,53 +2903,53 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     const tianpanIndex = (jiang_lr + tv2 + 12) % 12;
     sc[1] = ((tianpan[tianpanIndex] || 0) - xunshouzhi + 12) % 12 + xunshou_lr;
     sc[2] = (tMing - xunshouzhi + 12) % 12 + xunshou_lr;
-    
+
     // 显示排盘 - 使用表格布局
     const dipan: string[] = new Array(12).fill("");
     for (let i = 0; i < 12; i++) {
       dipan[i] = Zhi[i] || "";
     }
-    
+
     const d_nagan: string[] = new Array(12).fill("");
     for (let i = 0; i < 12; i++) {
       const naganIndex = nagan[i] || 0;
       d_nagan[i] = Gan[naganIndex] || "";
     }
-    
+
     const d_tianguan: string[] = new Array(12).fill("");
     for (let i = 0; i < 12; i++) {
       const tianguanIndex = tianguan[i] || 0;
       d_tianguan[i] = tianguantable[tianguanIndex] || "";
     }
-    
+
     // 使用表格布局的九宫八卦盘
     let qm = `<div class='liuren-pan' style='font-size:12px; text-align:center; margin:10px auto; display:inline-block;'>`;
-    
+
     // 上一行：亥壬戌辛
     qm += `<div style='display:table-row;'>`;
     qm += `<div style='display:table-cell; width:70px; height:35px; border:1px solid #888;'>${d_nagan[0]}${d_nagan[1]}<br>${d_tianguan[0]}${d_tianguan[1]}<br>${tianmen_lr[0]}${tianmen_lr[1]}<br><b>${dipan[0]}${dipan[1]}</b></div>`;
     qm += `<div style='display:table-cell; width:70px; height:35px; border:1px solid #888;'>${d_nagan[10]}${d_nagan[11]}<br>${d_tianguan[10]}${d_tianguan[11]}<br>${tianmen_lr[10]}${tianmen_lr[11]}<br><b>${dipan[10]}${dipan[11]}</b></div>`;
     qm += `<div style='display:table-cell; width:70px; height:35px; border:1px solid #888;'>${d_nagan[2]}${d_nagan[3]}<br>${d_tianguan[2]}${d_tianguan[3]}<br>${tianmen_lr[2]}${tianmen_lr[3]}<br><b>${dipan[2]}${dipan[3]}</b></div>`;
     qm += `</div>`;
-    
+
     // 中间行：酉 申
     qm += `<div style='display:table-row;'>`;
     qm += `<div style='display:table-cell; width:70px; height:35px; border:1px solid #888;'>${d_nagan[9]}${d_tianguan[9]}<br>${tianmen_lr[9]}<br><b>${dipan[9]}</b></div>`;
     qm += `<div style='display:table-cell; width:70px; height:35px; border:1px solid #888; background:#f5f5f5;'></div>`;
     qm += `<div style='display:table-cell; width:70px; height:35px; border:1px solid #888;'>${d_nagan[2]}${d_tianguan[2]}<br>${tianmen_lr[2]}<br><b>${dipan[2]}</b></div>`;
     qm += `</div>`;
-    
+
     // 下一行：未午巳辰
     qm += `<div style='display:table-row;'>`;
     qm += `<div style='display:table-cell; width:70px; height:35px; border:1px solid #888;'>${d_nagan[8]}${d_nagan[9]}<br>${d_tianguan[8]}${d_tianguan[9]}<br>${tianmen_lr[8]}${tianmen_lr[9]}<br><b>${dipan[8]}${dipan[9]}</b></div>`;
     qm += `<div style='display:table-cell; width:70px; height:35px; border:1px solid #888;'>${d_nagan[7]}${d_nagan[6]}<br>${d_tianguan[7]}${d_tianguan[6]}<br>${tianmen_lr[7]}${tianmen_lr[6]}<br><b>${dipan[7]}${dipan[6]}</b></div>`;
     qm += `<div style='display:table-cell; width:70px; height:35px; border:1px solid #888;'>${d_nagan[5]}${d_nagan[4]}<br>${d_tianguan[5]}${d_tianguan[4]}<br>${tianmen_lr[5]}${tianmen_lr[4]}<br><b>${dipan[5]}${dipan[4]}</b></div>`;
     qm += `</div>`;
-    
+
     qm += `</div>`;
-    
+
     qm += `<br>`;
-    
+
     // 四课显示
     const d_sk: string[] = new Array(8).fill("");
     d_sk[0] = Gan[sk[0]] || "";
@@ -2961,7 +2960,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
         d_sk[i] = Zhi[skIndex] || "";
       }
     }
-    
+
     // 使用表格显示四课，更好的对齐
     qm += `<div class='liuren-sk' style='font-size:12px; margin:10px 0;'>`;
     qm += `<div style='text-align:center;'><b>四课</b></div>`;
@@ -2972,14 +2971,14 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     qm += `<tr><td style='border:1px solid #888; padding:2px 8px;'><b>${d_sk[0]}${d_sk[4]}</b></td></tr>`;
     qm += `</table>`;
     qm += `</div>`;
-    
+
     // 三传显示
     const d_sc: string[] = new Array(3).fill("");
     for (let it = 0; it < 3; it++) {
       const scValue = sc[it] || 0;
       const scStem = Gan[scValue % 10] || "";
       const scBranch = Zhi[scValue % 12] || "";
-      
+
       // 检查是否为空亡
       let voidSymbol = "　";
       if (scValue % 12 === xunkong1_lr || scValue % 12 === xunkong2_lr) {
@@ -2992,13 +2991,13 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
           voidSymbol = "◎";
         }
       }
-      
+
       const tianguanIndex = tianguan[(tv2 + (scValue % 12) + 12) % 12] || 0;
       const tianguanChar = tianguantable[tianguanIndex] || "";
-      
+
       d_sc[it] = scBranch + scStem + voidSymbol + tianguanChar;
     }
-    
+
     // 使用表格显示三传
     qm += `<div class='liuren-sc' style='font-size:12px; margin:10px 0;'>`;
     qm += `<div style='text-align:center;'><b>三传</b></div>`;
@@ -3008,17 +3007,17 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     qm += `<tr><td style='border:1px solid #888; padding:2px 15px;'><b>${d_sc[2]}</b></td></tr>`;
     qm += `</table>`;
     qm += `</div>`;
-    
+
     return s_lr + qm;
   }
-  
+
   // 六壬起盘函数
   function liurenPan(year: number, month: number, day: number, hour: number, ming: number, useYongshen: boolean = false, yongshenValue: number = 0) {
     // 默认命宫为年干支
     const defaultMing = ((year - 1864) % 60 + 12) % 60;
     return liuren(year, month, day, hour, ming || defaultMing, useYongshen, yongshenValue);
   }
-  
+
   // 六壬起盘主函数，提供完整的起盘选项
   function startLiurenPan(options: {
     year: number,
@@ -3038,17 +3037,17 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       useYongshen = false,
       yongshenValue = 0
     } = options;
-    
+
     return liurenPan(year, month, day, hour, ming, useYongshen, yongshenValue);
   }
-  
+
   // 清理HTML标签的辅助函数
   function stripHtml(html: string): string {
     if (!html) return '';
     // 使用正则表达式去除所有HTML标签
     return html.replace(/<[^>]*>/g, '');
   }
-  
+
   // 更全面地清理HTML标签，包括font标签的特殊处理
   function stripAllHtmlTags(text: string): string {
     if (!text) return '';
@@ -3057,7 +3056,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     // 再去除所有其他HTML标签
     return text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
   }
-  
+
   // 生成基础信息
   function generateBasicInfo() {
     const lunarDateString = `${lY}年${lM > 0 ? monthName[lM % 12] : '正'}月${cDay(lD)}`;
@@ -3082,18 +3081,18 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     const details = [];
     const gongNames = ["巽宫", "离宫", "坤宫", "震宫", "中宫", "兑宫", "艮宫", "坎宫", "乾宫"];
     const gongIndexMapping = [4, 9, 2, 3, 5, 7, 8, 1, 6];
-    
+
     for (let j = 0; j < 9; j++) {
       const actualIndex = gongIndexMapping[j] as number;
       const gongName = gongNames[j] as string;
-      
+
       // 分别获取各盘信息
       const shenInfo = (shenpan[actualIndex] && shenpan[actualIndex] !== 'undefined' && shenpan[actualIndex] !== undefined) ? shenpan[actualIndex] : '';
       let tianInfo = (tiangan[actualIndex] && tiangan[actualIndex] !== 'undefined' && tiangan[actualIndex] !== undefined) ? tiangan[actualIndex] : '';
       const xingInfo = (xinpan[actualIndex] && xinpan[actualIndex] !== 'undefined' && xinpan[actualIndex] !== undefined) ? xinpan[actualIndex] : '';
       const diInfo = (digan[actualIndex] && digan[actualIndex] !== 'undefined' && digan[actualIndex] !== undefined) ? digan[actualIndex] : '';
       const menInfo = (menpan[actualIndex] && menpan[actualIndex] !== 'undefined' && menpan[actualIndex] !== undefined) ? menpan[actualIndex] : '';
-      
+
       // 计算长生状态并添加到天盘天干后面
       if (tianInfo) {
         // 提取纯天干文本
@@ -3107,30 +3106,30 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
           }
         }
       }
-      
+
       // 构建宫位信息
       const gongInfo = `${shenInfo} ${tianInfo} ${xingInfo} ${diInfo} ${menInfo}`.trim();
-      
+
       // 特殊状态标记
       const specialStatus = [];
-      
+
       // 空亡标记
       if (kong[actualIndex] && kong[actualIndex] !== '　') {
         specialStatus.push('空亡');
       }
-      
+
       // 马星标记
       const maxingIndex = YiMa[parseInt(String(hCyl % 4))] || 0;
       if (zhi2gong[maxingIndex] === actualIndex) {
         specialStatus.push('马星');
       }
-      
+
       // 门破标记 - 使用isMenPo函数判断
       const cleanMenInfo = menInfo.replace(/<[^>]*>/g, '').trim();
       if (cleanMenInfo && isMenPo(cleanMenInfo, actualIndex)) {
         specialStatus.push('门破');
       }
-      
+
       // 击刑和入墓标记
       // 提取天盘天干
       const cleanTianInfo = tianInfo.replace(/<[^>]*>/g, '').trim();
@@ -3144,7 +3143,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
           specialStatus.push(`${cleanTianInfo}击刑`);
         }
       }
-      
+
       // 提取地盘天干
       const cleanDiInfo = diInfo.replace(/<[^>]*>/g, '').trim();
       if (cleanDiInfo) {
@@ -3157,7 +3156,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
           specialStatus.push(`${cleanDiInfo}击刑`);
         }
       }
-      
+
       // 暗干信息
       let anganInfo = '';
       if (angan[actualIndex] && angan[actualIndex] !== 'undefined' && angan[actualIndex] !== undefined && angan[actualIndex].trim() !== '') {
@@ -3166,10 +3165,10 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
           anganInfo = '暗干' + cleanAnGan;
         }
       }
-      
+
       // 构建完整的宫位信息字符串
       const fullInfo = `${gongName}：${gongInfo.trim()} ${specialStatus.join(' ')} ${anganInfo}`.trim();
-      
+
       details.push({
         name: gongName,
         basicInfo: gongInfo.trim(),
@@ -3184,7 +3183,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   // 生成纯文本格式的排盘信息
   function generatePlainTextOutput(): string {
     let plainText = '';
-    
+
     // 添加基础信息
     plainText += `日期：${year}年${month}月${day}日${hour}时${minute}分\n`;
     plainText += `四柱：${cyclical(cY)} ${cyclical(cM)} ${cyclical(cD)} ${cyclical(hCyl)}\n`;
@@ -3197,22 +3196,22 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     plainText += `马星：${Zhi[maxing || 0]}\n\n`;
     plainText += `宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n\n`;
     // 添加各宫详细信息
-    
+
     // 按照宫位顺序添加信息
     for (let i = 0; i < gongDetails.length; i++) {
       const gongDetail: any = gongDetails[i];
       if (!gongDetail) continue;
-      
+
       if (gongDetail.name === '中宫') {
         plainText += '中宫：\n';
         continue;
       }
-      
+
       // 清理HTML标签并添加宫位信息
       const cleanedInfo = stripAllHtmlTags(gongDetail.fullInfo);
       plainText += cleanedInfo + '\n';
     }
-    
+
     // 最终清理：移除任何可能包含时间戳或版权信息的行
     const lines = plainText.split('\n');
     const filteredLines = lines.filter(line => {
@@ -3221,19 +3220,19 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       return !line.includes('道家正一派奇门遁甲排盘') &&
              !line.includes('子非鱼作品');
     });
-    
+
     return filteredLines.join('\n');
   }
-  
+
   // 生成基础信息
   const basicInfo = generateBasicInfo();
-  
+
   // 生成7次转宫结果
   const zhuanGongResults = batchZhuanGongAdvanced(7);
-  
+
   // 将六壬函数暴露到全局窗口对象，以便在组件中调用
   (window as any).liuren = liuren;
-  
+
   return {
     result: s,
     plainTextResult: generatePlainTextOutput(),
