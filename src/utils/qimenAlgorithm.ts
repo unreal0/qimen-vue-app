@@ -1,3 +1,6 @@
+/* eslint-disable prefer-const */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 // 阴盘奇门算法的TypeScript实现
 
 import { Lunar } from 'lunar-typescript';

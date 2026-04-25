@@ -316,46 +316,44 @@
           <div class="tab-content">
             <!-- Tab1: 九宫格 + 基础信息（只显示时盘，一屏模式时无刻盘信息） -->
             <div v-show="activeTab === 'tab1'" class="tab-panel">
-              <!-- 基础信息（显示在九宫格上方） -->
-              <h4>时盘基础信息</h4>
-              <div class="basic-info-container" v-if="paiPanResult && paiPanResult.details">
-                <div class="info-card">
-                  <div class="info-row">
-                    <span class="info-label">日期:</span>
-                    <span class="info-value">{{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时{{ selectedMinute }}分</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">节气:</span>
-                    <span class="info-value">{{ paiPanResult.details?.solarTerms?.prev || '' }} ~ {{ paiPanResult.details?.solarTerms?.current || '' }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">月将:</span>
-                    <span class="info-value">{{ paiPanResult.details?.moonGeneral || '' }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">局数:</span>
-                    <span class="info-value">时盘{{ paiPanResult.details?.ju || '' }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">值符:</span>
-                    <span class="info-value">天{{ paiPanResult.details?.valueStar || '' }}星落{{ paiPanResult.details?.starLocation || '' }}宫</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">值使:</span>
-                    <span class="info-value">{{ paiPanResult.details?.valueDoor || '' }}门落{{ paiPanResult.details?.doorLocation || '' }}宫</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">旬首空亡:</span>
-                    <span class="info-value">{{ paiPanResult.details?.voidSpace?.stem || '' }}旬 {{ paiPanResult.details?.voidSpace?.branches || '' }}空</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">马星:</span>
-                    <span class="info-value">{{ paiPanResult.details?.horseStar || '' }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">四柱:</span>
-                    <span class="info-value">{{ paiPanResult.details?.fourPillars?.year || '' }} {{ paiPanResult.details?.fourPillars?.month || '' }} {{ paiPanResult.details?.fourPillars?.day || '' }} {{ paiPanResult.details?.fourPillars?.hour || '' }}</span>
-                  </div>
+              <!-- 基础信息（紧凑排列，两列网格布局） -->
+              <h4 class="basic-info-title">时盘基础信息</h4>
+              <div class="basic-info-grid" v-if="paiPanResult && paiPanResult.details">
+                <div class="basic-info-item">
+                  <span class="info-label">日期:</span>
+                  <span class="info-value">{{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时{{ selectedMinute }}分</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">节气:</span>
+                  <span class="info-value">{{ paiPanResult.details?.solarTerms?.prev || '' }}~{{ paiPanResult.details?.solarTerms?.current || '' }}</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">月将:</span>
+                  <span class="info-value">{{ paiPanResult.details?.moonGeneral || '' }}</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">局数:</span>
+                  <span class="info-value">时盘{{ paiPanResult.details?.ju || '' }}</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">值符:</span>
+                  <span class="info-value">天{{ paiPanResult.details?.valueStar || '' }}星落{{ paiPanResult.details?.starLocation || '' }}宫</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">值使:</span>
+                  <span class="info-value">{{ paiPanResult.details?.valueDoor || '' }}门落{{ paiPanResult.details?.doorLocation || '' }}宫</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">旬空:</span>
+                  <span class="info-value">{{ paiPanResult.details?.voidSpace?.stem || '' }}旬 {{ paiPanResult.details?.voidSpace?.branches || '' }}空</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">马星:</span>
+                  <span class="info-value">{{ paiPanResult.details?.horseStar || '' }}</span>
+                </div>
+                <div class="basic-info-item full-width sizhu-row">
+                  <span class="info-label">四柱:</span>
+                  <span class="info-value sizhu-value">{{ paiPanResult.details?.fourPillars?.year || '' }} {{ paiPanResult.details?.fourPillars?.month || '' }} {{ paiPanResult.details?.fourPillars?.day || '' }} {{ paiPanResult.details?.fourPillars?.hour || '' }}</span>
                 </div>
               </div>
 
@@ -382,45 +380,44 @@
 
             <!-- Tab2: 基础信息 + 各宫信息 -->
             <div v-show="activeTab === 'tab2'" class="tab-panel">
-              <h4>时盘基础信息</h4>
-              <div class="basic-info-container" v-if="paiPanResult && paiPanResult.details">
-                <div class="info-card">
-                  <div class="info-row">
-                    <span class="info-label">日期:</span>
-                    <span class="info-value">{{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时{{ selectedMinute }}分</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">节气:</span>
-                    <span class="info-value">{{ paiPanResult.details?.solarTerms?.prev || '' }} ~ {{ paiPanResult.details?.solarTerms?.current || '' }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">月将:</span>
-                    <span class="info-value">{{ paiPanResult.details?.moonGeneral || '' }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">局数:</span>
-                    <span class="info-value">时盘{{ paiPanResult.details?.ju || '' }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">值符:</span>
-                    <span class="info-value">天{{ paiPanResult.details?.valueStar || '' }}星落{{ paiPanResult.details?.starLocation || '' }}宫</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">值使:</span>
-                    <span class="info-value">{{ paiPanResult.details?.valueDoor || '' }}门落{{ paiPanResult.details?.doorLocation || '' }}宫</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">旬首空亡:</span>
-                    <span class="info-value">{{ paiPanResult.details?.voidSpace?.stem || '' }}旬 {{ paiPanResult.details?.voidSpace?.branches || '' }}空</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">马星:</span>
-                    <span class="info-value">{{ paiPanResult.details?.horseStar || '' }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">四柱:</span>
-                    <span class="info-value">{{ paiPanResult.details?.fourPillars?.year || '' }} {{ paiPanResult.details?.fourPillars?.month || '' }} {{ paiPanResult.details?.fourPillars?.day || '' }} {{ paiPanResult.details?.fourPillars?.hour || '' }}</span>
-                  </div>
+              <!-- 基础信息（紧凑排列，两列网格布局） -->
+              <h4 class="basic-info-title">时盘基础信息</h4>
+              <div class="basic-info-grid" v-if="paiPanResult && paiPanResult.details">
+                <div class="basic-info-item">
+                  <span class="info-label">日期:</span>
+                  <span class="info-value">{{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时{{ selectedMinute }}分</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">节气:</span>
+                  <span class="info-value">{{ paiPanResult.details?.solarTerms?.prev || '' }}~{{ paiPanResult.details?.solarTerms?.current || '' }}</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">月将:</span>
+                  <span class="info-value">{{ paiPanResult.details?.moonGeneral || '' }}</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">局数:</span>
+                  <span class="info-value">时盘{{ paiPanResult.details?.ju || '' }}</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">值符:</span>
+                  <span class="info-value">天{{ paiPanResult.details?.valueStar || '' }}星落{{ paiPanResult.details?.starLocation || '' }}宫</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">值使:</span>
+                  <span class="info-value">{{ paiPanResult.details?.valueDoor || '' }}门落{{ paiPanResult.details?.doorLocation || '' }}宫</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">旬空:</span>
+                  <span class="info-value">{{ paiPanResult.details?.voidSpace?.stem || '' }}旬 {{ paiPanResult.details?.voidSpace?.branches || '' }}空</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">马星:</span>
+                  <span class="info-value">{{ paiPanResult.details?.horseStar || '' }}</span>
+                </div>
+                <div class="basic-info-item full-width sizhu-row">
+                  <span class="info-label">四柱:</span>
+                  <span class="info-value sizhu-value">{{ paiPanResult.details?.fourPillars?.year || '' }} {{ paiPanResult.details?.fourPillars?.month || '' }} {{ paiPanResult.details?.fourPillars?.day || '' }} {{ paiPanResult.details?.fourPillars?.hour || '' }}</span>
                 </div>
               </div>
 
@@ -440,85 +437,84 @@
 
             <!-- Tab3: 刻盘详情 -->
             <div v-show="activeTab === 'tab3'" class="tab-panel">
-              <h4>刻盘信息</h4>
-              <div class="kepan-details-panel" v-if="useKePan && kePanInfo">
-                <div class="info-card">
-                  <div class="info-row">
-                    <span class="info-label">日期:</span>
-                    <span class="info-value">{{ kePanInfo.details?.date?.solar }} ({{ kePanInfo.details?.date?.lunar }})</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">当前刻:</span>
-                    <span class="info-value">第{{ kePanInfo.keShu }}刻 ({{ kePanInfo.keShi }})</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">刻干支:</span>
-                    <span class="info-value">{{ kePanInfo.keGanZhi }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">节气:</span>
-                    <span class="info-value">{{ kePanInfo.details?.jieQi }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">局数:</span>
-                    <span class="info-value">{{ kePanInfo.details?.juShu }}局</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">月将:</span>
-                    <span class="info-value">{{ kePanInfo.details?.yueJiang }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">马星:</span>
-                    <span class="info-value">{{ kePanInfo.details?.maXing }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">值符:</span>
-                    <span class="info-value">{{ kePanInfo.details?.zhiFu }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">值使:</span>
-                    <span class="info-value">{{ kePanInfo.details?.zhiShi }}</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">空亡:</span>
-                    <span class="info-value">{{ kePanInfo.details?.xunshou }} {{ kePanInfo.details?.kongWang }}空</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-label">四柱:</span>
-                    <span class="info-value">{{ kePanInfo.keSiZhu?.month }} {{ kePanInfo.keSiZhu?.day }} {{ kePanInfo.keSiZhu?.hour }} {{ kePanInfo.keSiZhu?.ke }}</span>
-                  </div>
+              <!-- 刻盘信息（紧凑排列，两列网格布局） -->
+              <h4 class="basic-info-title">刻盘信息</h4>
+              <div class="basic-info-grid" v-if="useKePan && kePanInfo">
+                <div class="basic-info-item">
+                  <span class="info-label">日期:</span>
+                  <span class="info-value">{{ kePanInfo.details?.date?.solar }} ({{ kePanInfo.details?.date?.lunar }})</span>
                 </div>
-
-                <!-- 刻盘九宫格排盘 -->
-                <div class="kepan-nine-palace" v-if="kePanInfo.ninePalaceLayout">
-                  <h4>刻盘九宫格排盘</h4>
-                  <div class="nine-palace-container" v-html="safeHtml(kePanInfo.ninePalaceLayout)"></div>
+                <div class="basic-info-item">
+                  <span class="info-label">当前刻:</span>
+                  <span class="info-value">第{{ kePanInfo.keShu }}刻 ({{ kePanInfo.keShi }})</span>
                 </div>
-
-                <!-- 当前时辰的所有刻盘按钮 -->
-                <div class="kepan-buttons-section" v-if="kePanInfo.allKePanInHour && kePanInfo.allKePanInHour.length > 0">
-                  <h4>当前时辰的所有刻盘</h4>
-                  <div class="ke-pan-buttons">
-                    <button
-                      v-for="(kePan, index) in kePanInfo.allKePanInHour"
-                      :key="index"
-                      class="ke-pan-button"
-                      :class="{ 'current-ke-pan': kePan.isCurrent, 'selected-ke-pan': selectedKeShu === kePan.keShu }"
-                      @click="selectKePan(kePan)"
-                    >
-                      {{ kePan.hour }}时{{ kePan.startMinute }}分-{{ kePan.endMinute }}分({{ kePan.keShi }})
-                    </button>
-                  </div>
+                <div class="basic-info-item">
+                  <span class="info-label">刻干支:</span>
+                  <span class="info-value">{{ kePanInfo.keGanZhi }}</span>
                 </div>
+                <div class="basic-info-item">
+                  <span class="info-label">节气:</span>
+                  <span class="info-value">{{ kePanInfo.details?.jieQi }}</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">局数:</span>
+                  <span class="info-value">{{ kePanInfo.details?.juShu }}局</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">月将:</span>
+                  <span class="info-value">{{ kePanInfo.details?.yueJiang }}</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">马星:</span>
+                  <span class="info-value">{{ kePanInfo.details?.maXing }}</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">值符:</span>
+                  <span class="info-value">{{ kePanInfo.details?.zhiFu }}</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">值使:</span>
+                  <span class="info-value">{{ kePanInfo.details?.zhiShi }}</span>
+                </div>
+                <div class="basic-info-item">
+                  <span class="info-label">空亡:</span>
+                  <span class="info-value">{{ kePanInfo.details?.xunshou }} {{ kePanInfo.details?.kongWang }}空</span>
+                </div>
+                <div class="basic-info-item full-width sizhu-row">
+                  <span class="info-label">四柱:</span>
+                  <span class="info-value sizhu-value">{{ kePanInfo.keSiZhu?.month }} {{ kePanInfo.keSiZhu?.day }} {{ kePanInfo.keSiZhu?.hour }} {{ kePanInfo.keSiZhu?.ke }}</span>
+                </div>
+              </div>
 
-                <!-- 刻盘宫位详细信息 -->
-                <div class="kepan-gong-details" v-if="kePanInfo.gongDetails && kePanInfo.gongDetails.length > 0">
-                  <h4>刻盘各宫详细信息</h4>
-                  <div class="gong-details-block">
-                    <div class="gong-header-row">宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干</div>
-                    <div v-for="(gong, index) in kePanInfo.gongDetails" :key="index" class="gong-detail-item">
-                      <span v-html="gong.fullInfo"></span>
-                    </div>
+              <!-- 刻盘九宫格排盘 -->
+              <div class="kepan-nine-palace" v-if="kePanInfo.ninePalaceLayout">
+                <h4>刻盘九宫格排盘</h4>
+                <div class="nine-palace-container" v-html="safeHtml(kePanInfo.ninePalaceLayout)"></div>
+              </div>
+
+              <!-- 当前时辰的所有刻盘按钮 -->
+              <div class="kepan-buttons-section" v-if="kePanInfo.allKePanInHour && kePanInfo.allKePanInHour.length > 0">
+                <h4>当前时辰的所有刻盘</h4>
+                <div class="ke-pan-buttons">
+                  <button
+                    v-for="(kePan, index) in kePanInfo.allKePanInHour"
+                    :key="index"
+                    class="ke-pan-button"
+                    :class="{ 'current-ke-pan': kePan.isCurrent, 'selected-ke-pan': selectedKeShu === kePan.keShu }"
+                    @click="selectKePan(kePan)"
+                  >
+                    {{ kePan.hour }}时{{ kePan.startMinute }}分-{{ kePan.endMinute }}分({{ kePan.keShi }})
+                  </button>
+                </div>
+              </div>
+
+              <!-- 刻盘宫位详细信息 -->
+              <div class="kepan-gong-details" v-if="kePanInfo.gongDetails && kePanInfo.gongDetails.length > 0">
+                <h4>刻盘各宫详细信息</h4>
+                <div class="gong-details-block">
+                  <div class="gong-header-row">宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干</div>
+                  <div v-for="(gong, index) in kePanInfo.gongDetails" :key="index" class="gong-detail-item">
+                    <span v-html="gong.fullInfo"></span>
                   </div>
                 </div>
               </div>
@@ -529,8 +525,6 @@
           </div>
         </div>
       </div>
-
-
     </div>
   </div>
 </template>
@@ -939,6 +933,7 @@ const loadSettings = () => {
       useKePan.value = settings.useKePan !== undefined ? settings.useKePan : true;
       kePanInterval.value = settings.kePanInterval || '6';
       showChangshengStatus.value = settings.showChangshengStatus || false;
+      oneScreenMode.value = settings.oneScreenMode || false;
       console.log('加载后的kePanInterval:', kePanInterval.value);
     }
   } catch (error) {
@@ -3522,6 +3517,73 @@ h2 {
 .info-value {
   color: #333;
   flex: 1;
+}
+
+/* Tab1紧凑两列网格布局 */
+.basic-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 12px;
+  padding: 8px;
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.basic-info-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+}
+
+.basic-info-item.full-width {
+  grid-column: 1 / -1;
+}
+
+.basic-info-item .info-label {
+  min-width: auto;
+  white-space: nowrap;
+  color: #888;
+  font-size: 11px;
+}
+
+.basic-info-item .info-value {
+  color: #333;
+  font-size: 12px;
+}
+
+/* Tab1基础信息表头 */
+.basic-info-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 8px 0;
+  padding: 0;
+}
+
+/* 四柱信息强调样式 */
+.sizhu-row {
+  background-color: #e8f4ff;
+  border: 1px solid #b3d7ff;
+  border-radius: 4px;
+  padding: 6px 8px !important;
+  margin-top: 4px;
+}
+
+.sizhu-row .info-label {
+  color: #0056b3 !important;
+  font-weight: 600;
+  font-size: 12px !important;
+}
+
+.sizhu-value {
+  font-weight: 700 !important;
+  color: #0056b3 !important;
+  font-size: 13px !important;
+  letter-spacing: 1px;
 }
 
 /* 各宫信息样式 */

@@ -50,6 +50,12 @@
         <label for="changsheng-status">长生状态:</label>
         <input type="checkbox" id="changsheng-status" v-model="settings.showChangshengStatus">
       </div>
+
+      <!-- 一屏显示设置 -->
+      <div class="setting-item">
+        <label for="one-screen-mode">一屏显示:</label>
+        <input type="checkbox" id="one-screen-mode" v-model="settings.oneScreenMode">
+      </div>
       
       <!-- 操作按钮 -->
       <div class="setting-actions">
@@ -73,6 +79,7 @@ interface Settings {
   useKePan: boolean;
   kePanInterval: string;
   showChangshengStatus: boolean;
+  oneScreenMode: boolean;
 }
 
 const settings = reactive<Settings>({
@@ -81,7 +88,8 @@ const settings = reactive<Settings>({
   showTianDiHu: false,
   useKePan: true,
   kePanInterval: '6',
-  showChangshengStatus: false
+  showChangshengStatus: false,
+  oneScreenMode: false
 });
 
 // 加载设置
@@ -96,6 +104,7 @@ const loadSettings = () => {
       settings.useKePan = parsed.useKePan !== undefined ? parsed.useKePan : true;
       settings.kePanInterval = parsed.kePanInterval || '6';
       settings.showChangshengStatus = parsed.showChangshengStatus || false;
+      settings.oneScreenMode = parsed.oneScreenMode || false;
     }
   } catch (error) {
     console.error('加载设置失败:', error);
@@ -125,6 +134,7 @@ const resetToDefaults = () => {
   settings.useKePan = true;
   settings.kePanInterval = '6';
   settings.showChangshengStatus = false;
+  settings.oneScreenMode = false;
 };
 
 // 返回
