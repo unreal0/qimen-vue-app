@@ -1193,10 +1193,11 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #666666;">' + anganInfo4 + '</div></td>';
 
   // 巽宫(4)
-  qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<td data-gong="巽宫" style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<div style="position: absolute; top: 2px; left: 2px; font-size: 11px; color: #888;">巽宫四[兑2][木3.8]</div>';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 4 ? '马' : '') + '</div>';
   qm += '<div style="position: absolute; top: 2px; right: 15px; font-size: 12px;">' + (kong[4] || '') + '</div>';
-  qm += '<div style="position: absolute; top: 10px; left: 2px; font-size: 14px;">' + (shenpan[4] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 25px; left: 2px; font-size: 14px;">' + (shenpan[4] || '') + '</div>';
   qm += '<div style="position: absolute; top: 35px; left: 5px; font-size: 12px;">' + (kong[4] || '') + (heluo[4] || '') + '</div>';
   const tianGan4 = getTianGanWithChangsheng(tiangan[4], 4);
   const diGan4 = getTianGanWithChangsheng(digan[4], 4);
@@ -1211,10 +1212,11 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   qm += '</td>';
 
   // 离宫(9)
-  qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<td data-gong="离宫" style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<div style="position: absolute; top: 2px; left: 2px; font-size: 11px; color: #888;">离宫九[乾1][火2.7]</div>';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 9 ? '马' : '') + '</div>';
-  qm += '<div style="position: absolute; top: 10px; left: 2px; font-size: 14px;">' + (shenpan[9] || '') + '</div>';
-  qm += '<div style="position: absolute; top: 30px; left: 5px; font-size: 12px;">' + (kong[9] || '') + (heluo[9] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 25px; left: 2px; font-size: 14px;">' + (shenpan[9] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 35px; left: 5px; font-size: 12px;">' + (kong[9] || '') + (heluo[9] || '') + '</div>';
   const tianGan9 = getTianGanWithChangsheng(tiangan[9], 9);
   const diGan9 = getTianGanWithChangsheng(digan[9], 9);
   qm += '<div style="position: absolute; top: 50px; left: 2px; font-size: 10px;">' + tianGan9 + ' ' + (xinpan[9] || '') + '</div>';
@@ -1228,10 +1230,11 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   qm += '</td>';
 
   // 坤宫(2)
-  qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<td data-gong="坤宫" style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<div style="position: absolute; top: 2px; left: 2px; font-size: 11px; color: #888;">坤宫二[巽5][土5.10]</div>';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 2 ? '马' : '') + '</div>';
-  qm += '<div style="position: absolute; top: 10px; left: 2px; font-size: 14px;">' + (shenpan[2] || '') + '</div>';
-  qm += '<div style="position: absolute; top: 30px; left: 5px; font-size: 12px;">' + (kong[2] || '') + (heluo[2] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 25px; left: 2px; font-size: 14px;">' + (shenpan[2] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 35px; left: 5px; font-size: 12px;">' + (kong[2] || '') + (heluo[2] || '') + '</div>';
   const tianGan2 = getTianGanWithChangsheng(tiangan[2], 2);
   const diGan2 = getTianGanWithChangsheng(digan[2], 2);
   qm += '<div style="position: absolute; top: 50px; left: 2px; font-size: 10px;">' + tianGan2 + ' ' + (xinpan[2] || '') + '</div>';
@@ -1270,10 +1273,11 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #666666;">' + anganInfo3 + '</div></td>';
 
   // 震宫(3)
-  qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<td data-gong="震宫" style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<div style="position: absolute; top: 2px; left: 2px; font-size: 11px; color: #888;">震宫三[离3][木3.8]</div>';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 3 ? '马' : '') + '</div>';
-  qm += '<div style="position: absolute; top: 10px; left: 2px; font-size: 14px;">' + (shenpan[3] || '') + '</div>';
-  qm += '<div style="position: absolute; top: 30px; left: 5px; font-size: 12px;">' + (kong[3] || '') + (heluo[3] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 25px; left: 2px; font-size: 14px;">' + (shenpan[3] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 35px; left: 5px; font-size: 12px;">' + (kong[3] || '') + (heluo[3] || '') + '</div>';
   const tianGan3 = getTianGanWithChangsheng(tiangan[3], 3);
   const diGan3 = getTianGanWithChangsheng(digan[3], 3);
   qm += '<div style="position: absolute; top: 50px; left: 2px; font-size: 10px;">' + tianGan3 + ' ' + (xinpan[3] || '') + '</div>';
@@ -1287,10 +1291,11 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   qm += '</td>';
 
   // 中宫(5)
-  qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<td data-gong="中宫" style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<div style="position: absolute; top: 2px; left: 2px; font-size: 11px; color: #888;">中宫五[中5][土5.10]</div>';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 8px; color: red;">' + (zhi2gong[maxing || 0] == 5 ? '马' : '') + '</div>';
-  qm += '<div style="position: absolute; top: 10px; left: 2px; font-size: 14px;">' + (shenpan[5] || '') + '</div>';
-  qm += '<div style="position: absolute; top: 30px; left: 5px; font-size: 12px;">' + (kong[5] || '') + (heluo[5] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 25px; left: 2px; font-size: 14px;">' + (shenpan[5] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 35px; left: 5px; font-size: 12px;">' + (kong[5] || '') + (heluo[5] || '') + '</div>';
   const tianGan5 = getTianGanWithChangsheng(tiangan[5], 5);
   const diGan5 = getTianGanWithChangsheng(digan[5], 5);
   qm += '<div style="position: absolute; top: 50px; left: 2px; font-size: 10px;">' + tianGan5 + ' ' + (xinpan[5] || '') + '</div>';
@@ -1304,10 +1309,11 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   qm += '</td>';
 
   // 兑宫(7)
-  qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<td data-gong="兑宫" style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<div style="position: absolute; top: 2px; left: 2px; font-size: 11px; color: #888;">兑宫七[坎6][金4.9]</div>';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 7 ? '马' : '') + '</div>';
-  qm += '<div style="position: absolute; top: 10px; left: 2px; font-size: 14px;">' + (shenpan[7] || '') + '</div>';
-  qm += '<div style="position: absolute; top: 30px; left: 5px; font-size: 12px;">' + (kong[7] || '') + (heluo[7] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 25px; left: 2px; font-size: 14px;">' + (shenpan[7] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 35px; left: 5px; font-size: 12px;">' + (kong[7] || '') + (heluo[7] || '') + '</div>';
   const tianGan7 = getTianGanWithChangsheng(tiangan[7], 7);
   const diGan7 = getTianGanWithChangsheng(digan[7], 7);
   qm += '<div style="position: absolute; top: 50px; left: 2px; font-size: 10px;">' + tianGan7 + ' ' + (xinpan[7] || '') + '</div>';
@@ -1346,10 +1352,11 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #666666;">' + anganInfo8 + '</div></td>';
 
   // 艮宫(8)
-  qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<td data-gong="艮宫" style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<div style="position: absolute; top: 2px; left: 2px; font-size: 11px; color: #888;">艮宫八[震4][土5.10]</div>';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 8 ? '马' : '') + '</div>';
-  qm += '<div style="position: absolute; top: 10px; left: 2px; font-size: 14px;">' + (shenpan[8] || '') + '</div>';
-  qm += '<div style="position: absolute; top: 30px; left: 5px; font-size: 12px;">' + (kong[8] || '') + (heluo[8] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 25px; left: 2px; font-size: 14px;">' + (shenpan[8] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 35px; left: 5px; font-size: 12px;">' + (kong[8] || '') + (heluo[8] || '') + '</div>';
   const tianGan8 = getTianGanWithChangsheng(tiangan[8], 8);
   const diGan8 = getTianGanWithChangsheng(digan[8], 8);
   qm += '<div style="position: absolute; top: 50px; left: 2px; font-size: 10px;">' + tianGan8 + ' ' + (xinpan[8] || '') + '</div>';
@@ -1363,10 +1370,11 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   qm += '</td>';
 
   // 坎宫(1)
-  qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<td data-gong="坎宫" style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<div style="position: absolute; top: 2px; left: 2px; font-size: 11px; color: #888;">坎宫一[坤8][水1.6]</div>';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 1 ? '马' : '') + '</div>';
-  qm += '<div style="position: absolute; top: 10px; left: 2px; font-size: 14px;">' + (shenpan[1] || '') + '</div>';
-  qm += '<div style="position: absolute; top: 30px; left: 5px; font-size: 12px;">' + (kong[1] || '') + (heluo[1] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 25px; left: 2px; font-size: 14px;">' + (shenpan[1] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 35px; left: 5px; font-size: 12px;">' + (kong[1] || '') + (heluo[1] || '') + '</div>';
   const tianGan1 = getTianGanWithChangsheng(tiangan[1], 1);
   const diGan1 = getTianGanWithChangsheng(digan[1], 1);
   qm += '<div style="position: absolute; top: 50px; left: 2px; font-size: 10px;">' + tianGan1 + ' ' + (xinpan[1] || '') + '</div>';
@@ -1380,10 +1388,11 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   qm += '</td>';
 
   // 乾宫(6)
-  qm += '<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<td data-gong="乾宫" style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">';
+  qm += '<div style="position: absolute; top: 2px; left: 2px; font-size: 11px; color: #888;">乾宫六[艮7][金4.9]</div>';
   qm += '<div style="position: absolute; top: 2px; right: 0; font-size: 12px; color: red;">' + (zhi2gong[maxing || 0] == 6 ? '马' : '') + '</div>';
-  qm += '<div style="position: absolute; top: 10px; left: 2px; font-size: 14px;">' + (shenpan[6] || '') + '</div>';
-  qm += '<div style="position: absolute; top: 30px; left: 5px; font-size: 12px;">' + (kong[6] || '') + (heluo[6] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 25px; left: 2px; font-size: 14px;">' + (shenpan[6] || '') + '</div>';
+  qm += '<div style="position: absolute; top: 35px; left: 5px; font-size: 12px;">' + (kong[6] || '') + (heluo[6] || '') + '</div>';
   const tianGan6 = getTianGanWithChangsheng(tiangan[6], 6);
   const diGan6 = getTianGanWithChangsheng(digan[6], 6);
   qm += '<div style="position: absolute; top: 50px; left: 2px; font-size: 10px;">' + tianGan6 + ' ' + (xinpan[6] || '') + '</div>';
@@ -2701,7 +2710,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   // const drawResult = drawPaipan(showTianDiHu);
   // s += drawResult;
 
-  s += "<br><br><div class='no-print' style='opacity: 0.5; color: #808080;'>道家正一派奇门遁甲排盘</div><div class='no-print' style='opacity: 0.5; color: #808080;'>子非鱼作品 2026年 2月。</div></div>";
+  s += "<div class='no-print' style='opacity: 0.5; color: #808080;'>道家正一派奇门遁甲排盘</div><div class='no-print' style='opacity: 0.5; color: #808080;'>子非鱼作品 2026年 2月。</div></div>";
 
   // 六壬排盘功能 - 对应js版的liuren函数
   function liuren(year: number, month: number, day: number, hour: number, ming: number, lryongshen: boolean, lrys: number) {

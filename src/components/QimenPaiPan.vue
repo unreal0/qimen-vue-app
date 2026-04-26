@@ -361,6 +361,31 @@
               <h4>时盘九宫格排盘</h4>
               <div class="result-content" ref="ninePalaceRef" v-html="safeHtml(extractPureGrid(paiPanResult.result))" @click="handleGridCellClick"></div>
 
+              <!-- 点击宫的五行关系显示 -->
+              <div v-if="selectedPalaceName && palaceRelations" class="palace-relations">
+                <h4>各宫五行关系</h4>
+                <div class="relation-item">
+                  <span class="relation-label">我克宫:</span>
+                  <span class="relation-value">{{ palaceRelations.woKe.join('、') || '无' }}</span>
+                </div>
+                <div class="relation-item">
+                  <span class="relation-label">克我宫:</span>
+                  <span class="relation-value">{{ palaceRelations.keWo.join('、') || '无' }}</span>
+                </div>
+                <div class="relation-item">
+                  <span class="relation-label">我生宫:</span>
+                  <span class="relation-value">{{ palaceRelations.woSheng.join('、') || '无' }}</span>
+                </div>
+                <div class="relation-item">
+                  <span class="relation-label">生我宫:</span>
+                  <span class="relation-value">{{ palaceRelations.shengWo.join('、') || '无' }}</span>
+                </div>
+                <div class="relation-item">
+                  <span class="relation-label">同我宫:</span>
+                  <span class="relation-value">{{ palaceRelations.woTong.join('、') || '无' }}</span>
+                </div>
+              </div>
+
               <!-- 各宫信息（一屏模式下显示在九宫格下方） -->
               <!-- <div v-if="oneScreenMode && paiPanResult && paiPanResult.details?.gongDetails">
                 <h4>各宫信息</h4>
@@ -715,6 +740,89 @@ const activeTab = ref('tab1'); // 默认显示Tab1
 const oneScreenMode = ref(false); // 一屏显示模式开关
 const selectedGridCell = ref<string | null>(null); // 选中的九宫格单元格
 const ninePalaceRef = ref<HTMLElement | null>(null); // 九宫格容器引用
+const selectedPalaceName = ref<string | null>(null); // 选中的宫名（用于五行关系显示）
+const palaceRelations = ref<{woKe: string[]; keWo: string[]; woSheng: string[]; shengWo: string[]; woTong: string[]} | null>(null); // 宫与宫的五行关系
+
+// 九宫格宫的五行属性定义
+// 五行相克：金克木、木克土、土克水、水克火、火克金
+// 五行相生：土生金、金生水、水生木、木生火、火生土
+const palaceWuxing: Record<string, { wuxing: string; ke: string[]; sheng: string[] }> = {
+  '乾宫': { wuxing: '金', ke: ['震宫', '巽宫'], sheng: ['坎宫'] },           // 金克木, 金生水
+  '坎宫': { wuxing: '水', ke: ['离宫'], sheng: ['震宫', '巽宫'] },          // 水克火, 水生木
+  '艮宫': { wuxing: '土', ke: ['坎宫'], sheng: ['乾宫', '兑宫'] },          // 土克水, 火生土(但艮宫是土宫，土生金)
+  '震宫': { wuxing: '木', ke: ['坤宫', '中宫', '艮宫'], sheng: ['离宫'] }, // 木克土, 木生火
+  '巽宫': { wuxing: '木', ke: ['坤宫', '中宫', '艮宫'], sheng: ['离宫'] }, // 木克土, 木生火
+  '离宫': { wuxing: '火', ke: ['乾宫', '兑宫'], sheng: ['坤宫', '中宫', '艮宫'] }, // 火克金, 火生土
+  '坤宫': { wuxing: '土', ke: ['坎宫'], sheng: ['乾宫', '兑宫'] }, // 土克水, 土生金
+  '中宫': { wuxing: '土', ke: ['坎宫'], sheng: ['乾宫', '兑宫'] }, // 土克水, 土生金
+  '兑宫': { wuxing: '金', ke: ['震宫', '巽宫'], sheng: ['坎宫'] }                 // 金克木, 金生水
+};
+
+// 计算五行相生相克关系
+const calculatePalaceRelations = (palaceName: string) => {
+  const palace = palaceWuxing[palaceName];
+  if (!palace) {
+    palaceRelations.value = null;
+    return;
+  }
+
+  const wuxing = palace.wuxing;
+  const relations = {
+    woKe: [] as string[], // 我克的宫
+    keWo: [] as string[], // 克我的宫
+    woSheng: [] as string[], // 我生的宫
+    shengWo: [] as string[], // 生我的宫
+    woTong: [] as string[] // 同我宫（五行相同）
+  };
+
+  // 五行相克关系：金克木、木克土、土克水、水克火、火克金
+  const keRelations: Record<string, string[]> = {
+    '金': ['震宫', '巽宫'], // 金克木
+    '木': ['坤宫', '中宫', '艮宫'], // 木克土
+    '土': ['坎宫'], // 土克水
+    '水': ['离宫'], // 水克火
+    '火': ['乾宫', '兑宫'] // 火克金
+  };
+
+  // 五行相生关系：土生金、金生水、水生木、木生火、火生土
+  const shengRelations: Record<string, string[]> = {
+    '土': ['乾宫', '兑宫'], // 土生金
+    '金': ['坎宫'], // 金生水
+    '水': ['震宫', '巽宫'], // 水生木
+    '木': ['离宫'], // 木生火
+    '火': ['坤宫', '中宫', '艮宫'] // 火生土
+  };
+
+  // 我克的宫
+  relations.woKe = keRelations[wuxing] || [];
+  // 我生的宫：直接取palace.sheng
+  relations.woSheng = palace.sheng || [];
+
+  // 找生我的宫：谁生的我（土生金则乾宫被土生）
+  for (const [shengElement, shengPalaces] of Object.entries(shengRelations)) {
+    if (shengPalaces.includes(palaceName)) {
+      // 找出这个元素（五行）对应的宫
+      for (const [name, info] of Object.entries(palaceWuxing)) {
+        if (info.wuxing === shengElement) {
+          relations.shengWo.push(name);
+        }
+      }
+    }
+  }
+
+  // 找出克我的宫和同我宫
+  for (const [name, info] of Object.entries(palaceWuxing)) {
+    if (name === palaceName) continue;
+    if (info.ke.includes(palaceName)) {
+      relations.keWo.push(name);
+    }
+    if (info.wuxing === wuxing) {
+      relations.woTong.push(name);
+    }
+  }
+
+  palaceRelations.value = relations;
+};
 
 // Tab切换函数
 const switchTab = (tabName: string) => {
@@ -727,25 +835,74 @@ const handleGridCellClick = (event: MouseEvent) => {
   // 查找点击的单元格（td）
   const td = target.closest('td');
   if (td) {
+    const palaceName = td.getAttribute('data-gong');
+    if (!palaceName) return;
+
     // 检查当前点击的单元格是否已被选中
-    if (td.classList.contains('cell-selected')) {
-      // 已选中，点击后取消选中，恢复原色
-      td.style.backgroundColor = '';
-      td.classList.remove('cell-selected');
-      selectedGridCell.value = null;
-    } else {
-      // 未选中，先移除其他所有选中状态
-      const prevSelected = ninePalaceRef.value?.querySelectorAll('.cell-selected');
-      prevSelected?.forEach(el => {
-        (el as HTMLElement).style.backgroundColor = '';
-        el.classList.remove('cell-selected');
+    if (td.classList.contains('cell-selected') && selectedPalaceName.value === palaceName) {
+      // 已选中此宫，点击后取消选中，恢复原色
+      const allCells = ninePalaceRef.value?.querySelectorAll('td[data-gong]');
+      allCells?.forEach(cell => {
+        const cellTd = cell as HTMLElement;
+        cellTd.style.backgroundColor = '';
+        cellTd.style.outline = '';
+        cell.classList.remove('cell-selected');
       });
-      // 当前单元格设为选中（浅土黄色）
-      td.style.backgroundColor = '#d4a574';
-      td.classList.add('cell-selected');
+      selectedGridCell.value = null;
+      selectedPalaceName.value = null;
+      palaceRelations.value = null;
+    } else {
+      // 未选中或选中其他宫，先移除其他所有选中状态
+      const allCells = ninePalaceRef.value?.querySelectorAll('td[data-gong]');
+      allCells?.forEach(cell => {
+        (cell as HTMLElement).style.backgroundColor = '';
+        cell.classList.remove('cell-selected');
+      });
+
+      // 计算五行关系
+      calculatePalaceRelations(palaceName);
+      const relations = palaceRelations.value;
+
+      // 遍历所有单元格，根据关系设置背景色
+      allCells?.forEach(cell => {
+        const cellTd = cell as HTMLElement;
+        const cellPalaceName = cellTd.getAttribute('data-gong');
+        if (!cellPalaceName || !relations) return;
+
+        if (cellPalaceName === palaceName) {
+          // 点击的宫 - 浅土黄色25% + 虚线边框聚集焦点
+          cellTd.style.backgroundColor = 'rgba(212, 165, 116, 0.25)';
+          cellTd.style.outline = '3px dashed #8B4513';
+          cellTd.classList.add('cell-selected');
+        } else if (relations.woTong.includes(cellPalaceName)) {
+          // 同我宫 - 浅土黄色25%
+          cellTd.style.backgroundColor = 'rgba(212, 165, 116, 0.25)';
+          cellTd.style.outline = '';
+        } else if (relations.woKe.includes(cellPalaceName)) {
+          // 我克宫 - 浅紫蓝色30%
+          cellTd.style.backgroundColor = 'rgba(138, 43, 226, 0.30)';
+          cellTd.style.outline = '';
+        } else if (relations.keWo.includes(cellPalaceName)) {
+          // 克我宫 - 浅紫蓝色20%
+          cellTd.style.backgroundColor = 'rgba(138, 43, 226, 0.20)';
+          cellTd.style.outline = '';
+        } else if (relations.woSheng.includes(cellPalaceName)) {
+          // 我生宫 - 浅紫蓝色25%
+          cellTd.style.backgroundColor = 'rgba(50, 133, 63, 0.15)';
+          cellTd.style.outline = '';
+        } else if (relations.shengWo.includes(cellPalaceName)) {
+          // 生我宫 - 浅土金黄色25%
+          cellTd.style.backgroundColor = 'rgba(50, 133, 63, 0.30)';
+          cellTd.style.outline = '';
+        } else {
+          cellTd.style.outline = '';
+        }
+      });
+
       selectedGridCell.value = td.textContent;
+      selectedPalaceName.value = palaceName;
     }
-    console.log('选中的单元格:', td.textContent);
+    console.log('选中的单元格:', td.textContent, '宫名:', selectedPalaceName.value);
   }
 };
 
@@ -2064,6 +2221,38 @@ const addKePanStyles = () => {
     .nine-palace-container :deep(.qimen-table td),
     .result-content :deep(.qimen-table td) {
       cursor: pointer;
+    }
+
+    /* 点击宫的五行关系显示 */
+    .palace-relations {
+      margin-top: 15px;
+      padding: 10px;
+      background-color: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 6px;
+    }
+
+    .palace-relations h4 {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: #333;
+    }
+
+    .relation-item {
+      display: flex;
+      align-items: center;
+      padding: 4px 0;
+      font-size: 12px;
+    }
+
+    .relation-label {
+      min-width: 70px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .relation-value {
+      color: #333;
     }
 
     .kepan-gong-details {
