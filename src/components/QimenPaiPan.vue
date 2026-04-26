@@ -359,7 +359,7 @@
 
               <!-- 九宫格排盘（只显示表格，移除基础信息文字） -->
               <h4>时盘九宫格排盘</h4>
-              <div class="result-content" v-html="safeHtml(extractPureGrid(paiPanResult.result))"></div>
+              <div class="result-content" ref="ninePalaceRef" v-html="safeHtml(extractPureGrid(paiPanResult.result))" @click="handleGridCellClick"></div>
 
               <!-- 各宫信息（一屏模式下显示在九宫格下方） -->
               <!-- <div v-if="oneScreenMode && paiPanResult && paiPanResult.details?.gongDetails">
@@ -713,10 +713,40 @@ const copyAllShiChenSuccess = ref(false); // 复制所有时辰时盘信息的�
 // Tab切换相关
 const activeTab = ref('tab1'); // 默认显示Tab1
 const oneScreenMode = ref(false); // 一屏显示模式开关
+const selectedGridCell = ref<string | null>(null); // 选中的九宫格单元格
+const ninePalaceRef = ref<HTMLElement | null>(null); // 九宫格容器引用
 
 // Tab切换函数
 const switchTab = (tabName: string) => {
   activeTab.value = tabName;
+};
+
+// 九宫格单元格点击处理
+const handleGridCellClick = (event: MouseEvent) => {
+  const target = event.target as HTMLElement;
+  // 查找点击的单元格（td）
+  const td = target.closest('td');
+  if (td) {
+    // 检查当前点击的单元格是否已被选中
+    if (td.classList.contains('cell-selected')) {
+      // 已选中，点击后取消选中，恢复原色
+      td.style.backgroundColor = '';
+      td.classList.remove('cell-selected');
+      selectedGridCell.value = null;
+    } else {
+      // 未选中，先移除其他所有选中状态
+      const prevSelected = ninePalaceRef.value?.querySelectorAll('.cell-selected');
+      prevSelected?.forEach(el => {
+        (el as HTMLElement).style.backgroundColor = '';
+        el.classList.remove('cell-selected');
+      });
+      // 当前单元格设为选中（浅土黄色）
+      td.style.backgroundColor = '#d4a574';
+      td.classList.add('cell-selected');
+      selectedGridCell.value = td.textContent;
+    }
+    console.log('选中的单元格:', td.textContent);
+  }
 };
 
 // 提取纯九宫格表格（移除基础信息文字部分）
@@ -2024,8 +2054,16 @@ const addKePanStyles = () => {
       overflow-x: auto;
     }
 
-    .nine-palace-container .qimen-table td {
+    .nine-palace-container .qimen-table td,
+    .result-content .qimen-table td {
       font-size: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .nine-palace-container :deep(.qimen-table td),
+    .result-content :deep(.qimen-table td) {
+      cursor: pointer;
     }
 
     .kepan-gong-details {
