@@ -487,17 +487,17 @@
               </div>
 
               <!-- 刻盘九宫格排盘 -->
-              <div class="kepan-nine-palace" v-if="kePanInfo.ninePalaceLayout">
+              <div class="kepan-nine-palace" v-if="kePanInfo?.ninePalaceLayout">
                 <h4>刻盘九宫格排盘</h4>
-                <div class="nine-palace-container" v-html="safeHtml(kePanInfo.ninePalaceLayout)"></div>
+                <div class="nine-palace-container" v-html="safeHtml(kePanInfo?.ninePalaceLayout || '')"></div>
               </div>
 
               <!-- 当前时辰的所有刻盘按钮 -->
-              <div class="kepan-buttons-section" v-if="kePanInfo.allKePanInHour && kePanInfo.allKePanInHour.length > 0">
+              <div class="kepan-buttons-section" v-if="kePanInfo?.allKePanInHour && kePanInfo?.allKePanInHour.length > 0">
                 <h4>当前时辰的所有刻盘</h4>
                 <div class="ke-pan-buttons">
                   <button
-                    v-for="(kePan, index) in kePanInfo.allKePanInHour"
+                    v-for="(kePan, index) in kePanInfo?.allKePanInHour"
                     :key="index"
                     class="ke-pan-button"
                     :class="{ 'current-ke-pan': kePan.isCurrent, 'selected-ke-pan': selectedKeShu === kePan.keShu }"
@@ -509,11 +509,11 @@
               </div>
 
               <!-- 刻盘宫位详细信息 -->
-              <div class="kepan-gong-details" v-if="kePanInfo.gongDetails && kePanInfo.gongDetails.length > 0">
+              <div class="kepan-gong-details" v-if="kePanInfo?.gongDetails && kePanInfo?.gongDetails.length > 0">
                 <h4>刻盘各宫详细信息</h4>
                 <div class="gong-details-block">
                   <div class="gong-header-row">宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干</div>
-                  <div v-for="(gong, index) in kePanInfo.gongDetails" :key="index" class="gong-detail-item">
+                  <div v-for="(gong, index) in kePanInfo?.gongDetails" :key="index" class="gong-detail-item">
                     <span v-html="gong.fullInfo"></span>
                   </div>
                 </div>
