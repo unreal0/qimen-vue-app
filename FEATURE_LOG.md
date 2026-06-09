@@ -29,3 +29,8 @@
 - **功能**: 点击九宫格显示奇仪格局（81种天盘干+地盘干组合）
 - **文件**: `src/utils/qimenPatterns.ts`, `src/components/QimenPaiPan.vue`
 - **提交**: feat(components): 九宫格点击展示奇仪格局卡片
+
+## 2026-06-09
+- **功能**: Tab4速查字典显示81种奇仪格局完整列表
+- **文件**: `src/components/QimenPaiPan.vue`
+- **提交**: feat(components): Tab4速查字典显示81种奇仪格局完整列表
