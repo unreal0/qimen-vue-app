@@ -554,10 +554,9 @@
               <!-- 刻盘五行生克关系 -->
               <div v-if="kePanPalaceRelations" class="palace-relations">
                 <h4>各宫五行关系</h4>
-                <div class="relation-item"><span class="relation-label" style="background:rgba(255,193,7,0.25);padding:1px 6px;border-radius:3px;">我击宫</span><span class="relation-value">{{ kePanSelectedPalaceName }}</span></div>
                 <div class="relation-item"><span class="relation-label" style="background:rgba(255,193,7,0.25);padding:1px 6px;border-radius:3px;">同我宫</span><span class="relation-value">{{ kePanPalaceRelations.woTong.join('、') || '无' }}</span></div>
                 <div class="relation-item"><span class="relation-label" style="background:rgba(0,86,179,0.15);padding:1px 6px;border-radius:3px;">我克宫</span><span class="relation-value">{{ kePanPalaceRelations.woKe.join('、') || '无' }}</span></div>
-                <div class="relation-item"><span class="relation-label" style="background:rgba(220,53,69,0.15);padding:1px 6px;border-radius:3px;">克我宫</span><span class="relation-value">{{ kePanPalaceRelations.keWo.join('、') || '无' }}</span></div>
+                <div class="relation-item"><span class="relation-label" style="background:rgba(200,40,60,0.30);padding:1px 6px;border-radius:3px;">克我宫</span><span class="relation-value">{{ kePanPalaceRelations.keWo.join('、') || '无' }}</span></div>
                 <div class="relation-item"><span class="relation-label" style="background:rgba(40,167,69,0.15);padding:1px 6px;border-radius:3px;">我生宫</span><span class="relation-value">{{ kePanPalaceRelations.woSheng.join('、') || '无' }}</span></div>
                 <div class="relation-item"><span class="relation-label" style="background:rgba(102,51,153,0.15);padding:1px 6px;border-radius:3px;">生我宫</span><span class="relation-value">{{ kePanPalaceRelations.shengWo.join('、') || '无' }}</span></div>
               </div>
@@ -1071,7 +1070,7 @@ const handleKePanGridCellClick = (event: MouseEvent) => {
     } else if (relations.woKe.includes(cellName)) {
       cellTd.style.backgroundColor = 'rgba(0, 86, 179, 0.12)';
     } else if (relations.keWo.includes(cellName)) {
-      cellTd.style.backgroundColor = 'rgba(220, 53, 69, 0.12)';
+      cellTd.style.backgroundColor = 'rgba(200, 40, 60, 0.25)';
     } else if (relations.woSheng.includes(cellName)) {
       cellTd.style.backgroundColor = 'rgba(40, 167, 69, 0.12)';
     } else if (relations.shengWo.includes(cellName)) {
