@@ -1452,6 +1452,8 @@ export class QiMenEngineKePan {
   }
   
   // 生成宫位单元格
+  private static gongNameByIndex: Record<number, string> = { 1: '坎宫', 2: '坤宫', 3: '震宫', 4: '巽宫', 5: '中宫', 6: '乾宫', 7: '兑宫', 8: '艮宫', 9: '离宫' };
+
   private static generatePalaceCell(index: number, tiangan: (string | undefined)[], digan: (string | undefined)[], angan: (string | undefined)[], menpan: (string | undefined)[], xinpan: (string | undefined)[], shenpan: (string | undefined)[], kong: (string | undefined)[], maxing: number, showChangshengStatus: boolean = false): string {
     const isMaXing = zhi2gong[maxing] === index;
     
@@ -1543,7 +1545,7 @@ export class QiMenEngineKePan {
     
     const dizhiText = palaceDizhi[index] || '';
 
-    return `<td style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">
+    return `<td data-gong="${QiMenEngineKePan.gongNameByIndex[index] || ''}" style="border: 1px solid black; padding: 1px 2px; width: 180px; height: 130px; position: relative;">
       <div style="position: absolute; top: 2px; right: 0; font-size: 10px; color: red;">${isMaXing ? '马' : ''}</div>
       <div style="position: absolute; top: 2px; left: 2px; font-size: 10px;">${shenpan[index] || ''}</div>
       <div style="position: absolute; top: 30px; left: 5px; font-size: 10px;">${kong[index] || ''}</div>
@@ -1643,7 +1645,7 @@ export class QiMenEngineKePan {
     const tianGanText = getTianGanWithChangsheng(tiangan[5]);
     const diGanText = getTianGanWithChangsheng(digan[5]);
     
-    return `<td style="border: 1px solid black; padding: 1px 2px; width: 80px; height: 35px; position: relative;">
+    return `<td data-gong="${QiMenEngineKePan.gongNameByIndex[5] || ''}" style="border: 1px solid black; padding: 1px 2px; width: 80px; height: 35px; position: relative;">
       <div style="position: absolute; top: 2px; right: 0; font-size: 8px; color: red;">${isMaXing ? '马' : ''}</div>
       <div style="position: absolute; margin-top: -0.3em; margin-left: -0.1em;">${shenpan[5] || ''}</div>
       <div style="position: absolute; margin-top: 0.1em; margin-left: -0.1em;">${kong[5] || ''}</div>

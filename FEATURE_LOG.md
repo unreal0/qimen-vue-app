@@ -34,3 +34,8 @@
 - **功能**: Tab4速查字典显示81种奇仪格局完整列表
 - **文件**: `src/components/QimenPaiPan.vue`
 - **提交**: feat(components): Tab4速查字典显示81种奇仪格局完整列表
+
+## 2026-06-09
+- **功能**: 刻盘九宫格鼠标点击显示五行生克颜色+奇仪格局卡片
+- **文件**: `src/utils/qimenKePanAlgorithm.ts`, `src/components/QimenPaiPan.vue`
+- **提交**: feat(components): 刻盘宫格点击五行生克与奇仪格局

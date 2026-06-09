@@ -208,7 +208,7 @@
           <!-- 刻盘九宫格排盘 -->
           <div class="kepan-nine-palace-top" v-if="kePanInfo.ninePalaceLayout">
             <h4>刻盘九宫格排盘</h4>
-            <div class="nine-palace-container" v-html="safeHtml(kePanInfo.ninePalaceLayout)"></div>
+            <div class="nine-palace-container" v-html="safeHtml(kePanInfo.ninePalaceLayout)" @click="handleKePanGridCellClick"></div>
           </div>
 
           <h4>当前时辰的所有刻盘</h4>
@@ -532,7 +532,7 @@
               <!-- 刻盘九宫格排盘 -->
               <div class="kepan-nine-palace" v-if="kePanInfo?.ninePalaceLayout">
                 <h4>刻盘九宫格排盘</h4>
-                <div class="nine-palace-container" v-html="safeHtml(kePanInfo?.ninePalaceLayout || '')"></div>
+                <div class="nine-palace-container" v-html="safeHtml(kePanInfo?.ninePalaceLayout || '')" @click="handleKePanGridCellClick"></div>
               </div>
 
               <!-- 当前时辰的所有刻盘按钮 -->
@@ -548,6 +548,28 @@
                   >
                     {{ kePan.hour }}时{{ kePan.startMinute }}分-{{ kePan.endMinute }}分({{ kePan.keShi }})
                   </button>
+                </div>
+              </div>
+
+              <!-- 刻盘五行生克关系 -->
+              <div v-if="kePanPalaceRelations" class="palace-relations">
+                <h4>各宫五行关系</h4>
+                <div class="relation-item"><span class="relation-label" style="background:rgba(255,193,7,0.25);padding:1px 6px;border-radius:3px;">我击宫</span><span class="relation-value">{{ kePanSelectedPalaceName }}</span></div>
+                <div class="relation-item"><span class="relation-label" style="background:rgba(255,193,7,0.25);padding:1px 6px;border-radius:3px;">同我宫</span><span class="relation-value">{{ kePanPalaceRelations.woTong.join('、') || '无' }}</span></div>
+                <div class="relation-item"><span class="relation-label" style="background:rgba(0,86,179,0.15);padding:1px 6px;border-radius:3px;">我克宫</span><span class="relation-value">{{ kePanPalaceRelations.woKe.join('、') || '无' }}</span></div>
+                <div class="relation-item"><span class="relation-label" style="background:rgba(220,53,69,0.15);padding:1px 6px;border-radius:3px;">克我宫</span><span class="relation-value">{{ kePanPalaceRelations.keWo.join('、') || '无' }}</span></div>
+                <div class="relation-item"><span class="relation-label" style="background:rgba(40,167,69,0.15);padding:1px 6px;border-radius:3px;">我生宫</span><span class="relation-value">{{ kePanPalaceRelations.woSheng.join('、') || '无' }}</span></div>
+                <div class="relation-item"><span class="relation-label" style="background:rgba(102,51,153,0.15);padding:1px 6px;border-radius:3px;">生我宫</span><span class="relation-value">{{ kePanPalaceRelations.shengWo.join('、') || '无' }}</span></div>
+              </div>
+
+              <!-- 刻盘奇仪格局 -->
+              <div v-if="kePanPalacePatterns" class="palace-patterns">
+                <h4>奇仪格局</h4>
+                <div v-for="(item, idx) in kePanPalacePatterns" :key="idx" class="pattern-item">
+                  <span class="pattern-combination">{{ item.tianGan }}+{{ item.diGan }}</span>
+                  <span class="pattern-name">{{ item.pattern.name }}</span>
+                  <span class="pattern-level" :class="'level-' + item.pattern.level">{{ item.pattern.level }}</span>
+                  <span class="pattern-meaning">{{ item.pattern.meaning }}</span>
                 </div>
               </div>
 
@@ -789,6 +811,11 @@ const selectedPalaceName = ref<string | null>(null); // 选中的宫名（用于
 const palaceRelations = ref<{woKe: string[]; keWo: string[]; woSheng: string[]; shengWo: string[]; woTong: string[]} | null>(null); // 宫与宫的五行关系
 const selectedPalacePatterns = ref<{ tianGan: string; diGan: string; pattern: QiYiPattern }[] | null>(null); // 选中宫的奇仪格局
 
+// 刻盘宫格点击状态
+const kePanSelectedPalaceName = ref<string | null>(null);
+const kePanPalaceRelations = ref<{woKe: string[]; keWo: string[]; woSheng: string[]; shengWo: string[]; woTong: string[]} | null>(null);
+const kePanPalacePatterns = ref<{ tianGan: string; diGan: string; pattern: QiYiPattern }[] | null>(null);
+
 // 九宫格宫的五行属性定义
 // 五行相克：金克木、木克土、土克水、水克火、火克金
 // 五行相生：土生金、金生水、水生木、木生火、火生土
@@ -995,6 +1022,89 @@ const handleGridCellClick = (event: MouseEvent) => {
   }
 };
 
+// 刻盘九宫格单元格点击处理
+const handleKePanGridCellClick = (event: MouseEvent) => {
+  const target = event.target as HTMLElement;
+  const td = target.closest('td');
+  if (!td) return;
+
+  const palaceName = td.getAttribute('data-gong');
+  if (!palaceName) return;
+
+  // 取消选中
+  if (td.classList.contains('kepan-cell-selected') && kePanSelectedPalaceName.value === palaceName) {
+    const allCells = td.closest('table')?.querySelectorAll('td[data-gong]');
+    allCells?.forEach(cell => {
+      (cell as HTMLElement).style.backgroundColor = '';
+      (cell as HTMLElement).style.outline = '';
+      cell.classList.remove('kepan-cell-selected');
+    });
+    kePanSelectedPalaceName.value = null;
+    kePanPalaceRelations.value = null;
+    kePanPalacePatterns.value = null;
+    return;
+  }
+
+  // 选中新宫
+  const table = td.closest('table');
+  const allCells = table?.querySelectorAll('td[data-gong]');
+  allCells?.forEach(cell => {
+    (cell as HTMLElement).style.backgroundColor = '';
+    cell.classList.remove('kepan-cell-selected');
+  });
+
+  // 计算五行关系
+  calculatePalaceRelations(palaceName);
+  const relations = palaceRelations.value;
+  if (!relations) return;
+
+  // 应用颜色
+  allCells?.forEach(cell => {
+    const cellTd = cell as HTMLElement;
+    const cellName = cellTd.getAttribute('data-gong');
+    if (!cellName) return;
+
+    if (cellName === palaceName) {
+      cellTd.style.backgroundColor = 'rgba(255, 193, 7, 0.20)';
+      cellTd.style.outline = '3px dashed #B8860B';
+      cellTd.classList.add('kepan-cell-selected');
+    } else if (relations.woKe.includes(cellName)) {
+      cellTd.style.backgroundColor = 'rgba(0, 86, 179, 0.12)';
+    } else if (relations.keWo.includes(cellName)) {
+      cellTd.style.backgroundColor = 'rgba(220, 53, 69, 0.12)';
+    } else if (relations.woSheng.includes(cellName)) {
+      cellTd.style.backgroundColor = 'rgba(40, 167, 69, 0.12)';
+    } else if (relations.shengWo.includes(cellName)) {
+      cellTd.style.backgroundColor = 'rgba(102, 51, 153, 0.12)';
+    } else if (relations.woTong.includes(cellName)) {
+      cellTd.style.backgroundColor = 'rgba(255, 193, 7, 0.10)';
+    }
+  });
+
+  kePanSelectedPalaceName.value = palaceName;
+  kePanPalaceRelations.value = relations;
+
+  // 查奇仪格局
+  if (kePanInfo.value?.gongDetails) {
+    const gongDetail = kePanInfo.value.gongDetails.find((g: any) => g.name === palaceName);
+    if (gongDetail) {
+      const parts = (gongDetail.basicInfo || '').split(' ');
+      const tianGanStr = (parts[1] || '').replace(/[\s甲乙丙丁戊己庚辛壬癸]/g, (c: string) => c.trim() ? c : '');
+      const diGanStr = (parts[3] || '').replace(/[\s甲乙丙丁戊己庚辛壬癸]/g, (c: string) => c.trim() ? c : '');
+      const tianGans = tianGanStr.split('').filter(Boolean);
+      const diGans = diGanStr.split('').filter(Boolean);
+      const patterns: { tianGan: string; diGan: string; pattern: QiYiPattern }[] = [];
+      for (const tg of tianGans) {
+        for (const dg of diGans) {
+          const p = lookupPattern(tg, dg);
+          if (p) patterns.push({ tianGan: tg, diGan: dg, pattern: p });
+        }
+      }
+      kePanPalacePatterns.value = patterns.length > 0 ? patterns : null;
+    }
+  }
+};
+
 // 提取纯九宫格表格（移除基础信息文字部分）
 const extractPureGrid = (html: string): string => {
   if (!html) return '';
@@ -1080,6 +1190,11 @@ const calculatePaiPan = () => {
 
     console.log('排盘结果:', result);
     paiPanResult.value = result;
+
+    // 清除刻盘宫格选中状态
+    kePanSelectedPalaceName.value = null;
+    kePanPalaceRelations.value = null;
+    kePanPalacePatterns.value = null;
 
     // 计算刻盘信息
     if (useKePan.value) {
@@ -1224,6 +1339,11 @@ const selectKePan = (kePan: { keShu: number; hour: number; startMinute: number }
   if (!paiPanResult.value || !useKePan.value) {
     return;
   }
+
+  // 清除刻盘宫格选中状态
+  kePanSelectedPalaceName.value = null;
+  kePanPalaceRelations.value = null;
+  kePanPalacePatterns.value = null;
 
   try {
     // 更新选中的刻数
