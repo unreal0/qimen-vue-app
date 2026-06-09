@@ -9,3 +9,8 @@
 - **功能**: 时盘九宫格底部显示十二地支（按顺时针布局，中宫无）
 - **文件**: `src/utils/qimenAlgorithm.ts`, `src/utils/qimenKePanAlgorithm.ts`
 - **提交**: feat(utils): 九宫格底部显示十二地支固定布局
+
+## 2026-06-09
+- **功能**: 调整地支显示：艮宫顺序改寅丑、两字间加空格、颜色改灰度60%
+- **文件**: `src/utils/qimenAlgorithm.ts`, `src/utils/qimenKePanAlgorithm.ts`
+- **提交**: fix(utils): 调整地支显示顺序、间距和颜色
