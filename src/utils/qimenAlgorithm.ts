@@ -46,6 +46,7 @@ const YiMa: readonly number[] = [2, 11, 8, 5] as const;
 const zhi2gong: readonly number[] = [1, 8, 8, 3, 4, 4, 9, 2, 2, 7, 6, 6] as const;
 const ZXJu: readonly string[] = ["阴9", "阴8", "阴7", "阴6", "阴5", "阴4", "阴3", "阴2", "阴1", "阳1", "阳2", "阳3", "阳4", "阳5", "阳6", "阳7", "阳8", "阳9"] as const;
 const yuejiang: readonly number[] = [10, 11, 11, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10] as const;
+const palaceDizhi: Record<number, string> = { 1: '子', 2: '未申', 3: '卯', 4: '辰巳', 6: '戌亥', 7: '酉', 8: '丑寅', 9: '午' };
 
 // 变量声明
 let lY: number, lM: number, lD: number, lL: number, cY: number, cM: number, cD: number, cH: number;
@@ -1161,6 +1162,12 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       }
     }
 
+    // 地支显示（中宫无地支）
+    const dizhiText = palaceDizhi[palaceIndex] || '';
+    if (dizhiText) {
+      cellHtml += '<div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: #666666;">' + dizhiText + '</div>';
+    }
+
     cellHtml += '</td>';
     return cellHtml;
   }
@@ -1209,6 +1216,10 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     tianDiHuInfo4 += (tianmen[4] ? ' ' + (tianmen[4] || '') : '') + (dihu[4] ? ' ' + (dihu[4] || '') : '');
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo4 + '</div>';
+  const dizhiText4 = palaceDizhi[4] || '';
+  if (dizhiText4) {
+    qm += '<div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: #666666;">' + dizhiText4 + '</div>';
+  }
   qm += '</td>';
 
   // 离宫(9)
@@ -1227,6 +1238,10 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     tianDiHuInfo9 += (tianmen[9] ? ' ' + (tianmen[9] || '') : '') + (dihu[9] ? ' ' + (dihu[9] || '') : '');
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo9 + '</div>';
+  const dizhiText9 = palaceDizhi[9] || '';
+  if (dizhiText9) {
+    qm += '<div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: #666666;">' + dizhiText9 + '</div>';
+  }
   qm += '</td>';
 
   // 坤宫(2)
@@ -1245,6 +1260,10 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     tianDiHuInfo2 += (tianmen[2] ? ' ' + (tianmen[2] || '') : '') + (dihu[2] ? ' ' + (dihu[2] || '') : '');
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo2 + '</div>';
+  const dizhiText2 = palaceDizhi[2] || '';
+  if (dizhiText2) {
+    qm += '<div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: #666666;">' + dizhiText2 + '</div>';
+  }
   qm += '</td>';
 
   // 坤宫右边暗干
@@ -1288,6 +1307,10 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     tianDiHuInfo3 += (tianmen[3] ? ' ' + (tianmen[3] || '') : '') + (dihu[3] ? ' ' + (dihu[3] || '') : '');
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo3 + '</div>';
+  const dizhiText3 = palaceDizhi[3] || '';
+  if (dizhiText3) {
+    qm += '<div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: #666666;">' + dizhiText3 + '</div>';
+  }
   qm += '</td>';
 
   // 中宫(5)
@@ -1324,6 +1347,10 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     tianDiHuInfo7 += (tianmen[7] ? ' ' + (tianmen[7] || '') : '') + (dihu[7] ? ' ' + (dihu[7] || '') : '');
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo7 + '</div>';
+  const dizhiText7 = palaceDizhi[7] || '';
+  if (dizhiText7) {
+    qm += '<div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: #666666;">' + dizhiText7 + '</div>';
+  }
   qm += '</td>';
 
   // 兑宫右边暗干
@@ -1367,6 +1394,10 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     tianDiHuInfo8 += (tianmen[8] ? ' ' + (tianmen[8] || '') : '') + (dihu[8] ? ' ' + (dihu[8] || '') : '');
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo8 + '</div>';
+  const dizhiText8 = palaceDizhi[8] || '';
+  if (dizhiText8) {
+    qm += '<div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: #666666;">' + dizhiText8 + '</div>';
+  }
   qm += '</td>';
 
   // 坎宫(1)
@@ -1385,6 +1416,10 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     tianDiHuInfo1 += (tianmen[1] ? ' ' + (tianmen[1] || '') : '') + (dihu[1] ? ' ' + (dihu[1] || '') : '');
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo1 + '</div>';
+  const dizhiText1 = palaceDizhi[1] || '';
+  if (dizhiText1) {
+    qm += '<div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: #666666;">' + dizhiText1 + '</div>';
+  }
   qm += '</td>';
 
   // 乾宫(6)
@@ -1403,6 +1438,10 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     tianDiHuInfo6 += (tianmen[6] ? ' ' + (tianmen[6] || '') : '') + (dihu[6] ? ' ' + (dihu[6] || '') : '');
   }
   qm += '<div style="position: absolute; bottom: 0; right: 0; font-size: 11px; color: #888888;">' + tianDiHuInfo6 + '</div>';
+  const dizhiText6 = palaceDizhi[6] || '';
+  if (dizhiText6) {
+    qm += '<div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: #666666;">' + dizhiText6 + '</div>';
+  }
   qm += '</td>';
 
   // 乾宫右边暗干
@@ -2151,6 +2190,12 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
     }
     if (anganInfo) {
       cellHtml += '<div style="position: absolute; bottom: 0; right: 0; font-size: 12px; color: #888888;">' + anganInfo + '</div>';
+    }
+
+    // 地支显示（中宫无地支）
+    const dizhiTextZ = palaceDizhi[palaceIndex] || '';
+    if (dizhiTextZ) {
+      cellHtml += '<div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: #666666;">' + dizhiTextZ + '</div>';
     }
 
     cellHtml += '</td>';
