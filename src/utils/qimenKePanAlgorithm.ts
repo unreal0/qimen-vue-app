@@ -54,7 +54,7 @@ const YiMa: readonly number[] = [2, 11, 8, 5] as const;
 const zhi2gong: readonly number[] = [1, 8, 8, 3, 4, 4, 9, 2, 2, 7, 6, 6] as const;
 const liuyi: readonly number[] = [0, 4, 5, 6, 7, 8, 9, 3, 2, 1] as const;
 
-const palaceDizhi: Record<number, string> = { 1: '子', 2: '未 申', 3: '卯', 4: '辰 巳', 6: '戌 亥', 7: '酉', 8: '寅 丑', 9: '午' };
+const palaceDizhi: Record<number, string> = { 1: '子', 2: '未 申', 3: '卯', 4: '辰 巳', 6: '亥 戌', 7: '酉', 8: '寅 丑', 9: '午' };
 
 const baShenFullNameMap: { [key: string]: string } = {
   '符': '值符',

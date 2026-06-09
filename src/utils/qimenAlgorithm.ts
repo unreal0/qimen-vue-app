@@ -46,7 +46,7 @@ const YiMa: readonly number[] = [2, 11, 8, 5] as const;
 const zhi2gong: readonly number[] = [1, 8, 8, 3, 4, 4, 9, 2, 2, 7, 6, 6] as const;
 const ZXJu: readonly string[] = ["阴9", "阴8", "阴7", "阴6", "阴5", "阴4", "阴3", "阴2", "阴1", "阳1", "阳2", "阳3", "阳4", "阳5", "阳6", "阳7", "阳8", "阳9"] as const;
 const yuejiang: readonly number[] = [10, 11, 11, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10] as const;
-const palaceDizhi: Record<number, string> = { 1: '子', 2: '未 申', 3: '卯', 4: '辰 巳', 6: '戌 亥', 7: '酉', 8: '寅 丑', 9: '午' };
+const palaceDizhi: Record<number, string> = { 1: '子', 2: '未 申', 3: '卯', 4: '辰 巳', 6: '亥 戌', 7: '酉', 8: '寅 丑', 9: '午' };
 
 // 变量声明
 let lY: number, lM: number, lD: number, lL: number, cY: number, cM: number, cD: number, cH: number;
