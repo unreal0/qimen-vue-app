@@ -372,24 +372,24 @@
               <div v-if="selectedPalaceName && palaceRelations" class="palace-relations">
                 <h4>各宫五行关系</h4>
                 <div class="relation-item">
-                  <span class="relation-label">我克宫:</span>
+                  <span class="relation-label" style="background:rgba(212,165,116,0.25);padding:1px 6px;border-radius:3px;">同我宫</span>
+                  <span class="relation-value">{{ palaceRelations.woTong.join('、') || '无' }}</span>
+                </div>
+                <div class="relation-item">
+                  <span class="relation-label" style="background:rgba(138,43,226,0.20);padding:1px 6px;border-radius:3px;">我克宫</span>
                   <span class="relation-value">{{ palaceRelations.woKe.join('、') || '无' }}</span>
                 </div>
                 <div class="relation-item">
-                  <span class="relation-label">克我宫:</span>
+                  <span class="relation-label" style="background:rgba(200,40,60,0.30);padding:1px 6px;border-radius:3px;">克我宫</span>
                   <span class="relation-value">{{ palaceRelations.keWo.join('、') || '无' }}</span>
                 </div>
                 <div class="relation-item">
-                  <span class="relation-label">我生宫:</span>
+                  <span class="relation-label" style="background:rgba(50,133,63,0.20);padding:1px 6px;border-radius:3px;">我生宫</span>
                   <span class="relation-value">{{ palaceRelations.woSheng.join('、') || '无' }}</span>
                 </div>
                 <div class="relation-item">
-                  <span class="relation-label">生我宫:</span>
+                  <span class="relation-label" style="background:rgba(50,133,63,0.35);padding:1px 6px;border-radius:3px;">生我宫</span>
                   <span class="relation-value">{{ palaceRelations.shengWo.join('、') || '无' }}</span>
-                </div>
-                <div class="relation-item">
-                  <span class="relation-label">同我宫:</span>
-                  <span class="relation-value">{{ palaceRelations.woTong.join('、') || '无' }}</span>
                 </div>
               </div>
 
