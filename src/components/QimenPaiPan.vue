@@ -311,6 +311,13 @@
             >
               Tab3 刻盘详情
             </button>
+            <button
+              class="tab-btn"
+              :class="{ 'active-tab': activeTab === 'tab4' }"
+              @click="switchTab('tab4')"
+            >
+              Tab4 速查字典
+            </button>
           </div>
 
           <div class="tab-content">
@@ -558,6 +565,32 @@
                 <p>请勾选"刻盘"选项并完成排盘以查看刻盘详情</p>
               </div>
             </div>
+
+            <!-- Tab4: 速查字典 -->
+            <div v-show="activeTab === 'tab4'" class="tab-panel">
+              <h4 class="basic-info-title">奇门遁甲81种奇仪格局</h4>
+              <div v-for="(group, gIdx) in patternGroups" :key="gIdx" class="pattern-group">
+                <h5 class="pattern-group-title">{{ group.title }}</h5>
+                <table class="pattern-dict-table">
+                  <thead>
+                    <tr>
+                      <th class="col-comb">组合</th>
+                      <th class="col-name">格局名称</th>
+                      <th class="col-level">吉凶</th>
+                      <th class="col-meaning">简要含义</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(item, pIdx) in group.items" :key="pIdx">
+                      <td class="col-comb">{{ item.comb }}</td>
+                      <td class="col-name">{{ item.pattern.name }}</td>
+                      <td class="col-level"><span class="dict-level" :class="'level-' + item.pattern.level">{{ item.pattern.level }}</span></td>
+                      <td class="col-meaning">{{ item.pattern.meaning }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -572,7 +605,7 @@ import {
   paipanAlgorithm
 } from '@/utils/qimenAlgorithm';
 import { QiMenEngineKePan, type KePanInfo } from '@/utils/qimenKePanAlgorithm';
-import { lookupPattern, type QiYiPattern } from '@/utils/qimenPatterns';
+import { lookupPattern, type QiYiPattern, QI_YI_PATTERNS } from '@/utils/qimenPatterns';
 
 // 当前时间
 const now = new Date();
@@ -836,6 +869,24 @@ const calculatePalaceRelations = (palaceName: string) => {
 
   palaceRelations.value = relations;
 };
+
+// 速查字典分组
+const patternGroups = computed(() => {
+  const groupOrder = ['乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸']
+  const groups: { title: string; items: { comb: string; pattern: QiYiPattern }[] }[] = []
+  for (const g of groupOrder) {
+    const items: { comb: string; pattern: QiYiPattern }[] = []
+    for (const [key, pattern] of Object.entries(QI_YI_PATTERNS)) {
+      if (key.startsWith(g + '+')) {
+        items.push({ comb: key, pattern })
+      }
+    }
+    if (items.length > 0) {
+      groups.push({ title: g + '奇组合', items })
+    }
+  }
+  return groups
+})
 
 // Tab切换函数
 const switchTab = (tabName: string) => {
@@ -2346,6 +2397,55 @@ const addKePanStyles = () => {
     .pattern-meaning {
       color: #555;
       flex: 1;
+    }
+
+    .pattern-group {
+      margin-bottom: 16px;
+    }
+
+    .pattern-group-title {
+      margin: 0 0 6px 0;
+      font-size: 14px;
+      color: #8b4513;
+      border-bottom: 1px solid #e0d5c5;
+      padding-bottom: 4px;
+    }
+
+    .pattern-dict-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .pattern-dict-table th {
+      text-align: left;
+      padding: 4px 8px;
+      background-color: #f5f0e8;
+      color: #555;
+      font-weight: 600;
+      border: 1px solid #e0d5c5;
+    }
+
+    .pattern-dict-table td {
+      padding: 3px 8px;
+      border: 1px solid #e8e0d5;
+    }
+
+    .pattern-dict-table tbody tr:nth-child(even) {
+      background-color: #faf8f5;
+    }
+
+    .col-comb { width: 70px; font-weight: 600; color: #8b4513; }
+    .col-name { width: 110px; color: #333; }
+    .col-level { width: 55px; text-align: center; }
+
+    .dict-level {
+      font-weight: bold;
+      padding: 1px 8px;
+      border-radius: 3px;
+      font-size: 11px;
+      white-space: nowrap;
     }
 
     .kepan-gong-details {
