@@ -14,3 +14,18 @@
 - **功能**: 调整地支显示：艮宫顺序改寅丑、两字间加空格、颜色改灰度60%
 - **文件**: `src/utils/qimenAlgorithm.ts`, `src/utils/qimenKePanAlgorithm.ts`
 - **提交**: fix(utils): 调整地支显示顺序、间距和颜色
+
+## 2026-06-09
+- **功能**: 乾宫地支顺序改亥戌
+- **文件**: `src/utils/qimenAlgorithm.ts`, `src/utils/qimenKePanAlgorithm.ts`
+- **提交**: fix(utils): 乾宫地支顺序改亥戌
+
+## 2026-06-09
+- **功能**: 地支颜色从#999调淡至#bbb
+- **文件**: `src/utils/qimenAlgorithm.ts`, `src/utils/qimenKePanAlgorithm.ts`
+- **提交**: style(utils): 地支颜色从#999调淡至#bbb
+
+## 2026-06-09
+- **功能**: 点击九宫格显示奇仪格局（81种天盘干+地盘干组合）
+- **文件**: `src/utils/qimenPatterns.ts`, `src/components/QimenPaiPan.vue`
+- **提交**: feat(components): 九宫格点击展示奇仪格局卡片
