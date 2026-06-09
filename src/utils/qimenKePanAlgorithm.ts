@@ -1379,13 +1379,13 @@ export class QiMenEngineKePan {
     
     // 顶部 - 离宫暗干
     const anganInfo9 = getAnGanInfo(9);
-    qm += '<tr><td colspan="5" style="border: none; padding: 0; text-align: center;"><div style="font-size: 11px; color: #999999;">' + anganInfo9 + '</div></td></tr>';
+    qm += '<tr><td colspan="5" style="border: none; padding: 0; text-align: center;"><div style="font-size: 11px; color: #bbbbbb;">' + anganInfo9 + '</div></td></tr>';
     
     // 第一行：巽宫暗干 | 巽宫 | 离宫 | 坤宫 | 坤宫暗干
     qm += '<tr>';
     // 巽宫左边暗干
     const anganInfo4 = getAnGanInfo(4);
-    qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #999999;">' + anganInfo4 + '</div></td>';
+    qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #bbbbbb;">' + anganInfo4 + '</div></td>';
     
     // 巽宫(4)
     qm += this.generatePalaceCell(4, tiangan, digan, angan, menpan, xinpan, shenpan, kong, maxing, showChangshengStatus);
@@ -1398,14 +1398,14 @@ export class QiMenEngineKePan {
     
     // 坤宫右边暗干
     const anganInfo2 = getAnGanInfo(2);
-    qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #999999;">' + anganInfo2 + '</div></td>';
+    qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #bbbbbb;">' + anganInfo2 + '</div></td>';
     qm += '</tr>';
     
     // 第二行：震宫暗干 | 震宫 | 中宫 | 兑宫 | 兑宫暗干
     qm += '<tr>';
     // 震宫左边暗干
     const anganInfo3 = getAnGanInfo(3);
-    qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #999999;">' + anganInfo3 + '</div></td>';
+    qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #bbbbbb;">' + anganInfo3 + '</div></td>';
     
     // 震宫(3)
     qm += this.generatePalaceCell(3, tiangan, digan, angan, menpan, xinpan, shenpan, kong, maxing, showChangshengStatus);
@@ -1418,14 +1418,14 @@ export class QiMenEngineKePan {
     
     // 兑宫右边暗干
     const anganInfo7 = getAnGanInfo(7);
-    qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #999999;">' + anganInfo7 + '</div></td>';
+    qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #bbbbbb;">' + anganInfo7 + '</div></td>';
     qm += '</tr>';
     
     // 第三行：艮宫暗干 | 艮宫 | 坎宫 | 乾宫 | 乾宫暗干
     qm += '<tr>';
     // 艮宫左边暗干
     const anganInfo8 = getAnGanInfo(8);
-    qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #999999;">' + anganInfo8 + '</div></td>';
+    qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #bbbbbb;">' + anganInfo8 + '</div></td>';
     
     // 艮宫(8)
     qm += this.generatePalaceCell(8, tiangan, digan, angan, menpan, xinpan, shenpan, kong, maxing, showChangshengStatus);
@@ -1438,12 +1438,12 @@ export class QiMenEngineKePan {
     
     // 乾宫右边暗干
     const anganInfo6 = getAnGanInfo(6);
-    qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #999999;">' + anganInfo6 + '</div></td>';
+    qm += '<td style="border: none; padding: 0; width: 20px; vertical-align: middle;"><div style="font-size: 11px; color: #bbbbbb;">' + anganInfo6 + '</div></td>';
     qm += '</tr>';
     
     // 底部 - 坎宫暗干
     const anganInfo1 = getAnGanInfo(1);
-    qm += '<tr><td colspan="5" style="border: none; padding: 0; text-align: center;"><div style="font-size: 11px; color: #999999;">' + anganInfo1 + '</div></td></tr>';
+    qm += '<tr><td colspan="5" style="border: none; padding: 0; text-align: center;"><div style="font-size: 11px; color: #bbbbbb;">' + anganInfo1 + '</div></td></tr>';
     
     qm += '</table>';
     qm += '</div>';
@@ -1549,7 +1549,7 @@ export class QiMenEngineKePan {
       <div style="position: absolute; top: 30px; left: 5px; font-size: 10px;">${kong[index] || ''}</div>
       <div style="position: absolute; top: 50px; left: 2px; font-size: 10px;">${tianGanText} ${xinpan[index] || ''}</div>
       <div style="position: absolute; top: 70px; left: 2px; font-size: 10px;">${diGanText} ${menpan[index] || ''}</div>
-      ${dizhiText ? `<div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: #999999;">${dizhiText}</div>` : ''}
+      ${dizhiText ? `<div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: #bbbbbb;">${dizhiText}</div>` : ''}
     </td>`;
   }
   
