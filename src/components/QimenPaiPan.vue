@@ -386,6 +386,17 @@
                 </div>
               </div>
 
+              <!-- 奇仪格局信息 -->
+              <div v-if="selectedPalacePatterns" class="palace-patterns">
+                <h4>奇仪格局</h4>
+                <div v-for="(item, idx) in selectedPalacePatterns" :key="idx" class="pattern-item">
+                  <span class="pattern-combination">{{ item.tianGan }}+{{ item.diGan }}</span>
+                  <span class="pattern-name">{{ item.pattern.name }}</span>
+                  <span class="pattern-level" :class="'level-' + item.pattern.level">{{ item.pattern.level }}</span>
+                  <span class="pattern-meaning">{{ item.pattern.meaning }}</span>
+                </div>
+              </div>
+
               <!-- 各宫信息（一屏模式下显示在九宫格下方） -->
               <!-- <div v-if="oneScreenMode && paiPanResult && paiPanResult.details?.gongDetails">
                 <h4>各宫信息</h4>
@@ -561,6 +572,7 @@ import {
   paipanAlgorithm
 } from '@/utils/qimenAlgorithm';
 import { QiMenEngineKePan, type KePanInfo } from '@/utils/qimenKePanAlgorithm';
+import { lookupPattern, type QiYiPattern } from '@/utils/qimenPatterns';
 
 // 当前时间
 const now = new Date();
@@ -742,6 +754,7 @@ const selectedGridCell = ref<string | null>(null); // 选中的九宫格单元�
 const ninePalaceRef = ref<HTMLElement | null>(null); // 九宫格容器引用
 const selectedPalaceName = ref<string | null>(null); // 选中的宫名（用于五行关系显示）
 const palaceRelations = ref<{woKe: string[]; keWo: string[]; woSheng: string[]; shengWo: string[]; woTong: string[]} | null>(null); // 宫与宫的五行关系
+const selectedPalacePatterns = ref<{ tianGan: string; diGan: string; pattern: QiYiPattern }[] | null>(null); // 选中宫的奇仪格局
 
 // 九宫格宫的五行属性定义
 // 五行相克：金克木、木克土、土克水、水克火、火克金
@@ -851,6 +864,7 @@ const handleGridCellClick = (event: MouseEvent) => {
       selectedGridCell.value = null;
       selectedPalaceName.value = null;
       palaceRelations.value = null;
+      selectedPalacePatterns.value = null;
     } else {
       // 未选中或选中其他宫，先移除其他所有选中状态
       const allCells = ninePalaceRef.value?.querySelectorAll('td[data-gong]');
@@ -901,6 +915,30 @@ const handleGridCellClick = (event: MouseEvent) => {
 
       selectedGridCell.value = td.textContent;
       selectedPalaceName.value = palaceName;
+
+      // 查奇仪格局
+      if (paiPanResult.value?.details?.gongDetails) {
+        const gongDetail = paiPanResult.value.details.gongDetails.find(g => g.name === palaceName)
+        if (gongDetail) {
+          const parts = gongDetail.basicInfo.split(' ')
+          // parts[0]=神盘 parts[1]=天盘干 parts[2]=九星 parts[3]=地盘干 parts[4]=门盘
+          const tianGanStr = (parts[1] || '').replace(/[\s甲乙丙丁戊己庚辛壬癸]/g, c => c.trim() ? c : '')
+          const diGanStr = (parts[3] || '').replace(/[\s甲乙丙丁戊己庚辛壬癸]/g, c => c.trim() ? c : '')
+          const tianGans = tianGanStr.split('').filter(Boolean)
+          const diGans = diGanStr.split('').filter(Boolean)
+
+          const patterns: { tianGan: string; diGan: string; pattern: QiYiPattern }[] = []
+          for (const tg of tianGans) {
+            for (const dg of diGans) {
+              const p = lookupPattern(tg, dg)
+              if (p) patterns.push({ tianGan: tg, diGan: dg, pattern: p })
+            }
+          }
+          selectedPalacePatterns.value = patterns.length > 0 ? patterns : null
+        } else {
+          selectedPalacePatterns.value = null
+        }
+      }
     }
     console.log('选中的单元格:', td.textContent, '宫名:', selectedPalaceName.value);
   }
@@ -2253,6 +2291,61 @@ const addKePanStyles = () => {
 
     .relation-value {
       color: #333;
+    }
+
+    .palace-patterns {
+      margin-top: 12px;
+      padding: 10px;
+      background-color: #f0f4f8;
+      border: 1px solid #d0dbe8;
+      border-radius: 6px;
+    }
+
+    .palace-patterns h4 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      color: #333;
+    }
+
+    .pattern-item {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px 0;
+      font-size: 12px;
+    }
+
+    .pattern-combination {
+      font-weight: 600;
+      color: #8b4513;
+      min-width: 50px;
+    }
+
+    .pattern-name {
+      font-weight: 600;
+      color: #333;
+      min-width: 80px;
+    }
+
+    .pattern-level {
+      font-weight: bold;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+    }
+
+    .level-大吉 { color: #fff; background-color: #c0392b; }
+    .level-吉 { color: #fff; background-color: #e67e22; }
+    .level-中吉 { color: #fff; background-color: #f39c12; }
+    .level-中 { color: #333; background-color: #f1c40f; }
+    .level-平 { color: #333; background-color: #bdc3c7; }
+    .level-凶 { color: #fff; background-color: #2980b9; }
+    .level-大凶 { color: #fff; background-color: #2c3e50; }
+
+    .pattern-meaning {
+      color: #555;
+      flex: 1;
     }
 
     .kepan-gong-details {
