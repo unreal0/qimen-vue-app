@@ -376,19 +376,19 @@
                   <span class="relation-value">{{ palaceRelations.woTong.join('、') || '无' }}</span>
                 </div>
                 <div class="relation-item">
-                  <span class="relation-label" style="background:rgba(138,43,226,0.20);padding:1px 6px;border-radius:3px;">我克宫</span>
+                  <span class="relation-label" style="background:rgba(138,43,226,0.30);padding:1px 6px;border-radius:3px;">我克宫</span>
                   <span class="relation-value">{{ palaceRelations.woKe.join('、') || '无' }}</span>
                 </div>
                 <div class="relation-item">
-                  <span class="relation-label" style="background:rgba(200,40,60,0.30);padding:1px 6px;border-radius:3px;">克我宫</span>
+                  <span class="relation-label" style="background:rgba(138,43,226,0.20);padding:1px 6px;border-radius:3px;">克我宫</span>
                   <span class="relation-value">{{ palaceRelations.keWo.join('、') || '无' }}</span>
                 </div>
                 <div class="relation-item">
-                  <span class="relation-label" style="background:rgba(50,133,63,0.20);padding:1px 6px;border-radius:3px;">我生宫</span>
+                  <span class="relation-label" style="background:rgba(50,133,63,0.15);padding:1px 6px;border-radius:3px;">我生宫</span>
                   <span class="relation-value">{{ palaceRelations.woSheng.join('、') || '无' }}</span>
                 </div>
                 <div class="relation-item">
-                  <span class="relation-label" style="background:rgba(50,133,63,0.35);padding:1px 6px;border-radius:3px;">生我宫</span>
+                  <span class="relation-label" style="background:rgba(50,133,63,0.30);padding:1px 6px;border-radius:3px;">生我宫</span>
                   <span class="relation-value">{{ palaceRelations.shengWo.join('、') || '无' }}</span>
                 </div>
               </div>
@@ -554,11 +554,11 @@
               <!-- 刻盘五行生克关系 -->
               <div v-if="kePanPalaceRelations" class="palace-relations">
                 <h4>各宫五行关系</h4>
-                <div class="relation-item"><span class="relation-label" style="background:rgba(255,193,7,0.25);padding:1px 6px;border-radius:3px;">同我宫</span><span class="relation-value">{{ kePanPalaceRelations.woTong.join('、') || '无' }}</span></div>
-                <div class="relation-item"><span class="relation-label" style="background:rgba(0,86,179,0.15);padding:1px 6px;border-radius:3px;">我克宫</span><span class="relation-value">{{ kePanPalaceRelations.woKe.join('、') || '无' }}</span></div>
-                <div class="relation-item"><span class="relation-label" style="background:rgba(200,40,60,0.30);padding:1px 6px;border-radius:3px;">克我宫</span><span class="relation-value">{{ kePanPalaceRelations.keWo.join('、') || '无' }}</span></div>
-                <div class="relation-item"><span class="relation-label" style="background:rgba(40,167,69,0.15);padding:1px 6px;border-radius:3px;">我生宫</span><span class="relation-value">{{ kePanPalaceRelations.woSheng.join('、') || '无' }}</span></div>
-                <div class="relation-item"><span class="relation-label" style="background:rgba(102,51,153,0.15);padding:1px 6px;border-radius:3px;">生我宫</span><span class="relation-value">{{ kePanPalaceRelations.shengWo.join('、') || '无' }}</span></div>
+                <div class="relation-item"><span class="relation-label" style="background:rgba(255,193,7,0.10);padding:1px 6px;border-radius:3px;">同我宫</span><span class="relation-value">{{ kePanPalaceRelations.woTong.join('、') || '无' }}</span></div>
+                <div class="relation-item"><span class="relation-label" style="background:rgba(0,86,179,0.12);padding:1px 6px;border-radius:3px;">我克宫</span><span class="relation-value">{{ kePanPalaceRelations.woKe.join('、') || '无' }}</span></div>
+                <div class="relation-item"><span class="relation-label" style="background:rgba(200,40,60,0.25);padding:1px 6px;border-radius:3px;">克我宫</span><span class="relation-value">{{ kePanPalaceRelations.keWo.join('、') || '无' }}</span></div>
+                <div class="relation-item"><span class="relation-label" style="background:rgba(40,167,69,0.12);padding:1px 6px;border-radius:3px;">我生宫</span><span class="relation-value">{{ kePanPalaceRelations.woSheng.join('、') || '无' }}</span></div>
+                <div class="relation-item"><span class="relation-label" style="background:rgba(102,51,153,0.12);padding:1px 6px;border-radius:3px;">生我宫</span><span class="relation-value">{{ kePanPalaceRelations.shengWo.join('、') || '无' }}</span></div>
               </div>
 
               <!-- 刻盘奇仪格局 -->
