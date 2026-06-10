@@ -423,16 +423,16 @@
                   <div class="analysis-subtitle">宫内生克关系</div>
                   <div v-for="(rel, idx) in palaceAnalysis.relationships" :key="idx" class="rel-item">
                     <span class="rel-type">{{ rel.type }}</span>
-                    <span class="rel-desc">{{ rel.description }}</span>
+                    <span class="rel-desc" v-html="highlightElement(rel.description)"></span>
                     <span class="rel-result" :class="{ 'rel-ji': rel.result.includes('吉'), 'rel-xiong': rel.result.includes('凶'), 'rel-ping': !rel.result.includes('吉') && !rel.result.includes('凶') }">{{ rel.result }}</span>
                   </div>
                 </div>
                 <div class="analysis-section" v-if="palaceAnalysis.riGanRelations.length > 0">
-                  <div class="analysis-subtitle">日干与宫符号关系</div>
+                  <div class="analysis-subtitle">日干<span class="sym-ws" :class="'ws-' + (palaceAnalysis.riGanRelations[0]?.ganWangShuai || '')">月{{ palaceAnalysis.riGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ palaceAnalysis.moonElement }}{{ palaceAnalysis.riGanRelations[0] ? ' + 日' + palaceAnalysis.riGanRelations[0].ganElement + palaceAnalysis.riGanRelations[0].ganWangShuai : '' }}叠加）</span></div>
                   <div v-for="(rel, idx) in palaceAnalysis.riGanRelations" :key="idx" class="rel-item">
                     <span class="rel-type">{{ rel.title }}</span>
                     <span class="rel-desc">
-                      <span :style="{color: elementColorMap[rel.ganElement], fontWeight: 600}">{{ rel.gan }}</span>{{ '(' + rel.ganElement + ')' }}
+                      <span :style="{color: elementColorMap[rel.ganElement], fontWeight: 600}">{{ rel.gan }}</span><span class="sym-ws" :class="'ws-' + rel.ganWangShuai">月{{ rel.ganWangShuai }}×{{ rel.ganCoefficient }}</span>
                       vs
                       <span :style="{color: elementColorMap[rel.targetElement], fontWeight: 600}">{{ rel.target }}</span>{{ '(' + rel.targetElement + ')' }}
                     </span>
@@ -440,11 +440,11 @@
                   </div>
                 </div>
                 <div class="analysis-section" v-if="palaceAnalysis.shiGanRelations.length > 0">
-                  <div class="analysis-subtitle">时干与宫符号关系</div>
+                  <div class="analysis-subtitle">时干<span class="sym-ws" :class="'ws-' + (palaceAnalysis.shiGanRelations[0]?.ganWangShuai || '')">月{{ palaceAnalysis.shiGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ palaceAnalysis.moonElement }}{{ palaceAnalysis.shiGanRelations[0] ? ' + 时' + palaceAnalysis.shiGanRelations[0].ganElement + palaceAnalysis.shiGanRelations[0].ganWangShuai : '' }}叠加）</span></div>
                   <div v-for="(rel, idx) in palaceAnalysis.shiGanRelations" :key="idx" class="rel-item">
                     <span class="rel-type">{{ rel.title }}</span>
                     <span class="rel-desc">
-                      <span :style="{color: elementColorMap[rel.ganElement], fontWeight: 600}">{{ rel.gan }}</span>{{ '(' + rel.ganElement + ')' }}
+                      <span :style="{color: elementColorMap[rel.ganElement], fontWeight: 600}">{{ rel.gan }}</span><span class="sym-ws" :class="'ws-' + rel.ganWangShuai">月{{ rel.ganWangShuai }}×{{ rel.ganCoefficient }}</span>
                       vs
                       <span :style="{color: elementColorMap[rel.targetElement], fontWeight: 600}">{{ rel.target }}</span>{{ '(' + rel.targetElement + ')' }}
                     </span>
@@ -1166,6 +1166,14 @@ const handleKePanGridCellClick = (event: MouseEvent) => {
     }
   }
 };
+
+// 高亮五行元素颜色
+const highlightElement = (text: string): string => {
+  return text.replace(/\(([木火土金水])\)/g, (_: string, el: string) => {
+    const color = elementColorMap[el] || '#333'
+    return `<span style="color:${color};font-weight:600">(${el})</span>`
+  })
+}
 
 // 提取纯九宫格表格（移除基础信息文字部分）
 const extractPureGrid = (html: string): string => {
@@ -2720,6 +2728,7 @@ const addKePanStyles = () => {
     .rel-ji { color: #fff; background-color: #27ae60; }
     .rel-xiong { color: #fff; background-color: #c0392b; }
     .rel-ping { color: #333; background-color: #ecf0f1; }
+    .stacked-hint { color: #888; font-size: 10px; font-weight: normal; margin-left: 6px; }
 
     .col-comb { width: 70px; font-weight: 600; color: #8b4513; }
     .col-name { width: 110px; color: #333; }

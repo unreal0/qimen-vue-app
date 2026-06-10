@@ -9,6 +9,8 @@ export interface RiShiRelation {
   title: string
   gan: string
   ganElement: string
+  ganWangShuai: string
+  ganCoefficient: number
   target: string
   targetElement: string
   relation: string
@@ -100,7 +102,7 @@ function getElementRelation(el1: string, el2: string): string {
 }
 
 function calcRiShiRelations(
-  gan: string, label: string,
+  gan: string, label: string, ganWangShuai: string, ganCoefficient: number,
   starStr: string, tianGans: string[], diGans: string[],
   cleanAngan: string[], doorStr: string, palaceEl: string, palaceName: string
 ): RiShiRelation[] {
@@ -111,50 +113,41 @@ function calcRiShiRelations(
 
   // 日干/时干 vs 宫
   const r1 = getElementRelation(ganEl, palaceEl)
-  result.push({ title: `${label}-宫`, gan, ganElement: ganEl, target: palaceName, targetElement: palaceEl, relation: r1 })
+  result.push({ title: `${label}-宫`, gan, ganElement: ganEl, ganWangShuai, ganCoefficient, target: palaceName, targetElement: palaceEl, relation: r1 })
 
-  // 日干/时干 vs 星
   if (starStr) {
     const starEl = starElementMap[starStr] || ''
     if (starEl) {
       const r = getElementRelation(ganEl, starEl)
-      result.push({ title: `${label}-星`, gan, ganElement: ganEl, target: `天${starStr}星`, targetElement: starEl, relation: r })
+      result.push({ title: `${label}-星`, gan, ganElement: ganEl, ganWangShuai, ganCoefficient, target: `天${starStr}星`, targetElement: starEl, relation: r })
     }
   }
-
-  // 日干/时干 vs 门
   if (doorStr) {
     const doorEl = doorElementMap[doorStr] || ''
     if (doorEl) {
       const r = getElementRelation(ganEl, doorEl)
-      result.push({ title: `${label}-门`, gan, ganElement: ganEl, target: `${doorStr}门`, targetElement: doorEl, relation: r })
+      result.push({ title: `${label}-门`, gan, ganElement: ganEl, ganWangShuai, ganCoefficient, target: `${doorStr}门`, targetElement: doorEl, relation: r })
     }
   }
-
-  // 日干/时干 vs 天盘干
   for (const tg of tianGans) {
     const tgEl = elementMap[tg] || ''
     if (tgEl) {
       const r = getElementRelation(ganEl, tgEl)
-      result.push({ title: `${label}-天盘干`, gan, ganElement: ganEl, target: `天盘${tg}`, targetElement: tgEl, relation: r })
+      result.push({ title: `${label}-天盘干`, gan, ganElement: ganEl, ganWangShuai, ganCoefficient, target: `天盘${tg}`, targetElement: tgEl, relation: r })
     }
   }
-
-  // 日干/时干 vs 地盘干
   for (const dg of diGans) {
     const dgEl = elementMap[dg] || ''
     if (dgEl) {
       const r = getElementRelation(ganEl, dgEl)
-      result.push({ title: `${label}-地盘干`, gan, ganElement: ganEl, target: `地盘${dg}`, targetElement: dgEl, relation: r })
+      result.push({ title: `${label}-地盘干`, gan, ganElement: ganEl, ganWangShuai, ganCoefficient, target: `地盘${dg}`, targetElement: dgEl, relation: r })
     }
   }
-
-  // 日干/时干 vs 暗干
   for (const ag of cleanAngan) {
     const agEl = elementMap[ag] || ''
     if (agEl) {
       const r = getElementRelation(ganEl, agEl)
-      result.push({ title: `${label}-暗干`, gan, ganElement: ganEl, target: `暗干${ag}`, targetElement: agEl, relation: r })
+      result.push({ title: `${label}-暗干`, gan, ganElement: ganEl, ganWangShuai, ganCoefficient, target: `暗干${ag}`, targetElement: agEl, relation: r })
     }
   }
 
@@ -224,18 +217,18 @@ export function analyzePalace(
     }
   }
 
-  // 日干、时干
+  // 日干、时干（计算旺衰，后续用于叠加判断）
   const riGan = fourPillars.day ? fourPillars.day.substring(0, 1) : ''
   const shiGan = fourPillars.hour ? fourPillars.hour.substring(0, 1) : ''
-  if (riGan && elementMap[riGan]) {
-    const elem = elementMap[riGan] || ''
-    const ws = getWangShuai(elem, moonElement)
-    symbols.push({ name: `日干${riGan}`, element: elem, wangShuai: ws.state, coefficient: ws.coefficient })
+  const riGanEl = riGan ? (elementMap[riGan] || '') : ''
+  const shiGanEl = shiGan ? (elementMap[shiGan] || '') : ''
+  const riGanWs = riGanEl ? getWangShuai(riGanEl, moonElement) : { state: '', coefficient: 0 }
+  const shiGanWs = shiGanEl ? getWangShuai(shiGanEl, moonElement) : { state: '', coefficient: 0 }
+  if (riGan && riGanEl) {
+    symbols.push({ name: `日干${riGan}`, element: riGanEl, wangShuai: riGanWs.state, coefficient: riGanWs.coefficient })
   }
-  if (shiGan && elementMap[shiGan]) {
-    const elem = elementMap[shiGan] || ''
-    const ws = getWangShuai(elem, moonElement)
-    symbols.push({ name: `时干${shiGan}`, element: elem, wangShuai: ws.state, coefficient: ws.coefficient })
+  if (shiGan && shiGanEl) {
+    symbols.push({ name: `时干${shiGan}`, element: shiGanEl, wangShuai: shiGanWs.state, coefficient: shiGanWs.coefficient })
   }
 
   const relationships: { type: string; description: string; result: string }[] = []
@@ -339,9 +332,9 @@ export function analyzePalace(
     }
   }
 
-  // 日干/时干 与宫内符号关系
-  const riGanRelations = riGan ? calcRiShiRelations(riGan, '日干', starStr, tianGans, diGans, cleanAngan, doorStr, palaceEl, palaceName) : []
-  const shiGanRelations = shiGan ? calcRiShiRelations(shiGan, '时干', starStr, tianGans, diGans, cleanAngan, doorStr, palaceEl, palaceName) : []
+  // 日干/时干 与宫内符号关系（传入旺衰，体现月令叠加效应）
+  const riGanRelations = riGan ? calcRiShiRelations(riGan, '日干', riGanWs.state, riGanWs.coefficient, starStr, tianGans, diGans, cleanAngan, doorStr, palaceEl, palaceName) : []
+  const shiGanRelations = shiGan ? calcRiShiRelations(shiGan, '时干', shiGanWs.state, shiGanWs.coefficient, starStr, tianGans, diGans, cleanAngan, doorStr, palaceEl, palaceName) : []
 
   return {
     palaceName,
