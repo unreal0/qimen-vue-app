@@ -101,6 +101,19 @@ function getElementRelation(el1: string, el2: string): string {
   return ''
 }
 
+/** 生成带方向箭头的描述文本，如 "天辅星(木) → 巽宫(木)" */
+function arrowDesc(name1: string, el1: string, name2: string, el2: string): string {
+  if (el1 === el2) return `${name1}(${el1}) ↔ ${name2}(${el2})`
+  const sheng = (a: string, b: string) =>
+    (a === '木' && b === '火') || (a === '火' && b === '土') ||
+    (a === '土' && b === '金') || (a === '金' && b === '水') || (a === '水' && b === '木')
+  const ke = (a: string, b: string) =>
+    (a === '木' && b === '土') || (a === '土' && b === '水') ||
+    (a === '水' && b === '火') || (a === '火' && b === '金') || (a === '金' && b === '木')
+  if (sheng(el1, el2) || ke(el1, el2)) return `${name1}(${el1}) → ${name2}(${el2})`
+  return `${name1}(${el1}) ← ${name2}(${el2})`
+}
+
 function calcRiShiRelations(
   gan: string, label: string, ganWangShuai: string, ganCoefficient: number,
   starStr: string, tianGans: string[], diGans: string[],
@@ -239,23 +252,11 @@ export function analyzePalace(
     const starEl = starElementMap[starStr] || ''
     if (starEl) {
       const rel = getElementRelation(starEl, palaceEl)
-      if (rel === '比和') {
-        relationships.push({ type: '星-宫', description: `天${starStr}星(${starEl}) 与 ${palaceName}(${palaceEl})`, result: '比和·吉' })
-      } else if (rel.includes('生')) {
-        const [a] = rel.split(/(生|克)/).filter(Boolean)
-        if (a === starEl) {
-          relationships.push({ type: '星-宫', description: `天${starStr}星(${starEl}) → ${palaceName}(${palaceEl})`, result: '星生宫·吉' })
-        } else {
-          relationships.push({ type: '星-宫', description: `${palaceName}(${palaceEl}) → 天${starStr}星(${starEl})`, result: '宫生星·辅顺' })
-        }
-      } else if (rel.includes('克')) {
-        const [a] = rel.split(/(生|克)/).filter(Boolean)
-        if (a === starEl) {
-          relationships.push({ type: '星-宫', description: `天${starStr}星(${starEl}) → ${palaceName}(${palaceEl})`, result: '星克宫·凶' })
-        } else {
-          relationships.push({ type: '星-宫', description: `${palaceName}(${palaceEl}) → 天${starStr}星(${starEl})`, result: '宫克星·压制' })
-        }
-      }
+      const desc = arrowDesc(`天${starStr}星`, starEl, palaceName, palaceEl)
+      const result = rel === '比和' ? '比和·吉' :
+        rel.includes('生') ? (rel.startsWith(starEl) ? '星生宫·吉' : '宫生星·辅顺') :
+        rel.startsWith(starEl) ? '星克宫·凶' : '宫克星·压制'
+      relationships.push({ type: '星-宫', description: desc, result })
     }
   }
 
@@ -264,23 +265,11 @@ export function analyzePalace(
     const doorEl = doorElementMap[doorStr] || ''
     if (doorEl) {
       const rel = getElementRelation(doorEl, palaceEl)
-      if (rel === '比和') {
-        relationships.push({ type: '门-宫', description: `${doorStr}门(${doorEl}) 与 ${palaceName}(${palaceEl})`, result: '比和·吉' })
-      } else if (rel.includes('生')) {
-        const [a] = rel.split(/(生|克)/).filter(Boolean)
-        if (a === doorEl) {
-          relationships.push({ type: '门-宫', description: `${doorStr}门(${doorEl}) → ${palaceName}(${palaceEl})`, result: '交和·门生宫·吉' })
-        } else {
-          relationships.push({ type: '门-宫', description: `${palaceName}(${palaceEl}) → ${doorStr}门(${doorEl})`, result: '结义·宫生门·吉' })
-        }
-      } else if (rel.includes('克')) {
-        const [a] = rel.split(/(生|克)/).filter(Boolean)
-        if (a === doorEl) {
-          relationships.push({ type: '门-宫', description: `${doorStr}门(${doorEl}) → ${palaceName}(${palaceEl})`, result: '门迫·凶' })
-        } else {
-          relationships.push({ type: '门-宫', description: `${palaceName}(${palaceEl}) → ${doorStr}门(${doorEl})`, result: '宫制·凶' })
-        }
-      }
+      const desc = arrowDesc(`${doorStr}门`, doorEl, palaceName, palaceEl)
+      const result = rel === '比和' ? '比和·吉' :
+        rel.includes('生') ? (rel.startsWith(doorEl) ? '交和·门生宫·吉' : '结义·宫生门·吉') :
+        rel.startsWith(doorEl) ? '门迫·凶' : '宫制·凶'
+      relationships.push({ type: '门-宫', description: desc, result })
     }
   }
 
@@ -291,7 +280,7 @@ export function analyzePalace(
       const doorEl = doorElementMap[doorStr] || ''
       if (doorEl) {
         const rel = getElementRelation(tgEl, doorEl)
-        relationships.push({ type: '天干-门', description: `天盘${tg}(${tgEl}) - ${doorStr}门(${doorEl})`, result: rel })
+        relationships.push({ type: '天干-门', description: arrowDesc(`天盘${tg}`, tgEl, `${doorStr}门`, doorEl), result: rel })
       }
     }
   }
@@ -303,7 +292,7 @@ export function analyzePalace(
       const dgEl = elementMap[dg] || ''
       if (tgEl && dgEl) {
         const rel = getElementRelation(tgEl, dgEl)
-        relationships.push({ type: '天-地盘干', description: `天盘${tg}(${tgEl}) - 地盘${dg}(${dgEl})`, result: rel })
+        relationships.push({ type: '天-地盘干', description: arrowDesc(`天盘${tg}`, tgEl, `地盘${dg}`, dgEl), result: rel })
       }
     }
   }
@@ -315,7 +304,7 @@ export function analyzePalace(
       const dgEl = elementMap[dg] || ''
       if (agEl && dgEl) {
         const rel = getElementRelation(agEl, dgEl)
-        relationships.push({ type: '暗干-地盘干', description: `暗干${ag}(${agEl}) - 地盘${dg}(${dgEl})`, result: `暗格局·${rel}` })
+        relationships.push({ type: '暗干-地盘干', description: arrowDesc(`暗干${ag}`, agEl, `地盘${dg}`, dgEl), result: `暗格局·${rel}` })
       }
     }
   }
@@ -327,7 +316,7 @@ export function analyzePalace(
       const tgEl = elementMap[tg] || ''
       if (agEl && tgEl) {
         const rel = getElementRelation(agEl, tgEl)
-        relationships.push({ type: '暗干-天盘干', description: `暗干${ag}(${agEl}) - 天盘${tg}(${tgEl})`, result: `·${rel}` })
+        relationships.push({ type: '暗干-天盘干', description: arrowDesc(`暗干${ag}`, agEl, `天盘${tg}`, tgEl), result: `·${rel}` })
       }
     }
   }

@@ -418,9 +418,9 @@
                   <div class="symbol-grid">
                     <div v-for="(sym, idx) in palaceAnalysis.symbols" :key="idx" class="symbol-item">
                       <span class="sym-name">{{ sym.name }}</span>
-                      <span class="sym-element" :style="{color: elementColorMap[sym.element]}">[{{ sym.element }}]</span>
+                      <span class="sym-element" :style="{color: elementColorMap[sym.element]}">{{ sym.element }}</span>
+                      <span class="ws-bar"><span class="ws-bar-fill" :style="{width: Math.round(sym.coefficient/2*100) + '%', background: elementColorMap[sym.element]}"></span></span>
                       <span class="sym-ws" :class="'ws-' + sym.wangShuai">{{ sym.wangShuai }}</span>
-                      <span class="sym-coeff">×{{ sym.coefficient }}</span>
                     </div>
                   </div>
                 </div>
@@ -428,32 +428,30 @@
                   <div class="analysis-subtitle">宫内生克关系</div>
                   <div v-for="(rel, idx) in palaceAnalysis.relationships" :key="idx" class="rel-item">
                     <span class="rel-type">{{ rel.type }}</span>
-                    <span class="rel-desc" v-html="highlightElement(rel.description)"></span>
-                    <span class="rel-result" :class="{ 'rel-ji': rel.result.includes('吉'), 'rel-xiong': rel.result.includes('凶'), 'rel-ping': !rel.result.includes('吉') && !rel.result.includes('凶') }">{{ rel.result }}</span>
+                    <span class="rel-body">
+                      <span class="rel-desc" v-html="highlightElement(rel.description)"></span>
+                      <span class="rel-result" :class="{ 'rel-ji': rel.result.includes('吉'), 'rel-xiong': rel.result.includes('凶'), 'rel-ping': !rel.result.includes('吉') && !rel.result.includes('凶') }">{{ rel.result }}</span>
+                    </span>
                   </div>
                 </div>
                 <div class="analysis-section" v-if="palaceAnalysis.riGanRelations.length > 0">
-                  <div class="analysis-subtitle">日干<span class="sym-ws" :class="'ws-' + (palaceAnalysis.riGanRelations[0]?.ganWangShuai || '')">月{{ palaceAnalysis.riGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ palaceAnalysis.moonElement }}{{ palaceAnalysis.riGanRelations[0] ? ' + 日' + palaceAnalysis.riGanRelations[0].ganElement + palaceAnalysis.riGanRelations[0].ganWangShuai : '' }}叠加）</span></div>
+                  <div class="analysis-subtitle">日干<span class="sym-ws" :class="'ws-' + (palaceAnalysis.riGanRelations[0]?.ganWangShuai || '')">{{ palaceAnalysis.riGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ palaceAnalysis.moonElement }}{{ palaceAnalysis.riGanRelations[0] ? ' + 日' + palaceAnalysis.riGanRelations[0].ganElement + palaceAnalysis.riGanRelations[0].ganWangShuai : '' }}）</span></div>
                   <div v-for="(rel, idx) in palaceAnalysis.riGanRelations" :key="idx" class="rel-item">
                     <span class="rel-type">{{ rel.title }}</span>
-                    <span class="rel-desc">
-                      <span :style="{color: elementColorMap[rel.ganElement], fontWeight: 600}">{{ rel.gan }}</span><span class="sym-ws" :class="'ws-' + rel.ganWangShuai">月{{ rel.ganWangShuai }}×{{ rel.ganCoefficient }}</span>
-                      vs
-                      <span :style="{color: elementColorMap[rel.targetElement], fontWeight: 600}">{{ rel.target }}</span>{{ '(' + rel.targetElement + ')' }}
+                    <span class="rel-body">
+                      <span class="rel-desc" v-html="highlightElement(rel.gan + '(' + rel.ganElement + ') → ' + rel.target + '(' + rel.targetElement + ')')"></span>
+                      <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
                     </span>
-                    <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
                   </div>
                 </div>
                 <div class="analysis-section" v-if="palaceAnalysis.shiGanRelations.length > 0">
-                  <div class="analysis-subtitle">时干<span class="sym-ws" :class="'ws-' + (palaceAnalysis.shiGanRelations[0]?.ganWangShuai || '')">月{{ palaceAnalysis.shiGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ palaceAnalysis.moonElement }}{{ palaceAnalysis.shiGanRelations[0] ? ' + 时' + palaceAnalysis.shiGanRelations[0].ganElement + palaceAnalysis.shiGanRelations[0].ganWangShuai : '' }}叠加）</span></div>
+                  <div class="analysis-subtitle">时干<span class="sym-ws" :class="'ws-' + (palaceAnalysis.shiGanRelations[0]?.ganWangShuai || '')">{{ palaceAnalysis.shiGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ palaceAnalysis.moonElement }}{{ palaceAnalysis.shiGanRelations[0] ? ' + 时' + palaceAnalysis.shiGanRelations[0].ganElement + palaceAnalysis.shiGanRelations[0].ganWangShuai : '' }}）</span></div>
                   <div v-for="(rel, idx) in palaceAnalysis.shiGanRelations" :key="idx" class="rel-item">
                     <span class="rel-type">{{ rel.title }}</span>
-                    <span class="rel-desc">
-                      <span :style="{color: elementColorMap[rel.ganElement], fontWeight: 600}">{{ rel.gan }}</span><span class="sym-ws" :class="'ws-' + rel.ganWangShuai">月{{ rel.ganWangShuai }}×{{ rel.ganCoefficient }}</span>
-                      vs
-                      <span :style="{color: elementColorMap[rel.targetElement], fontWeight: 600}">{{ rel.target }}</span>{{ '(' + rel.targetElement + ')' }}
+                    <span class="rel-body">
+                      <span class="rel-desc" v-html="highlightElement(rel.gan + '(' + rel.ganElement + ') → ' + rel.target + '(' + rel.targetElement + ')')"></span>
+                      <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
                     </span>
-                    <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
                   </div>
                 </div>
               </div>
@@ -1172,11 +1170,11 @@ const handleKePanGridCellClick = (event: MouseEvent) => {
   }
 };
 
-// 高亮五行元素颜色
+// 五行颜色标注（完整符号名+元素全上色）
 const highlightElement = (text: string): string => {
-  return text.replace(/\(([木火土金水])\)/g, (_: string, el: string) => {
+  return text.replace(/([^(\s←→↔]+)\(([木火土金水])\)/g, (_: string, name: string, el: string) => {
     const color = elementColorMap[el] || '#333'
-    return `<span style="color:${color};font-weight:600">(${el})</span>`
+    return `<span style="color:${color};font-weight:600">${name}(${el})</span>`
   })
 }
 
@@ -2715,7 +2713,22 @@ const addKePanStyles = () => {
     }
 
     .sym-name { font-weight: 600; color: #333; }
-    .sym-element { color: #888; font-size: 10px; }
+    .sym-element { font-weight: 600; font-size: 10px; }
+
+    .ws-bar {
+      display: inline-block;
+      width: 40px;
+      height: 6px;
+      background: #eee;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .ws-bar-fill {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.2s;
+    }
 
     .sym-ws {
       font-weight: bold;
@@ -2734,7 +2747,7 @@ const addKePanStyles = () => {
 
     .rel-item {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 6px;
       padding: 2px 0;
       font-size: 11px;
@@ -2745,11 +2758,19 @@ const addKePanStyles = () => {
       min-width: 72px;
       font-weight: 600;
       color: #555;
+      flex-shrink: 0;
+    }
+
+    .rel-body {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
     }
 
     .rel-desc {
-      flex: 1;
       color: #333;
+      display: inline;
     }
 
     .rel-result {
