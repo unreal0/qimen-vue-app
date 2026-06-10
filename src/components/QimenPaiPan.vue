@@ -417,7 +417,7 @@
                     <span v-if="palaceAnalysis.changshengStates.length" class="special-grid-cs">
                       <span v-for="(cs, i) in palaceAnalysis.changshengStates" :key="'cs'+i">
                         <span v-if="i > 0 && cs.type !== palaceAnalysis.changshengStates[i-1]?.type" class="cs-divider">｜</span>
-                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'" :style="{background: csStateColor(cs.state)}">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]</span>
+                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}<span :style="{color:elementColorMap[tianGanElement[cs.gan]||''],fontWeight:700}">{{ cs.gan }}</span>[<span :style="{color:csStateColor(cs.state),fontWeight:700}">{{ cs.state }}</span>]</span>
                       </span>
                     </span>
                     <span v-if="paiPanResult?.details?.starLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.starLocation" class="special-tag tag-zhifu">值符</span>
@@ -643,7 +643,7 @@
                     <span v-if="kePanAnalysis.changshengStates.length" class="special-grid-cs">
                       <span v-for="(cs, i) in kePanAnalysis.changshengStates" :key="'cs'+i">
                         <span v-if="i > 0 && cs.type !== kePanAnalysis.changshengStates[i-1]?.type" class="cs-divider">｜</span>
-                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'" :style="{background: csStateColor(cs.state)}">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]</span>
+                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}<span :style="{color:elementColorMap[tianGanElement[cs.gan]||''],fontWeight:700}">{{ cs.gan }}</span>[<span :style="{color:csStateColor(cs.state),fontWeight:700}">{{ cs.state }}</span>]</span>
                       </span>
                     </span>
                   </div>
@@ -1484,6 +1484,7 @@ function getGongName(idx: number): string {
   return map[idx] || ''
 }
 const gongNumCn = ['','一','二','三','四','五','六','七','八','九']
+const tianGanElement: Record<string,string> = {'甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水'}
 const gongExtra: Record<string, string> = {
   '坎宫': '[坤8][水1.6]',
   '坤宫': '[巽5][土5.10]',
