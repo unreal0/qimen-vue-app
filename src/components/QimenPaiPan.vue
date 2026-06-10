@@ -382,12 +382,12 @@
               <!-- 宫状态分析 -->
               <div v-if="palaceAnalysis" class="palace-analysis">
                 <div class="analysis-header">
-                  <h4>{{ palaceAnalysis.palaceName }} 状态分析</h4>
+                  <h4>{{ palaceAnalysis.palaceName }}{{ gongNumCn[getGongIndex(palaceAnalysis.palaceName)] || '' }} 状态分析</h4>
                   <div class="color-legend">
                     <span class="legend-item" v-for="(clr, el) in elementColorMap" :key="el"><span class="legend-dot" :style="{background:clr}"></span>{{ el }}</span>
                   </div>
                 </div>
-                <div class="analysis-meta">月令：{{ palaceAnalysis.moonOrder }}月（<span :style="{color: elementColorMap[palaceAnalysis.moonElement]}">{{ palaceAnalysis.moonElement }}</span>）｜宫五行：<span :style="{color: elementColorMap[palaceAnalysis.palaceElement]}">{{ palaceAnalysis.palaceElement }}</span></div>
+                <div class="analysis-meta" style="font-weight:700">月令：{{ palaceAnalysis.moonOrder }}月（<span :style="{color: elementColorMap[palaceAnalysis.moonElement]}">{{ palaceAnalysis.moonElement }}</span>）｜宫五行：<span :style="{color: elementColorMap[palaceAnalysis.palaceElement]}">{{ palaceAnalysis.palaceElement }}</span></div>
                 <div class="analysis-section">
                   <div class="analysis-subtitle">各符号旺衰</div>
                   <div class="symbol-grid">
@@ -608,12 +608,12 @@
               <!-- 刻盘状态分析 -->
               <div v-if="kePanAnalysis" class="palace-analysis">
                 <div class="analysis-header">
-                  <h4>{{ kePanAnalysis.palaceName }} 状态分析</h4>
+                  <h4>{{ kePanAnalysis.palaceName }}{{ gongNumCn[getGongIndex(kePanAnalysis.palaceName)] || '' }} 状态分析</h4>
                   <div class="color-legend">
                     <span class="legend-item" v-for="(clr, el) in elementColorMap" :key="el"><span class="legend-dot" :style="{background:clr}"></span>{{ el }}</span>
                   </div>
                 </div>
-                <div class="analysis-meta">月令：{{ kePanAnalysis.moonOrder }}月（<span :style="{color: elementColorMap[kePanAnalysis.moonElement]}">{{ kePanAnalysis.moonElement }}</span>）｜宫五行：<span :style="{color: elementColorMap[kePanAnalysis.palaceElement]}">{{ kePanAnalysis.palaceElement }}</span></div>
+                <div class="analysis-meta" style="font-weight:700">月令：{{ kePanAnalysis.moonOrder }}月（<span :style="{color: elementColorMap[kePanAnalysis.moonElement]}">{{ kePanAnalysis.moonElement }}</span>）｜宫五行：<span :style="{color: elementColorMap[kePanAnalysis.palaceElement]}">{{ kePanAnalysis.palaceElement }}</span></div>
                 <div class="analysis-section">
                   <div class="analysis-subtitle">各符号旺衰</div>
                   <div class="symbol-grid">
@@ -1483,6 +1483,7 @@ function getGongName(idx: number): string {
   const map: Record<number,string> = {1:'坎宫',2:'坤宫',3:'震宫',4:'巽宫',5:'中宫',6:'乾宫',7:'兑宫',8:'艮宫',9:'离宫'}
   return map[idx] || ''
 }
+const gongNumCn = ['','一','二','三','四','五','六','七','八','九']
 
 // 提取纯九宫格表格（移除基础信息文字部分）
 const extractPureGrid = (html: string): string => {
