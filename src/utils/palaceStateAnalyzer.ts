@@ -5,6 +5,15 @@ export interface SymbolState {
   coefficient: number
 }
 
+export interface RiShiRelation {
+  title: string
+  gan: string
+  ganElement: string
+  target: string
+  targetElement: string
+  relation: string
+}
+
 export interface PalaceAnalysis {
   palaceName: string
   palaceElement: string
@@ -16,7 +25,16 @@ export interface PalaceAnalysis {
     description: string
     result: string
   }[]
-  specialStates: string[]
+  riGanRelations: RiShiRelation[]
+  shiGanRelations: RiShiRelation[]
+}
+
+export const elementColorMap: Record<string, string> = {
+  '木': '#27ae60',
+  '火': '#e74c3c',
+  '土': '#e67e22',
+  '金': '#8e44ad',
+  '水': '#2980b9'
 }
 
 const elementMap: Record<string, string> = {
@@ -47,65 +65,100 @@ const monthElementMap: Record<string, string> = {
 }
 
 function getWangShuai(element: string, moonElement: string): { state: string; coefficient: number } {
-  const s = element
-  const me = moonElement
-  if (s === me) return { state: '旺', coefficient: 2.0 }
+  if (element === moonElement) return { state: '旺', coefficient: 2.0 }
   if (
-    (s === '木' && me === '水') ||
-    (s === '火' && me === '木') ||
-    (s === '土' && me === '火') ||
-    (s === '金' && me === '土') ||
-    (s === '水' && me === '金')
+    (element === '木' && moonElement === '水') || (element === '火' && moonElement === '木') ||
+    (element === '土' && moonElement === '火') || (element === '金' && moonElement === '土') ||
+    (element === '水' && moonElement === '金')
   ) return { state: '相', coefficient: 1.5 }
   if (
-    (s === '木' && me === '火') ||
-    (s === '火' && me === '土') ||
-    (s === '土' && me === '金') ||
-    (s === '金' && me === '水') ||
-    (s === '水' && me === '木')
+    (element === '木' && moonElement === '火') || (element === '火' && moonElement === '土') ||
+    (element === '土' && moonElement === '金') || (element === '金' && moonElement === '水') ||
+    (element === '水' && moonElement === '木')
   ) return { state: '休', coefficient: 0.8 }
   if (
-    (s === '木' && me === '金') ||
-    (s === '火' && me === '水') ||
-    (s === '土' && me === '木') ||
-    (s === '金' && me === '火') ||
-    (s === '水' && me === '土')
+    (element === '木' && moonElement === '金') || (element === '火' && moonElement === '水') ||
+    (element === '土' && moonElement === '木') || (element === '金' && moonElement === '火') ||
+    (element === '水' && moonElement === '土')
   ) return { state: '囚', coefficient: 0.7 }
   return { state: '死', coefficient: 0.5 }
 }
 
 function getElementRelation(el1: string, el2: string): string {
   if (el1 === el2) return '比和'
-  if (
-    (el1 === '木' && el2 === '火') ||
-    (el1 === '火' && el2 === '土') ||
-    (el1 === '土' && el2 === '金') ||
-    (el1 === '金' && el2 === '水') ||
-    (el1 === '水' && el2 === '木')
-  ) return `${el1}生${el2}`
-  if (
-    (el1 === '木' && el2 === '土') ||
-    (el1 === '土' && el2 === '水') ||
-    (el1 === '水' && el2 === '火') ||
-    (el1 === '火' && el2 === '金') ||
-    (el1 === '金' && el2 === '木')
-  ) return `${el1}克${el2}`
-  // reverse
-  if (
-    (el2 === '木' && el1 === '火') ||
-    (el2 === '火' && el1 === '土') ||
-    (el2 === '土' && el1 === '金') ||
-    (el2 === '金' && el1 === '水') ||
-    (el2 === '水' && el1 === '木')
-  ) return `${el2}生${el1}`
-  if (
-    (el2 === '木' && el1 === '土') ||
-    (el2 === '土' && el1 === '水') ||
-    (el2 === '水' && el1 === '火') ||
-    (el2 === '火' && el1 === '金') ||
-    (el2 === '金' && el1 === '木')
-  ) return `${el2}克${el1}`
+  const sheng = (a: string, b: string) =>
+    (a === '木' && b === '火') || (a === '火' && b === '土') ||
+    (a === '土' && b === '金') || (a === '金' && b === '水') || (a === '水' && b === '木')
+  const ke = (a: string, b: string) =>
+    (a === '木' && b === '土') || (a === '土' && b === '水') ||
+    (a === '水' && b === '火') || (a === '火' && b === '金') || (a === '金' && b === '木')
+  if (sheng(el1, el2)) return `${el1}生${el2}`
+  if (ke(el1, el2)) return `${el1}克${el2}`
+  if (sheng(el2, el1)) return `${el2}生${el1}`
+  if (ke(el2, el1)) return `${el2}克${el1}`
   return ''
+}
+
+function calcRiShiRelations(
+  gan: string, label: string,
+  starStr: string, tianGans: string[], diGans: string[],
+  cleanAngan: string[], doorStr: string, palaceEl: string, palaceName: string
+): RiShiRelation[] {
+  const ganEl = elementMap[gan] || ''
+  if (!ganEl) return []
+
+  const result: RiShiRelation[] = []
+
+  // 日干/时干 vs 宫
+  const r1 = getElementRelation(ganEl, palaceEl)
+  result.push({ title: `${label}-宫`, gan, ganElement: ganEl, target: palaceName, targetElement: palaceEl, relation: r1 })
+
+  // 日干/时干 vs 星
+  if (starStr) {
+    const starEl = starElementMap[starStr] || ''
+    if (starEl) {
+      const r = getElementRelation(ganEl, starEl)
+      result.push({ title: `${label}-星`, gan, ganElement: ganEl, target: `天${starStr}星`, targetElement: starEl, relation: r })
+    }
+  }
+
+  // 日干/时干 vs 门
+  if (doorStr) {
+    const doorEl = doorElementMap[doorStr] || ''
+    if (doorEl) {
+      const r = getElementRelation(ganEl, doorEl)
+      result.push({ title: `${label}-门`, gan, ganElement: ganEl, target: `${doorStr}门`, targetElement: doorEl, relation: r })
+    }
+  }
+
+  // 日干/时干 vs 天盘干
+  for (const tg of tianGans) {
+    const tgEl = elementMap[tg] || ''
+    if (tgEl) {
+      const r = getElementRelation(ganEl, tgEl)
+      result.push({ title: `${label}-天盘干`, gan, ganElement: ganEl, target: `天盘${tg}`, targetElement: tgEl, relation: r })
+    }
+  }
+
+  // 日干/时干 vs 地盘干
+  for (const dg of diGans) {
+    const dgEl = elementMap[dg] || ''
+    if (dgEl) {
+      const r = getElementRelation(ganEl, dgEl)
+      result.push({ title: `${label}-地盘干`, gan, ganElement: ganEl, target: `地盘${dg}`, targetElement: dgEl, relation: r })
+    }
+  }
+
+  // 日干/时干 vs 暗干
+  for (const ag of cleanAngan) {
+    const agEl = elementMap[ag] || ''
+    if (agEl) {
+      const r = getElementRelation(ganEl, agEl)
+      result.push({ title: `${label}-暗干`, gan, ganElement: ganEl, target: `暗干${ag}`, targetElement: agEl, relation: r })
+    }
+  }
+
+  return result
 }
 
 export function analyzePalace(
@@ -171,6 +224,20 @@ export function analyzePalace(
     }
   }
 
+  // 日干、时干
+  const riGan = fourPillars.day ? fourPillars.day.substring(0, 1) : ''
+  const shiGan = fourPillars.hour ? fourPillars.hour.substring(0, 1) : ''
+  if (riGan && elementMap[riGan]) {
+    const elem = elementMap[riGan] || ''
+    const ws = getWangShuai(elem, moonElement)
+    symbols.push({ name: `日干${riGan}`, element: elem, wangShuai: ws.state, coefficient: ws.coefficient })
+  }
+  if (shiGan && elementMap[shiGan]) {
+    const elem = elementMap[shiGan] || ''
+    const ws = getWangShuai(elem, moonElement)
+    symbols.push({ name: `时干${shiGan}`, element: elem, wangShuai: ws.state, coefficient: ws.coefficient })
+  }
+
   const relationships: { type: string; description: string; result: string }[] = []
   const palaceEl = palaceElement
 
@@ -182,14 +249,14 @@ export function analyzePalace(
       if (rel === '比和') {
         relationships.push({ type: '星-宫', description: `天${starStr}星(${starEl}) 与 ${palaceName}(${palaceEl})`, result: '比和·吉' })
       } else if (rel.includes('生')) {
-        const [a, , b] = rel.split(/(生|克)/)
+        const [a] = rel.split(/(生|克)/).filter(Boolean)
         if (a === starEl) {
           relationships.push({ type: '星-宫', description: `天${starStr}星(${starEl}) → ${palaceName}(${palaceEl})`, result: '星生宫·吉' })
         } else {
           relationships.push({ type: '星-宫', description: `${palaceName}(${palaceEl}) → 天${starStr}星(${starEl})`, result: '宫生星·辅顺' })
         }
       } else if (rel.includes('克')) {
-        const [a, , b] = rel.split(/(生|克)/)
+        const [a] = rel.split(/(生|克)/).filter(Boolean)
         if (a === starEl) {
           relationships.push({ type: '星-宫', description: `天${starStr}星(${starEl}) → ${palaceName}(${palaceEl})`, result: '星克宫·凶' })
         } else {
@@ -207,14 +274,14 @@ export function analyzePalace(
       if (rel === '比和') {
         relationships.push({ type: '门-宫', description: `${doorStr}门(${doorEl}) 与 ${palaceName}(${palaceEl})`, result: '比和·吉' })
       } else if (rel.includes('生')) {
-        const [a, , b] = rel.split(/(生|克)/)
+        const [a] = rel.split(/(生|克)/).filter(Boolean)
         if (a === doorEl) {
           relationships.push({ type: '门-宫', description: `${doorStr}门(${doorEl}) → ${palaceName}(${palaceEl})`, result: '交和·门生宫·吉' })
         } else {
           relationships.push({ type: '门-宫', description: `${palaceName}(${palaceEl}) → ${doorStr}门(${doorEl})`, result: '结义·宫生门·吉' })
         }
       } else if (rel.includes('克')) {
-        const [a, , b] = rel.split(/(生|克)/)
+        const [a] = rel.split(/(生|克)/).filter(Boolean)
         if (a === doorEl) {
           relationships.push({ type: '门-宫', description: `${doorStr}门(${doorEl}) → ${palaceName}(${palaceEl})`, result: '门迫·凶' })
         } else {
@@ -260,6 +327,22 @@ export function analyzePalace(
     }
   }
 
+  // 暗干-天盘干
+  for (const ag of cleanAngan) {
+    for (const tg of tianGans) {
+      const agEl = elementMap[ag] || ''
+      const tgEl = elementMap[tg] || ''
+      if (agEl && tgEl) {
+        const rel = getElementRelation(agEl, tgEl)
+        relationships.push({ type: '暗干-天盘干', description: `暗干${ag}(${agEl}) - 天盘${tg}(${tgEl})`, result: `·${rel}` })
+      }
+    }
+  }
+
+  // 日干/时干 与宫内符号关系
+  const riGanRelations = riGan ? calcRiShiRelations(riGan, '日干', starStr, tianGans, diGans, cleanAngan, doorStr, palaceEl, palaceName) : []
+  const shiGanRelations = shiGan ? calcRiShiRelations(shiGan, '时干', starStr, tianGans, diGans, cleanAngan, doorStr, palaceEl, palaceName) : []
+
   return {
     palaceName,
     palaceElement: palaceEl,
@@ -267,6 +350,7 @@ export function analyzePalace(
     moonElement,
     symbols,
     relationships,
-    specialStates: []
+    riGanRelations,
+    shiGanRelations
   }
 }

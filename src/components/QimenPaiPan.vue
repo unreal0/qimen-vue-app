@@ -407,13 +407,13 @@
               <!-- 宫状态分析 -->
               <div v-if="palaceAnalysis" class="palace-analysis">
                 <h4>{{ palaceAnalysis.palaceName }} 状态分析</h4>
-                <div class="analysis-meta">月令：{{ palaceAnalysis.moonOrder }}月（{{ palaceAnalysis.moonElement }}）｜宫五行：{{ palaceAnalysis.palaceElement }}</div>
+                <div class="analysis-meta">月令：{{ palaceAnalysis.moonOrder }}月（<span :style="{color: elementColorMap[palaceAnalysis.moonElement]}">{{ palaceAnalysis.moonElement }}</span>）｜宫五行：<span :style="{color: elementColorMap[palaceAnalysis.palaceElement]}">{{ palaceAnalysis.palaceElement }}</span></div>
                 <div class="analysis-section">
                   <div class="analysis-subtitle">各符号旺衰</div>
                   <div class="symbol-grid">
                     <div v-for="(sym, idx) in palaceAnalysis.symbols" :key="idx" class="symbol-item">
                       <span class="sym-name">{{ sym.name }}</span>
-                      <span class="sym-element">[{{ sym.element }}]</span>
+                      <span class="sym-element" :style="{color: elementColorMap[sym.element]}">[{{ sym.element }}]</span>
                       <span class="sym-ws" :class="'ws-' + sym.wangShuai">{{ sym.wangShuai }}</span>
                       <span class="sym-coeff">×{{ sym.coefficient }}</span>
                     </div>
@@ -425,6 +425,30 @@
                     <span class="rel-type">{{ rel.type }}</span>
                     <span class="rel-desc">{{ rel.description }}</span>
                     <span class="rel-result" :class="{ 'rel-ji': rel.result.includes('吉'), 'rel-xiong': rel.result.includes('凶'), 'rel-ping': !rel.result.includes('吉') && !rel.result.includes('凶') }">{{ rel.result }}</span>
+                  </div>
+                </div>
+                <div class="analysis-section" v-if="palaceAnalysis.riGanRelations.length > 0">
+                  <div class="analysis-subtitle">日干与宫符号关系</div>
+                  <div v-for="(rel, idx) in palaceAnalysis.riGanRelations" :key="idx" class="rel-item">
+                    <span class="rel-type">{{ rel.title }}</span>
+                    <span class="rel-desc">
+                      <span :style="{color: elementColorMap[rel.ganElement], fontWeight: 600}">{{ rel.gan }}</span>{{ '(' + rel.ganElement + ')' }}
+                      vs
+                      <span :style="{color: elementColorMap[rel.targetElement], fontWeight: 600}">{{ rel.target }}</span>{{ '(' + rel.targetElement + ')' }}
+                    </span>
+                    <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
+                  </div>
+                </div>
+                <div class="analysis-section" v-if="palaceAnalysis.shiGanRelations.length > 0">
+                  <div class="analysis-subtitle">时干与宫符号关系</div>
+                  <div v-for="(rel, idx) in palaceAnalysis.shiGanRelations" :key="idx" class="rel-item">
+                    <span class="rel-type">{{ rel.title }}</span>
+                    <span class="rel-desc">
+                      <span :style="{color: elementColorMap[rel.ganElement], fontWeight: 600}">{{ rel.gan }}</span>{{ '(' + rel.ganElement + ')' }}
+                      vs
+                      <span :style="{color: elementColorMap[rel.targetElement], fontWeight: 600}">{{ rel.target }}</span>{{ '(' + rel.targetElement + ')' }}
+                    </span>
+                    <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
                   </div>
                 </div>
               </div>
@@ -652,7 +676,7 @@ import {
 } from '@/utils/qimenAlgorithm';
 import { QiMenEngineKePan, type KePanInfo } from '@/utils/qimenKePanAlgorithm';
 import { lookupPattern, type QiYiPattern, QI_YI_PATTERNS } from '@/utils/qimenPatterns';
-import { analyzePalace, type PalaceAnalysis } from '@/utils/palaceStateAnalyzer';
+import { analyzePalace, type PalaceAnalysis, elementColorMap } from '@/utils/palaceStateAnalyzer';
 
 // 当前时间
 const now = new Date();
