@@ -417,7 +417,7 @@
                     <span v-if="palaceAnalysis.changshengStates.length" class="special-grid-cs">
                       <span v-for="(cs, i) in palaceAnalysis.changshengStates" :key="'cs'+i">
                         <span v-if="i > 0 && cs.type !== palaceAnalysis.changshengStates[i-1]?.type" class="cs-divider">｜</span>
-                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}<span :style="{color:elementColorMap[tianGanElement[cs.gan]||''],fontWeight:700}">{{ cs.gan }}</span>[<span :style="{color:csStateColor(cs.state),fontWeight:700}">{{ cs.state }}</span>]</span>
+                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}<span :style="{color:elementColorMap[tianGanElement[cs.gan]||''],fontWeight:700,textShadow:'0 0 3px #fff,0 0 3px #fff'}">{{ cs.gan }}</span>[<span :style="{color:csStateColor(cs.state),fontWeight:700}">{{ cs.state }}</span>]</span>
                       </span>
                     </span>
                     <span v-if="paiPanResult?.details?.starLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.starLocation" class="special-tag tag-zhifu">值符</span>
@@ -643,7 +643,7 @@
                     <span v-if="kePanAnalysis.changshengStates.length" class="special-grid-cs">
                       <span v-for="(cs, i) in kePanAnalysis.changshengStates" :key="'cs'+i">
                         <span v-if="i > 0 && cs.type !== kePanAnalysis.changshengStates[i-1]?.type" class="cs-divider">｜</span>
-                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}<span :style="{color:elementColorMap[tianGanElement[cs.gan]||''],fontWeight:700}">{{ cs.gan }}</span>[<span :style="{color:csStateColor(cs.state),fontWeight:700}">{{ cs.state }}</span>]</span>
+                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}<span :style="{color:elementColorMap[tianGanElement[cs.gan]||''],fontWeight:700,textShadow:'0 0 3px #fff,0 0 3px #fff'}">{{ cs.gan }}</span>[<span :style="{color:csStateColor(cs.state),fontWeight:700}">{{ cs.state }}</span>]</span>
                       </span>
                     </span>
                   </div>
@@ -3145,8 +3145,8 @@ const addKePanStyles = () => {
     .tag-ma { background: #922b21; }
     .tag-menpo { background: #a93226; }
     .tag-cs { background: #0e6655; }
-    .tag-cs-tian { background: #1a5276; }
-    .tag-cs-di { background: #a04000; }
+    .tag-cs-tian { background: rgba(26,82,118,0.75); }
+    .tag-cs-di { background: rgba(160,64,0,0.75); }
     .tag-zhifu { background: #b7950b; }
     .tag-zhishi { background: #935116; }
 
