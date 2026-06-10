@@ -420,6 +420,7 @@
                         <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'" :style="{background: csStateColor(cs.state)}">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]</span>
                       </span>
                     </span>
+                    <span v-if="getDoorInfoFromSymbols(palaceAnalysis.symbols, getGongIndex(palaceAnalysis.palaceName))" class="special-tag" :style="{background:'#8e44ad'}" v-html="getDoorInfoFromSymbols(palaceAnalysis.symbols, getGongIndex(palaceAnalysis.palaceName))"></span>
                     <span v-if="paiPanResult?.details?.starLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.starLocation" class="special-tag tag-zhifu">值符</span>
                     <span v-if="paiPanResult?.details?.doorLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.doorLocation" class="special-tag tag-zhishi">值使</span>
                   </div>
@@ -646,6 +647,7 @@
                         <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'" :style="{background: csStateColor(cs.state)}">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]</span>
                       </span>
                     </span>
+                    <span v-if="getDoorInfoFromSymbols(kePanAnalysis.symbols, getGongIndex(kePanAnalysis.palaceName))" class="special-tag" :style="{background:'#8e44ad'}" v-html="getDoorInfoFromSymbols(kePanAnalysis.symbols, getGongIndex(kePanAnalysis.palaceName))"></span>
                   </div>
                 </div>
                 <div class="rel-columns">
@@ -1335,6 +1337,41 @@ const csStateColor = (state: string): string => {
   if (state === '胎') return '#8e44ad'
   if (state === '养') return '#16a085'
   return '#16a085'
+}
+
+// 八门：后天本宫 → 先天八卦对应
+const doorOriginalMap: Record<string, { houtian: string; xiantian: string; palaceIdx: number }> = {
+  '休': { houtian: '坎一宫', xiantian: '坤☷', palaceIdx: 1 },
+  '生': { houtian: '艮八宫', xiantian: '震☳', palaceIdx: 8 },
+  '伤': { houtian: '震三宫', xiantian: '离☲', palaceIdx: 3 },
+  '杜': { houtian: '巽四宫', xiantian: '兑☱', palaceIdx: 4 },
+  '景': { houtian: '离九宫', xiantian: '乾☰', palaceIdx: 9 },
+  '死': { houtian: '坤二宫', xiantian: '巽☴', palaceIdx: 2 },
+  '惊': { houtian: '兑七宫', xiantian: '坎☵', palaceIdx: 7 },
+  '开': { houtian: '乾六宫', xiantian: '艮☶', palaceIdx: 6 },
+}
+// 八门对冲宫映射
+const doorOppositeIdx: Record<number, number> = {
+  1: 9, 9: 1, 2: 8, 8: 2, 3: 7, 7: 3, 4: 6, 6: 4, 5: 5
+}
+const getDoorInfo = (doorStr: string, currentGongIdx: number): { original: string; xiantian: string; state: string } | null => {
+  const info = doorOriginalMap[doorStr]
+  if (!info) return null
+  let state = ''
+  if (currentGongIdx === info.palaceIdx) state = '伏吟'
+  else if (doorOppositeIdx[currentGongIdx] === info.palaceIdx) state = '反吟'
+  return { original: info.houtian, xiantian: info.xiantian, state }
+}
+
+// 从符号列表中提取门信息
+const getDoorInfoFromSymbols = (symbols: { name: string }[], gongIdx: number): string => {
+  const door = symbols.find(s => s.name.endsWith('门'))
+  if (!door) return ''
+  const name = door.name.replace('门', '')
+  const info = getDoorInfo(name, gongIdx)
+  if (!info) return ''
+  const stateLabel = info.state ? `·${info.state}` : ''
+  return `${door.name}本宫${info.original}→${info.xiantian}${stateLabel}`
 }
 
 // 长生状态计算
