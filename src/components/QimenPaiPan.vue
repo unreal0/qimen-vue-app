@@ -430,7 +430,7 @@
                     <div v-for="(rel, idx) in palaceAnalysis.relationships" :key="idx" class="rel-item">
                       <span class="rel-type">{{ rel.type }}</span>
                       <span class="rel-body">
-                        <span class="rel-desc" v-html="highlightElement(rel.description)"></span>
+                        <span class="rel-desc" v-html="highlightElement(rel.description, palaceAnalysis.moonElement)"></span>
                         <span class="rel-result" :class="{ 'rel-ji': rel.result.includes('吉'), 'rel-xiong': rel.result.includes('凶'), 'rel-ping': !rel.result.includes('吉') && !rel.result.includes('凶') }">{{ rel.result }}</span>
                       </span>
                     </div>
@@ -440,7 +440,7 @@
                     <div v-for="(rel, idx) in palaceAnalysis.riGanRelations" :key="idx" class="rel-item">
                       <span class="rel-type">{{ rel.title }}</span>
                       <span class="rel-body">
-                        <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))"></span>
+                        <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation), palaceAnalysis.moonElement)"></span>
                         <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
                       </span>
                     </div>
@@ -450,7 +450,7 @@
                     <div v-for="(rel, idx) in palaceAnalysis.shiGanRelations" :key="idx" class="rel-item">
                       <span class="rel-type">{{ rel.title }}</span>
                       <span class="rel-body">
-                        <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))"></span>
+                        <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation), palaceAnalysis.moonElement)"></span>
                         <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
                       </span>
                     </div>
@@ -654,7 +654,7 @@
                     <div v-for="(rel, idx) in kePanAnalysis.relationships" :key="idx" class="rel-item">
                       <span class="rel-type">{{ rel.type }}</span>
                       <span class="rel-body">
-                        <span class="rel-desc" v-html="highlightElement(rel.description)"></span>
+                        <span class="rel-desc" v-html="highlightElement(rel.description, kePanAnalysis.moonElement)"></span>
                         <span class="rel-result" :class="{ 'rel-ji': rel.result.includes('吉'), 'rel-xiong': rel.result.includes('凶'), 'rel-ping': !rel.result.includes('吉') && !rel.result.includes('凶') }">{{ rel.result }}</span>
                       </span>
                     </div>
@@ -664,7 +664,7 @@
                     <div v-for="(rel, idx) in kePanAnalysis.riGanRelations" :key="idx" class="rel-item">
                       <span class="rel-type">{{ rel.title }}</span>
                       <span class="rel-body">
-                        <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))"></span>
+                        <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation), kePanAnalysis.moonElement)"></span>
                         <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
                       </span>
                     </div>
@@ -674,7 +674,7 @@
                     <div v-for="(rel, idx) in kePanAnalysis.shiGanRelations" :key="idx" class="rel-item">
                       <span class="rel-type">{{ rel.title }}</span>
                       <span class="rel-body">
-                        <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))"></span>
+                        <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation), kePanAnalysis.moonElement)"></span>
                         <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
                       </span>
                     </div>
@@ -1325,10 +1325,28 @@ const handleKePanGridCellClick = (event: MouseEvent) => {
 };
 
 // 五行颜色标注（完整符号名+元素全上色）
-const highlightElement = (text: string): string => {
+// 通用元素旺衰计算
+function getElementWs(el: string, moonEl: string): { state: string; coeff: number } {
+  if (!el || !moonEl) return { state: '', coeff: 0 }
+  if (el === moonEl) return { state: '旺', coeff: 2.0 }
+  if ((el==='木'&&moonEl==='水')||(el==='火'&&moonEl==='木')||(el==='土'&&moonEl==='火')||(el==='金'&&moonEl==='土')||(el==='水'&&moonEl==='金')) return { state: '相', coeff: 1.5 }
+  if ((el==='木'&&moonEl==='火')||(el==='火'&&moonEl==='土')||(el==='土'&&moonEl==='金')||(el==='金'&&moonEl==='水')||(el==='水'&&moonEl==='木')) return { state: '休', coeff: 0.8 }
+  if ((el==='木'&&moonEl==='金')||(el==='火'&&moonEl==='水')||(el==='土'&&moonEl==='木')||(el==='金'&&moonEl==='火')||(el==='水'&&moonEl==='土')) return { state: '囚', coeff: 0.7 }
+  return { state: '死', coeff: 0.5 }
+}
+
+// 五行颜色标注 + 旺衰进度条
+const highlightElement = (text: string, moonEl?: string): string => {
   let r = text.replace(/([^(\s←→↔—]+)\(([木火土金水])\)/g, (_: string, name: string, el: string) => {
     const color = elementColorMap[el] || '#333'
-    return `<span style="color:${color};font-weight:600">${name}(${el})</span>`
+    let html = `<span style="color:${color};font-weight:600">${name}(${el})</span>`
+    if (moonEl) {
+      const ws = getElementWs(el, moonEl)
+      if (ws.state) {
+        html += `<span class="ws-bar" style="display:inline-block;vertical-align:middle;width:24px;height:4px;background:#eee;border-radius:2px;overflow:hidden;margin:0 1px"><span class="ws-bar-fill" style="display:block;height:100%;width:${Math.round(ws.coeff/2*100)}%;background:${color};border-radius:2px"></span></span>`
+      }
+    }
+    return html
   })
   r = r.replace(/[→←]/g, '<span style="font-size:16px;font-weight:bold;line-height:1">$&</span>')
   return r
