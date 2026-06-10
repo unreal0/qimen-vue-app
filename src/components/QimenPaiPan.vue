@@ -1152,7 +1152,7 @@ const handleGridCellClick = (event: MouseEvent) => {
               pa.jixingStates = gongDetail.jixingStatus || []
               pa.rumuStates = gongDetail.rumuStatus || []
               pa.xingjiamuStates = gongDetail.xingjiamuStatus || []
-              pa.specialStates = gongDetail.specialStatus || []
+              pa.specialStates = (gongDetail.specialStatus || []).filter(s => !s.includes('刑加墓') && !s.includes('入墓') && !s.includes('击刑'))
               pa.changshengStates = calcChangsheng(gongDetail.basicInfo, palaceName)
               // 当前落门·本宫固门生克
               const curDoorEl: Record<string,string> = {'休':'水','生':'土','伤':'木','杜':'木','景':'火','死':'土','惊':'金','开':'金'}
@@ -1285,7 +1285,7 @@ const handleKePanGridCellClick = (event: MouseEvent) => {
           kpa.jixingStates = gongDetail.jixingStatus || []
           kpa.rumuStates = gongDetail.rumuStatus || []
           kpa.xingjiamuStates = gongDetail.xingjiamuStatus || []
-          kpa.specialStates = gongDetail.specialStatus || []
+          kpa.specialStates = (gongDetail.specialStatus || []).filter((s: string) => !s.includes('刑加墓') && !s.includes('入墓') && !s.includes('击刑'))
           kpa.changshengStates = calcChangsheng(gongDetail.basicInfo || '', palaceName)
           // 当前落门·本宫固门生克
           const kpDoorEl: Record<string,string> = {'休':'水','生':'土','伤':'木','杜':'木','景':'火','死':'土','惊':'金','开':'金'}
