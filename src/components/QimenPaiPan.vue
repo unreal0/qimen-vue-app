@@ -1174,10 +1174,12 @@ const handleKePanGridCellClick = (event: MouseEvent) => {
 
 // 五行颜色标注（完整符号名+元素全上色）
 const highlightElement = (text: string): string => {
-  return text.replace(/([^(\s←→↔]+)\(([木火土金水])\)/g, (_: string, name: string, el: string) => {
+  let r = text.replace(/([^(\s←→↔—]+)\(([木火土金水])\)/g, (_: string, name: string, el: string) => {
     const color = elementColorMap[el] || '#333'
     return `<span style="color:${color};font-weight:600">${name}(${el})</span>`
   })
+  r = r.replace(/[→←]/g, '<span style="font-size:16px;font-weight:bold;line-height:1">$&</span>')
+  return r
 }
 
 // 提取纯九宫格表格（移除基础信息文字部分）
