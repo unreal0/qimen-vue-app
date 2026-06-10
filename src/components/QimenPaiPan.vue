@@ -404,6 +404,31 @@
                 </div>
               </div>
 
+              <!-- 宫状态分析 -->
+              <div v-if="palaceAnalysis" class="palace-analysis">
+                <h4>{{ palaceAnalysis.palaceName }} 状态分析</h4>
+                <div class="analysis-meta">月令：{{ palaceAnalysis.moonOrder }}月（{{ palaceAnalysis.moonElement }}）｜宫五行：{{ palaceAnalysis.palaceElement }}</div>
+                <div class="analysis-section">
+                  <div class="analysis-subtitle">各符号旺衰</div>
+                  <div class="symbol-grid">
+                    <div v-for="(sym, idx) in palaceAnalysis.symbols" :key="idx" class="symbol-item">
+                      <span class="sym-name">{{ sym.name }}</span>
+                      <span class="sym-element">[{{ sym.element }}]</span>
+                      <span class="sym-ws" :class="'ws-' + sym.wangShuai">{{ sym.wangShuai }}</span>
+                      <span class="sym-coeff">×{{ sym.coefficient }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="analysis-section">
+                  <div class="analysis-subtitle">宫内生克关系</div>
+                  <div v-for="(rel, idx) in palaceAnalysis.relationships" :key="idx" class="rel-item">
+                    <span class="rel-type">{{ rel.type }}</span>
+                    <span class="rel-desc">{{ rel.description }}</span>
+                    <span class="rel-result" :class="{ 'rel-ji': rel.result.includes('吉'), 'rel-xiong': rel.result.includes('凶'), 'rel-ping': !rel.result.includes('吉') && !rel.result.includes('凶') }">{{ rel.result }}</span>
+                  </div>
+                </div>
+              </div>
+
               <!-- 各宫信息（一屏模式下显示在九宫格下方） -->
               <!-- <div v-if="oneScreenMode && paiPanResult && paiPanResult.details?.gongDetails">
                 <h4>各宫信息</h4>
@@ -627,6 +652,7 @@ import {
 } from '@/utils/qimenAlgorithm';
 import { QiMenEngineKePan, type KePanInfo } from '@/utils/qimenKePanAlgorithm';
 import { lookupPattern, type QiYiPattern, QI_YI_PATTERNS } from '@/utils/qimenPatterns';
+import { analyzePalace, type PalaceAnalysis } from '@/utils/palaceStateAnalyzer';
 
 // 当前时间
 const now = new Date();
@@ -814,6 +840,7 @@ const selectedPalacePatterns = ref<{ tianGan: string; diGan: string; pattern: Qi
 const kePanSelectedPalaceName = ref<string | null>(null);
 const kePanPalaceRelations = ref<{woKe: string[]; keWo: string[]; woSheng: string[]; shengWo: string[]; woTong: string[]} | null>(null);
 const kePanPalacePatterns = ref<{ tianGan: string; diGan: string; pattern: QiYiPattern }[] | null>(null);
+const palaceAnalysis = ref<PalaceAnalysis | null>(null);
 
 // 九宫格宫的五行属性定义
 // 五行相克：金克木、木克土、土克水、水克火、火克金
@@ -942,6 +969,7 @@ const handleGridCellClick = (event: MouseEvent) => {
       selectedPalaceName.value = null;
       palaceRelations.value = null;
       selectedPalacePatterns.value = null;
+      palaceAnalysis.value = null;
     } else {
       // 未选中或选中其他宫，先移除其他所有选中状态
       const allCells = ninePalaceRef.value?.querySelectorAll('td[data-gong]');
@@ -1012,8 +1040,19 @@ const handleGridCellClick = (event: MouseEvent) => {
             }
           }
           selectedPalacePatterns.value = patterns.length > 0 ? patterns : null
+
+          // 计算宫状态分析
+          if (paiPanResult.value?.details?.fourPillars) {
+            palaceAnalysis.value = analyzePalace(
+              palaceName,
+              gongDetail.basicInfo,
+              gongDetail.anganInfo,
+              paiPanResult.value.details.fourPillars
+            )
+          }
         } else {
           selectedPalacePatterns.value = null
+          palaceAnalysis.value = null
         }
       }
     }
@@ -2554,6 +2593,109 @@ const addKePanStyles = () => {
     .pattern-dict-table tbody tr:nth-child(even) {
       background-color: #faf8f5;
     }
+
+    .palace-analysis {
+      margin-top: 12px;
+      padding: 10px;
+      background-color: #f8f5f0;
+      border: 1px solid #e0d5c5;
+      border-radius: 6px;
+    }
+
+    .palace-analysis h4 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      color: #333;
+    }
+
+    .analysis-meta {
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 8px;
+      padding: 4px 8px;
+      background-color: #f0ece4;
+      border-radius: 3px;
+    }
+
+    .analysis-section {
+      margin-top: 8px;
+    }
+
+    .analysis-subtitle {
+      font-size: 12px;
+      font-weight: 600;
+      color: #8b4513;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #e8e0d0;
+      padding-bottom: 2px;
+    }
+
+    .symbol-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .symbol-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      background: #fff;
+      border: 1px solid #e8e0d5;
+      border-radius: 3px;
+      font-size: 11px;
+    }
+
+    .sym-name { font-weight: 600; color: #333; }
+    .sym-element { color: #888; font-size: 10px; }
+
+    .sym-ws {
+      font-weight: bold;
+      padding: 0 4px;
+      border-radius: 2px;
+      font-size: 10px;
+    }
+
+    .ws-旺 { color: #c0392b; }
+    .ws-相 { color: #e67e22; }
+    .ws-休 { color: #7f8c8d; }
+    .ws-囚 { color: #2980b9; }
+    .ws-死 { color: #2c3e50; }
+
+    .sym-coeff { color: #aaa; font-size: 10px; }
+
+    .rel-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+      font-size: 11px;
+      border-bottom: 1px dotted #f0ece4;
+    }
+
+    .rel-type {
+      min-width: 72px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .rel-desc {
+      flex: 1;
+      color: #333;
+    }
+
+    .rel-result {
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .rel-ji { color: #fff; background-color: #27ae60; }
+    .rel-xiong { color: #fff; background-color: #c0392b; }
+    .rel-ping { color: #333; background-color: #ecf0f1; }
 
     .col-comb { width: 70px; font-weight: 600; color: #8b4513; }
     .col-name { width: 110px; color: #333; }
