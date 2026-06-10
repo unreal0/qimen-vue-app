@@ -29,6 +29,11 @@ export interface PalaceAnalysis {
   }[]
   riGanRelations: RiShiRelation[]
   shiGanRelations: RiShiRelation[]
+  specialStates: string[]
+  jixingStates: string[]
+  rumuStates: string[]
+  xingjiamuStates: string[]
+  changshengStates: { gan: string; state: string }[]
 }
 
 export const elementColorMap: Record<string, string> = {
@@ -340,6 +345,11 @@ export function analyzePalace(
     symbols,
     relationships,
     riGanRelations,
-    shiGanRelations
+    shiGanRelations,
+    specialStates: [],
+    jixingStates: [],
+    rumuStates: [],
+    xingjiamuStates: [],
+    changshengStates: []
   }
 }

@@ -407,6 +407,17 @@
                   <div class="rel-item"><span class="rel-type">我生宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.woSheng" :key="'ws'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
                   <div class="rel-item"><span class="rel-type">生我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.shengWo" :key="'sw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
                 </div>
+                <div class="analysis-section" v-if="palaceAnalysis.specialStates.length || palaceAnalysis.jixingStates.length || palaceAnalysis.rumuStates.length || palaceAnalysis.xingjiamuStates.length || palaceAnalysis.changshengStates.length">
+                  <div class="analysis-subtitle">宫内特殊状态</div>
+                  <div class="special-grid">
+                    <span v-for="(s, i) in palaceAnalysis.xingjiamuStates" :key="'xj'+i" class="special-tag tag-blue">{{ s }}</span>
+                    <span v-for="(s, i) in palaceAnalysis.rumuStates" :key="'rm'+i" class="special-tag tag-orange">{{ s }}</span>
+                    <span v-for="(s, i) in palaceAnalysis.jixingStates" :key="'jx'+i" class="special-tag tag-purple">{{ s }}</span>
+                    <span v-for="(s, i) in palaceAnalysis.specialStates" :key="'sp'+i" class="special-tag" :class="s==='空亡'?'tag-kong':s==='马星'?'tag-ma':s==='门破'?'tag-menpo':''">{{ s }}</span>
+                    <span v-for="(cs, i) in palaceAnalysis.changshengStates" :key="'cs'+i" class="special-tag tag-cs">长生{{ cs.gan }}[{{ cs.state }}]</span>
+                    <span v-if="paiPanResult?.details?.starLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.starLocation" class="special-tag tag-zhifu">值符</span>
+                    <span v-if="paiPanResult?.details?.doorLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.doorLocation" class="special-tag tag-zhishi">值使</span>
+                  </div>
                 <div class="rel-columns">
                   <div class="analysis-section">
                     <div class="analysis-subtitle">宫内生克关系</div>
@@ -615,6 +626,16 @@
                   <div class="rel-item"><span class="rel-type">克我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.keWo" :key="'kw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
                   <div class="rel-item"><span class="rel-type">我生宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.woSheng" :key="'ws'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
                   <div class="rel-item"><span class="rel-type">生我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.shengWo" :key="'sw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
+                </div>
+                <div class="analysis-section" v-if="kePanAnalysis.specialStates.length || kePanAnalysis.jixingStates.length || kePanAnalysis.rumuStates.length || kePanAnalysis.xingjiamuStates.length || kePanAnalysis.changshengStates.length">
+                  <div class="analysis-subtitle">宫内特殊状态</div>
+                  <div class="special-grid">
+                    <span v-for="(s, i) in kePanAnalysis.xingjiamuStates" :key="'xj'+i" class="special-tag tag-blue">{{ s }}</span>
+                    <span v-for="(s, i) in kePanAnalysis.rumuStates" :key="'rm'+i" class="special-tag tag-orange">{{ s }}</span>
+                    <span v-for="(s, i) in kePanAnalysis.jixingStates" :key="'jx'+i" class="special-tag tag-purple">{{ s }}</span>
+                    <span v-for="(s, i) in kePanAnalysis.specialStates" :key="'sp'+i" class="special-tag" :class="s==='空亡'?'tag-kong':s==='马星'?'tag-ma':s==='门破'?'tag-menpo':''">{{ s }}</span>
+                    <span v-for="(cs, i) in kePanAnalysis.changshengStates" :key="'cs'+i" class="special-tag tag-cs">长生{{ cs.gan }}[{{ cs.state }}]</span>
+                  </div>
                 </div>
                 <div class="rel-columns">
                   <div class="analysis-section">
@@ -1114,6 +1135,15 @@ const handleGridCellClick = (event: MouseEvent) => {
               gongDetail.anganInfo,
               paiPanResult.value.details.fourPillars
             )
+            // 合并四害/马星/门破/长生
+            const pa = palaceAnalysis.value
+            if (pa) {
+              pa.jixingStates = gongDetail.jixingStatus || []
+              pa.rumuStates = gongDetail.rumuStatus || []
+              pa.xingjiamuStates = gongDetail.xingjiamuStatus || []
+              pa.specialStates = gongDetail.specialStatus || []
+              pa.changshengStates = calcChangsheng(gongDetail.basicInfo, palaceName)
+            }
           }
         } else {
           selectedPalacePatterns.value = null
@@ -1214,6 +1244,14 @@ const handleKePanGridCellClick = (event: MouseEvent) => {
           gongDetail.anganInfo || '',
           paiPanResult.value.details.fourPillars
         )
+        const kpa = kePanAnalysis.value
+        if (kpa) {
+          kpa.jixingStates = gongDetail.jixingStatus || []
+          kpa.rumuStates = gongDetail.rumuStatus || []
+          kpa.xingjiamuStates = gongDetail.xingjiamuStatus || []
+          kpa.specialStates = gongDetail.specialStatus || []
+          kpa.changshengStates = calcChangsheng(gongDetail.basicInfo || '', palaceName)
+        }
       }
     } else {
       kePanPalacePatterns.value = null
@@ -1265,6 +1303,37 @@ const getPalaceWsColor = (palace: string, moonEl: string): string => {
   if (s === '休') return 'rgba(127,140,141,0.08)'
   if (s === '囚') return 'rgba(41,128,185,0.08)'
   return 'rgba(44,62,80,0.06)'
+}
+
+// 长生状态计算
+const calcChangsheng = (basicInfo: string, palaceName: string): { gan: string; state: string }[] => {
+  const parts = basicInfo.split(' ')
+  const tianGanStr = (parts[1] || '').replace(/[\s\u3000]/g, '')
+  const tianGans = tianGanStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
+  if (!tianGans.length) return []
+  const order = ['生','沐','冠','临','旺','衰','病','死','墓','绝','胎','养']
+  const di = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥']
+  const csMap: Record<string,string> = {'甲':'亥','乙':'午','丙':'寅','丁':'酉','戊':'寅','己':'酉','庚':'巳','辛':'子','壬':'申','癸':'卯'}
+  const gongDiMap: Record<string,string> = {'坎宫':'子','坤宫':'未','震宫':'卯','巽宫':'巳','中宫':'辰','乾宫':'戌','兑宫':'酉','艮宫':'丑','离宫':'午'}
+  const gongDi = gongDiMap[palaceName] || ''
+  if (!gongDi) return []
+  const gongIdx = di.indexOf(gongDi)
+  if (gongIdx === -1) return []
+  return tianGans.map(gan => {
+    const csPos = csMap[gan] || ''
+    if (!csPos) return { gan, state: '' }
+    const csIdx = di.indexOf(csPos)
+    if (csIdx === -1) return { gan, state: '' }
+    const isYang = ['甲','丙','戊','庚','壬'].includes(gan)
+    const idx = isYang ? (gongIdx - csIdx + 12) % 12 : (csIdx - gongIdx + 12) % 12
+    return { gan, state: order[idx] || '' }
+  })
+}
+
+// 宫名转九宫索引
+const getGongIndex = (name: string): number => {
+  const map: Record<string,number> = {'坎宫':1,'坤宫':2,'震宫':3,'巽宫':4,'中宫':5,'乾宫':6,'兑宫':7,'艮宫':8,'离宫':9}
+  return map[name] || 0
 }
 
 // 提取纯九宫格表格（移除基础信息文字部分）
@@ -2901,6 +2970,21 @@ const addKePanStyles = () => {
     .ws-badge-囚 { color: #2980b9; }
     .ws-badge-死 { color: #2c3e50; }
     .ws-badge- { display: none; }
+
+    .special-grid { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0; }
+    .special-tag {
+      display: inline-flex; align-items: center; padding: 2px 8px;
+      border-radius: 3px; font-size: 11px; font-weight: 600; color: #fff;
+    }
+    .tag-blue { background: #2980b9; }
+    .tag-orange { background: #e67e22; }
+    .tag-purple { background: #8e44ad; }
+    .tag-kong { background: #2c3e50; }
+    .tag-ma { background: #c0392b; }
+    .tag-menpo { background: #e74c3c; }
+    .tag-cs { background: #16a085; }
+    .tag-zhifu { background: #f39c12; }
+    .tag-zhishi { background: #d35400; }
 
     .col-comb { width: 70px; font-weight: 600; color: #8b4513; }
     .col-name { width: 110px; color: #333; }
