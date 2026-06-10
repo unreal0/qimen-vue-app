@@ -414,8 +414,11 @@
                     <span v-for="(s, i) in palaceAnalysis.rumuStates" :key="'rm'+i" class="special-tag tag-orange">{{ s }}</span>
                     <span v-for="(s, i) in palaceAnalysis.jixingStates" :key="'jx'+i" class="special-tag tag-purple">{{ s }}</span>
                     <span v-for="(s, i) in palaceAnalysis.specialStates" :key="'sp'+i" class="special-tag" :class="s==='空亡'?'tag-kong':s==='马星'?'tag-ma':s==='门破'?'tag-menpo':''">{{ s }}</span>
-                    <span v-if="palaceAnalysis.changshengStates.length" class="special-tag tag-cs">长生状态:
-                      <span v-for="(cs, i) in palaceAnalysis.changshengStates" :key="'cs'+i">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]{{ i < palaceAnalysis.changshengStates.length - 1 ? ' ' : '' }}</span>
+                    <span v-if="palaceAnalysis.changshengStates.length" class="special-grid-cs">
+                      <span v-for="(cs, i) in palaceAnalysis.changshengStates" :key="'cs'+i">
+                        <span v-if="i > 0 && cs.type !== palaceAnalysis.changshengStates[i-1]?.type" class="cs-divider">｜</span>
+                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]</span>
+                      </span>
                     </span>
                     <span v-if="paiPanResult?.details?.starLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.starLocation" class="special-tag tag-zhifu">值符</span>
                     <span v-if="paiPanResult?.details?.doorLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.doorLocation" class="special-tag tag-zhishi">值使</span>
@@ -637,8 +640,11 @@
                     <span v-for="(s, i) in kePanAnalysis.rumuStates" :key="'rm'+i" class="special-tag tag-orange">{{ s }}</span>
                     <span v-for="(s, i) in kePanAnalysis.jixingStates" :key="'jx'+i" class="special-tag tag-purple">{{ s }}</span>
                     <span v-for="(s, i) in kePanAnalysis.specialStates" :key="'sp'+i" class="special-tag" :class="s==='空亡'?'tag-kong':s==='马星'?'tag-ma':s==='门破'?'tag-menpo':''">{{ s }}</span>
-                    <span v-if="kePanAnalysis.changshengStates.length" class="special-tag tag-cs">长生状态:
-                      <span v-for="(cs, i) in kePanAnalysis.changshengStates" :key="'cs'+i">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]{{ i < kePanAnalysis.changshengStates.length - 1 ? ' ' : '' }}</span>
+                    <span v-if="kePanAnalysis.changshengStates.length" class="special-grid-cs">
+                      <span v-for="(cs, i) in kePanAnalysis.changshengStates" :key="'cs'+i">
+                        <span v-if="i > 0 && cs.type !== kePanAnalysis.changshengStates[i-1]?.type" class="cs-divider">｜</span>
+                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]</span>
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -2994,6 +3000,10 @@ const addKePanStyles = () => {
     .tag-ma { background: #c0392b; }
     .tag-menpo { background: #e74c3c; }
     .tag-cs { background: #16a085; }
+    .tag-cs-tian { background: #2980b9; }
+    .tag-cs-di { background: #d35400; }
+    .cs-divider { color: #999; font-size: 11px; margin: 0 2px; }
+    .special-grid-cs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
     .tag-zhifu { background: #f39c12; }
     .tag-zhishi { background: #d35400; }
 
