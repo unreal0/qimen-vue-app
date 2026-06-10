@@ -418,6 +418,7 @@
                     <span v-if="paiPanResult?.details?.starLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.starLocation" class="special-tag tag-zhifu">值符</span>
                     <span v-if="paiPanResult?.details?.doorLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.doorLocation" class="special-tag tag-zhishi">值使</span>
                   </div>
+                </div>
                 <div class="rel-columns">
                   <div class="analysis-section">
                     <div class="analysis-subtitle">宫内生克关系</div>
