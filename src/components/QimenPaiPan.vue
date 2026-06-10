@@ -1354,6 +1354,8 @@ const doorOriginalMap: Record<string, { houtian: string; xiantian: string; palac
 const doorOppositeIdx: Record<number, number> = {
   1: 9, 9: 1, 2: 8, 8: 2, 3: 7, 7: 3, 4: 6, 6: 4, 5: 5
 }
+// 宫位→本宫固有门
+const gongNativeDoor: Record<number, string> = { 1:'休',2:'死',3:'伤',4:'杜',6:'开',7:'惊',8:'生',9:'景' }
 const getDoorInfo = (doorStr: string, currentGongIdx: number): { original: string; xiantian: string; state: string } | null => {
   const info = doorOriginalMap[doorStr]
   if (!info) return null
@@ -1370,8 +1372,9 @@ const getDoorInfoFromSymbols = (symbols: { name: string }[], gongIdx: number): s
   const name = door.name.replace('门', '')
   const info = getDoorInfo(name, gongIdx)
   if (!info) return ''
-  const stateLabel = info.state ? `·${info.state}` : ''
-  return `${door.name}本宫${info.original}→${info.xiantian}${stateLabel}`
+  const nativeDoor = gongNativeDoor[gongIdx] || ''
+  if (!nativeDoor) return ''
+  return `${door.name}·${nativeDoor}门`
 }
 
 // 长生状态计算
@@ -1409,6 +1412,10 @@ const calcChangsheng = (basicInfo: string, palaceName: string): { type: string; 
 const getGongIndex = (name: string): number => {
   const map: Record<string,number> = {'坎宫':1,'坤宫':2,'震宫':3,'巽宫':4,'中宫':5,'乾宫':6,'兑宫':7,'艮宫':8,'离宫':9}
   return map[name] || 0
+}
+const getGongName = (idx: number): string => {
+  const map: Record<number,string> = {1:'坎宫',2:'坤宫',3:'震宫',4:'巽宫',5:'中宫',6:'乾宫',7:'兑宫',8:'艮宫',9:'离宫'}
+  return map[idx] || ''
 }
 
 // 提取纯九宫格表格（移除基础信息文字部分）
