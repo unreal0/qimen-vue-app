@@ -413,7 +413,7 @@
                     <span v-for="(s, i) in palaceAnalysis.xingjiamuStates" :key="'xj'+i" class="special-tag tag-blue">{{ s }}</span>
                     <span v-for="(s, i) in palaceAnalysis.rumuStates" :key="'rm'+i" class="special-tag tag-orange">{{ s }}</span>
                     <span v-for="(s, i) in palaceAnalysis.jixingStates" :key="'jx'+i" class="special-tag tag-purple">{{ s }}</span>
-                    <span v-for="(s, i) in palaceAnalysis.specialStates" :key="'sp'+i" class="special-tag" :class="s==='空亡'?'tag-kong':s==='马星'?'tag-ma':s==='门破'?'tag-menpo':''">{{ s }}</span>
+                    <span v-for="(s, i) in palaceAnalysis.specialStates" :key="'sp'+i" class="special-tag" :class="s.includes('空亡')?'tag-kong':s.includes('马星')?'tag-ma':s.includes('门破')?'tag-menpo':''">{{ s }}</span>
                     <span v-if="palaceAnalysis.changshengStates.length" class="special-grid-cs">
                       <span v-for="(cs, i) in palaceAnalysis.changshengStates" :key="'cs'+i">
                         <span v-if="i > 0 && cs.type !== palaceAnalysis.changshengStates[i-1]?.type" class="cs-divider">｜</span>
@@ -639,7 +639,7 @@
                     <span v-for="(s, i) in kePanAnalysis.xingjiamuStates" :key="'xj'+i" class="special-tag tag-blue">{{ s }}</span>
                     <span v-for="(s, i) in kePanAnalysis.rumuStates" :key="'rm'+i" class="special-tag tag-orange">{{ s }}</span>
                     <span v-for="(s, i) in kePanAnalysis.jixingStates" :key="'jx'+i" class="special-tag tag-purple">{{ s }}</span>
-                    <span v-for="(s, i) in kePanAnalysis.specialStates" :key="'sp'+i" class="special-tag" :class="s==='空亡'?'tag-kong':s==='马星'?'tag-ma':s==='门破'?'tag-menpo':''">{{ s }}</span>
+                    <span v-for="(s, i) in kePanAnalysis.specialStates" :key="'sp'+i" class="special-tag" :class="s.includes('空亡')?'tag-kong':s.includes('马星')?'tag-ma':s.includes('门破')?'tag-menpo':''">{{ s }}</span>
                     <span v-if="kePanAnalysis.changshengStates.length" class="special-grid-cs">
                       <span v-for="(cs, i) in kePanAnalysis.changshengStates" :key="'cs'+i">
                         <span v-if="i > 0 && cs.type !== kePanAnalysis.changshengStates[i-1]?.type" class="cs-divider">｜</span>
