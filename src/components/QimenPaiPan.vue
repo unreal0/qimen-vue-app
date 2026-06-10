@@ -414,7 +414,9 @@
                     <span v-for="(s, i) in palaceAnalysis.rumuStates" :key="'rm'+i" class="special-tag tag-orange">{{ s }}</span>
                     <span v-for="(s, i) in palaceAnalysis.jixingStates" :key="'jx'+i" class="special-tag tag-purple">{{ s }}</span>
                     <span v-for="(s, i) in palaceAnalysis.specialStates" :key="'sp'+i" class="special-tag" :class="s==='空亡'?'tag-kong':s==='马星'?'tag-ma':s==='门破'?'tag-menpo':''">{{ s }}</span>
-                    <span v-for="(cs, i) in palaceAnalysis.changshengStates" :key="'cs'+i" class="special-tag tag-cs">长生{{ cs.gan }}[{{ cs.state }}]</span>
+                    <span v-if="palaceAnalysis.changshengStates.length" class="special-tag tag-cs">长生状态:
+                      <span v-for="(cs, i) in palaceAnalysis.changshengStates" :key="'cs'+i">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]{{ i < palaceAnalysis.changshengStates.length - 1 ? ' ' : '' }}</span>
+                    </span>
                     <span v-if="paiPanResult?.details?.starLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.starLocation" class="special-tag tag-zhifu">值符</span>
                     <span v-if="paiPanResult?.details?.doorLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.doorLocation" class="special-tag tag-zhishi">值使</span>
                   </div>
@@ -635,7 +637,9 @@
                     <span v-for="(s, i) in kePanAnalysis.rumuStates" :key="'rm'+i" class="special-tag tag-orange">{{ s }}</span>
                     <span v-for="(s, i) in kePanAnalysis.jixingStates" :key="'jx'+i" class="special-tag tag-purple">{{ s }}</span>
                     <span v-for="(s, i) in kePanAnalysis.specialStates" :key="'sp'+i" class="special-tag" :class="s==='空亡'?'tag-kong':s==='马星'?'tag-ma':s==='门破'?'tag-menpo':''">{{ s }}</span>
-                    <span v-for="(cs, i) in kePanAnalysis.changshengStates" :key="'cs'+i" class="special-tag tag-cs">长生{{ cs.gan }}[{{ cs.state }}]</span>
+                    <span v-if="kePanAnalysis.changshengStates.length" class="special-tag tag-cs">长生状态:
+                      <span v-for="(cs, i) in kePanAnalysis.changshengStates" :key="'cs'+i">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]{{ i < kePanAnalysis.changshengStates.length - 1 ? ' ' : '' }}</span>
+                    </span>
                   </div>
                 </div>
                 <div class="rel-columns">
@@ -1307,11 +1311,13 @@ const getPalaceWsColor = (palace: string, moonEl: string): string => {
 }
 
 // 长生状态计算
-const calcChangsheng = (basicInfo: string, palaceName: string): { gan: string; state: string }[] => {
+const calcChangsheng = (basicInfo: string, palaceName: string): { type: string; gan: string; state: string }[] => {
   const parts = basicInfo.split(' ')
   const tianGanStr = (parts[1] || '').replace(/[\s\u3000]/g, '')
+  const diGanStr = (parts[3] || '').replace(/[\s\u3000]/g, '')
   const tianGans = tianGanStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
-  if (!tianGans.length) return []
+  const diGans = diGanStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
+  if (!tianGans.length && !diGans.length) return []
   const order = ['生','沐','冠','临','旺','衰','病','死','墓','绝','胎','养']
   const di = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥']
   const csMap: Record<string,string> = {'甲':'亥','乙':'午','丙':'寅','丁':'酉','戊':'寅','己':'酉','庚':'巳','辛':'子','壬':'申','癸':'卯'}
@@ -1320,15 +1326,19 @@ const calcChangsheng = (basicInfo: string, palaceName: string): { gan: string; s
   if (!gongDi) return []
   const gongIdx = di.indexOf(gongDi)
   if (gongIdx === -1) return []
-  return tianGans.map(gan => {
+  const cs = (gan: string): string => {
     const csPos = csMap[gan] || ''
-    if (!csPos) return { gan, state: '' }
+    if (!csPos) return ''
     const csIdx = di.indexOf(csPos)
-    if (csIdx === -1) return { gan, state: '' }
+    if (csIdx === -1) return ''
     const isYang = ['甲','丙','戊','庚','壬'].includes(gan)
     const idx = isYang ? (gongIdx - csIdx + 12) % 12 : (csIdx - gongIdx + 12) % 12
-    return { gan, state: order[idx] || '' }
-  })
+    return order[idx] || ''
+  }
+  const result: { type: string; gan: string; state: string }[] = []
+  for (const g of tianGans) result.push({ type: '天盘', gan: g, state: cs(g) })
+  for (const g of diGans) result.push({ type: '地盘', gan: g, state: cs(g) })
+  return result
 }
 
 // 宫名转九宫索引

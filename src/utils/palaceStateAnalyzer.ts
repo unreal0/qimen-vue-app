@@ -33,7 +33,7 @@ export interface PalaceAnalysis {
   jixingStates: string[]
   rumuStates: string[]
   xingjiamuStates: string[]
-  changshengStates: { gan: string; state: string }[]
+  changshengStates: { type: string; gan: string; state: string }[]
 }
 
 export const elementColorMap: Record<string, string> = {
