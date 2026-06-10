@@ -1952,10 +1952,23 @@ export class QiMenEngineKePan {
       // 去除末尾空格
       fullInfo = fullInfo.trim();
       
+      // 分类特殊状态
+      const jixingStatus: string[] = []
+      const rumuStatus: string[] = []
+      const xingjiamuStatus: string[] = []
+      for (const st of uniqueStatus) {
+        if (st.includes('刑加墓')) xingjiamuStatus.push(st)
+        else if (st.includes('入墓')) rumuStatus.push(st)
+        else if (st.includes('击刑')) jixingStatus.push(st)
+      }
+
       gongDetails.push({
         name: gongName,
         basicInfo: gongInfo.trim(),
         specialStatus: uniqueStatus,
+        jixingStatus: jixingStatus,
+        rumuStatus: rumuStatus,
+        xingjiamuStatus: xingjiamuStatus,
         anganInfo: anganInfo,
         fullInfo: fullInfo
       });
