@@ -406,7 +406,12 @@
 
               <!-- 宫状态分析 -->
               <div v-if="palaceAnalysis" class="palace-analysis">
-                <h4>{{ palaceAnalysis.palaceName }} 状态分析</h4>
+                <div class="analysis-header">
+                  <h4>{{ palaceAnalysis.palaceName }} 状态分析</h4>
+                  <div class="color-legend">
+                    <span class="legend-item" v-for="(clr, el) in elementColorMap" :key="el"><span class="legend-dot" :style="{background:clr}"></span>{{ el }}</span>
+                  </div>
+                </div>
                 <div class="analysis-meta">月令：{{ palaceAnalysis.moonOrder }}月（<span :style="{color: elementColorMap[palaceAnalysis.moonElement]}">{{ palaceAnalysis.moonElement }}</span>）｜宫五行：<span :style="{color: elementColorMap[palaceAnalysis.palaceElement]}">{{ palaceAnalysis.palaceElement }}</span></div>
                 <div class="analysis-section">
                   <div class="analysis-subtitle">各符号旺衰</div>
@@ -2638,6 +2643,36 @@ const addKePanStyles = () => {
       margin: 0 0 8px 0;
       font-size: 13px;
       color: #333;
+    }
+
+    .analysis-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .analysis-header h4 {
+      margin: 0;
+    }
+
+    .color-legend {
+      display: flex;
+      gap: 6px;
+      font-size: 10px;
+      color: #888;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
     }
 
     .analysis-meta {
