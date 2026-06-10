@@ -440,7 +440,7 @@
                     <div v-for="(rel, idx) in palaceAnalysis.riGanRelations" :key="idx" class="rel-item">
                       <span class="rel-type">{{ rel.title }}</span>
                       <span class="rel-body">
-                        <span class="rel-desc" v-html="highlightElement(rel.gan + '(' + rel.ganElement + ') → ' + rel.target + '(' + rel.targetElement + ')')"></span>
+                        <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))"></span>
                         <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
                       </span>
                     </div>
@@ -450,7 +450,7 @@
                     <div v-for="(rel, idx) in palaceAnalysis.shiGanRelations" :key="idx" class="rel-item">
                       <span class="rel-type">{{ rel.title }}</span>
                       <span class="rel-body">
-                        <span class="rel-desc" v-html="highlightElement(rel.gan + '(' + rel.ganElement + ') → ' + rel.target + '(' + rel.targetElement + ')')"></span>
+                        <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))"></span>
                         <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
                       </span>
                     </div>
@@ -1180,6 +1180,14 @@ const highlightElement = (text: string): string => {
   })
   r = r.replace(/[→←]/g, '<span style="font-size:16px;font-weight:bold;line-height:1">$&</span>')
   return r
+}
+
+// 日干/时干关系描述：根据五行关系自动选择箭头方向
+const riShiDesc = (gan: string, ganEl: string, target: string, targetEl: string, relation: string): string => {
+  if (relation === '比和') return `${gan}(${ganEl}) — ${target}(${targetEl})`
+  if (relation.startsWith(ganEl)) return `${gan}(${ganEl}) → ${target}(${targetEl})`
+  if (relation.startsWith(targetEl)) return `${gan}(${ganEl}) ← ${target}(${targetEl})`
+  return `${gan}(${ganEl}) → ${target}(${targetEl})`
 }
 
 // 提取纯九宫格表格（移除基础信息文字部分）
