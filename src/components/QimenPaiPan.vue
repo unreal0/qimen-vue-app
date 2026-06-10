@@ -420,7 +420,6 @@
                         <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'" :style="{background: csStateColor(cs.state)}">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]</span>
                       </span>
                     </span>
-                    <span v-if="getDoorInfoFromSymbols(palaceAnalysis.symbols, getGongIndex(palaceAnalysis.palaceName))" class="special-tag" :style="{background:'#8e44ad'}" v-html="getDoorInfoFromSymbols(palaceAnalysis.symbols, getGongIndex(palaceAnalysis.palaceName))"></span>
                     <span v-if="paiPanResult?.details?.starLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.starLocation" class="special-tag tag-zhifu">值符</span>
                     <span v-if="paiPanResult?.details?.doorLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.doorLocation" class="special-tag tag-zhishi">值使</span>
                   </div>
@@ -647,7 +646,6 @@
                         <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'" :style="{background: csStateColor(cs.state)}">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]</span>
                       </span>
                     </span>
-                    <span v-if="getDoorInfoFromSymbols(kePanAnalysis.symbols, getGongIndex(kePanAnalysis.palaceName))" class="special-tag" :style="{background:'#8e44ad'}" v-html="getDoorInfoFromSymbols(kePanAnalysis.symbols, getGongIndex(kePanAnalysis.palaceName))"></span>
                   </div>
                 </div>
                 <div class="rel-columns">
@@ -1156,6 +1154,31 @@ const handleGridCellClick = (event: MouseEvent) => {
               pa.xingjiamuStates = gongDetail.xingjiamuStatus || []
               pa.specialStates = gongDetail.specialStatus || []
               pa.changshengStates = calcChangsheng(gongDetail.basicInfo, palaceName)
+              // 当前落门·本宫固门生克
+              const curDoorEl: Record<string,string> = {'休':'水','生':'土','伤':'木','杜':'木','景':'火','死':'土','惊':'金','开':'金'}
+              const doorParts2 = gongDetail.basicInfo.split(' ')
+              const curDoor2 = doorParts2[4] || ''
+              const nativeMap: Record<number,string> = {1:'休',2:'死',3:'伤',4:'杜',6:'开',7:'惊',8:'生',9:'景'}
+              const natDoor2 = nativeMap[getGongIndex(palaceName)] || ''
+              if (curDoor2 && natDoor2 && curDoor2 !== natDoor2) {
+                const cEl = curDoorEl[curDoor2] || ''
+                const nEl = curDoorEl[natDoor2] || ''
+                if (cEl && nEl) {
+                  const dr = (a:string,b:string):string => {
+                    if (a===b) return '比和'
+                    if ((a==='木'&&b==='火')||(a==='火'&&b==='土')||(a==='土'&&b==='金')||(a==='金'&&b==='水')||(a==='水'&&b==='木')) return `${a}生${b}`
+                    if ((a==='木'&&b==='土')||(a==='土'&&b==='水')||(a==='水'&&b==='火')||(a==='火'&&b==='金')||(a==='金'&&b==='木')) return `${a}克${b}`
+                    if ((b==='木'&&a==='火')||(b==='火'&&a==='土')||(b==='土'&&a==='金')||(b==='金'&&a==='水')||(b==='水'&&a==='木')) return `${b}生${a}`
+                    return ''
+                  }
+                  const r = dr(cEl, nEl)
+                  pa.relationships.push({
+                    type: '落门-固门',
+                    description: `${curDoor2}门(${cEl}) ${r === '比和' ? '—' : '→'} ${natDoor2}门(${nEl})`,
+                    result: r === '比和' ? '比和' : r.includes('生') ? (r.startsWith(cEl) ? '落门生固门' : '固门生落门') : '相克'
+                  })
+                }
+              }
             }
           }
         } else {
@@ -1264,6 +1287,31 @@ const handleKePanGridCellClick = (event: MouseEvent) => {
           kpa.xingjiamuStates = gongDetail.xingjiamuStatus || []
           kpa.specialStates = gongDetail.specialStatus || []
           kpa.changshengStates = calcChangsheng(gongDetail.basicInfo || '', palaceName)
+          // 当前落门·本宫固门生克
+          const kpDoorEl: Record<string,string> = {'休':'水','生':'土','伤':'木','杜':'木','景':'火','死':'土','惊':'金','开':'金'}
+          const kpParts = (gongDetail.basicInfo || '').split(' ')
+          const kpCurDoor = kpParts[4] || ''
+          const kpNativeMap: Record<number,string> = {1:'休',2:'死',3:'伤',4:'杜',6:'开',7:'惊',8:'生',9:'景'}
+          const kpNatDoor = kpNativeMap[getGongIndex(palaceName)] || ''
+          if (kpCurDoor && kpNatDoor && kpCurDoor !== kpNatDoor) {
+            const kcEl = kpDoorEl[kpCurDoor] || ''
+            const knEl = kpDoorEl[kpNatDoor] || ''
+            if (kcEl && knEl) {
+              const kdr = (a:string,b:string):string => {
+                if (a===b) return '比和'
+                if ((a==='木'&&b==='火')||(a==='火'&&b==='土')||(a==='土'&&b==='金')||(a==='金'&&b==='水')||(a==='水'&&b==='木')) return `${a}生${b}`
+                if ((a==='木'&&b==='土')||(a==='土'&&b==='水')||(a==='水'&&b==='火')||(a==='火'&&b==='金')||(a==='金'&&b==='木')) return `${a}克${b}`
+                if ((b==='木'&&a==='火')||(b==='火'&&a==='土')||(b==='土'&&a==='金')||(b==='金'&&a==='水')||(b==='水'&&a==='木')) return `${b}生${a}`
+                return ''
+              }
+              const kr = kdr(kcEl, knEl)
+              kpa.relationships.push({
+                type: '落门-固门',
+                description: `${kpCurDoor}门(${kcEl}) ${kr === '比和' ? '—' : '→'} ${kpNatDoor}门(${knEl})`,
+                result: kr === '比和' ? '比和' : kr.includes('生') ? (kr.startsWith(kcEl) ? '落门生固门' : '固门生落门') : '相克'
+              })
+            }
+          }
         }
       }
     } else {
@@ -1378,7 +1426,7 @@ const getDoorInfoFromSymbols = (symbols: { name: string }[], gongIdx: number): s
 }
 
 // 长生状态计算
-const calcChangsheng = (basicInfo: string, palaceName: string): { type: string; gan: string; state: string }[] => {
+function calcChangsheng(basicInfo: string, palaceName: string): { type: string; gan: string; state: string }[] {
   const parts = basicInfo.split(' ')
   const tianGanStr = (parts[1] || '').replace(/[\s\u3000]/g, '')
   const diGanStr = (parts[3] || '').replace(/[\s\u3000]/g, '')
@@ -1409,11 +1457,11 @@ const calcChangsheng = (basicInfo: string, palaceName: string): { type: string; 
 }
 
 // 宫名转九宫索引
-const getGongIndex = (name: string): number => {
+function getGongIndex(name: string): number {
   const map: Record<string,number> = {'坎宫':1,'坤宫':2,'震宫':3,'巽宫':4,'中宫':5,'乾宫':6,'兑宫':7,'艮宫':8,'离宫':9}
   return map[name] || 0
 }
-const getGongName = (idx: number): string => {
+function getGongName(idx: number): string {
   const map: Record<number,string> = {1:'坎宫',2:'坤宫',3:'震宫',4:'巽宫',5:'中宫',6:'乾宫',7:'兑宫',8:'艮宫',9:'离宫'}
   return map[idx] || ''
 }
