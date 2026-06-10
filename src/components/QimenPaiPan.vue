@@ -588,14 +588,66 @@
                 </div>
               </div>
 
-              <!-- 刻盘五行生克关系 -->
-              <div v-if="kePanPalaceRelations" class="palace-relations">
-                <h4>各宫五行关系</h4>
-                <div class="relation-item"><span class="relation-label" style="background:rgba(255,193,7,0.10);padding:1px 6px;border-radius:3px;">同我宫</span><span class="relation-value">{{ kePanPalaceRelations.woTong.join('、') || '无' }}</span></div>
-                <div class="relation-item"><span class="relation-label" style="background:rgba(0,86,179,0.12);padding:1px 6px;border-radius:3px;">我克宫</span><span class="relation-value">{{ kePanPalaceRelations.woKe.join('、') || '无' }}</span></div>
-                <div class="relation-item"><span class="relation-label" style="background:rgba(200,40,60,0.25);padding:1px 6px;border-radius:3px;">克我宫</span><span class="relation-value">{{ kePanPalaceRelations.keWo.join('、') || '无' }}</span></div>
-                <div class="relation-item"><span class="relation-label" style="background:rgba(40,167,69,0.12);padding:1px 6px;border-radius:3px;">我生宫</span><span class="relation-value">{{ kePanPalaceRelations.woSheng.join('、') || '无' }}</span></div>
-                <div class="relation-item"><span class="relation-label" style="background:rgba(102,51,153,0.12);padding:1px 6px;border-radius:3px;">生我宫</span><span class="relation-value">{{ kePanPalaceRelations.shengWo.join('、') || '无' }}</span></div>
+              <!-- 刻盘状态分析 -->
+              <div v-if="kePanAnalysis" class="palace-analysis">
+                <div class="analysis-header">
+                  <h4>{{ kePanAnalysis.palaceName }} 状态分析</h4>
+                  <div class="color-legend">
+                    <span class="legend-item" v-for="(clr, el) in elementColorMap" :key="el"><span class="legend-dot" :style="{background:clr}"></span>{{ el }}</span>
+                  </div>
+                </div>
+                <div class="analysis-meta">月令：{{ kePanAnalysis.moonOrder }}月（<span :style="{color: elementColorMap[kePanAnalysis.moonElement]}">{{ kePanAnalysis.moonElement }}</span>）｜宫五行：<span :style="{color: elementColorMap[kePanAnalysis.palaceElement]}">{{ kePanAnalysis.palaceElement }}</span></div>
+                <div class="analysis-section">
+                  <div class="analysis-subtitle">各符号旺衰</div>
+                  <div class="symbol-grid">
+                    <div v-for="(sym, idx) in kePanAnalysis.symbols" :key="idx" class="symbol-item">
+                      <span class="sym-name">{{ sym.name }}</span>
+                      <span class="sym-element" :style="{color: elementColorMap[sym.element]}">{{ sym.element }}</span>
+                      <span class="ws-bar"><span class="ws-bar-fill" :style="{width: Math.round(sym.coefficient/2*100) + '%', background: elementColorMap[sym.element]}"></span></span>
+                      <span class="sym-ws" :class="'ws-' + sym.wangShuai">{{ sym.wangShuai }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="analysis-section" v-if="kePanPalaceRelations">
+                  <div class="analysis-subtitle">各宫五行关系</div>
+                  <div class="rel-item"><span class="rel-type">同我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.woTong" :key="'wt'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">我克宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.woKe" :key="'wk'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">克我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.keWo" :key="'kw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">我生宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.woSheng" :key="'ws'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">生我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.shengWo" :key="'sw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
+                </div>
+                <div class="rel-columns">
+                  <div class="analysis-section">
+                    <div class="analysis-subtitle">宫内生克关系</div>
+                    <div v-for="(rel, idx) in kePanAnalysis.relationships" :key="idx" class="rel-item">
+                      <span class="rel-type">{{ rel.type }}</span>
+                      <span class="rel-body">
+                        <span class="rel-desc" v-html="highlightElement(rel.description)"></span>
+                        <span class="rel-result" :class="{ 'rel-ji': rel.result.includes('吉'), 'rel-xiong': rel.result.includes('凶'), 'rel-ping': !rel.result.includes('吉') && !rel.result.includes('凶') }">{{ rel.result }}</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="analysis-section" v-if="kePanAnalysis.riGanRelations.length > 0">
+                    <div class="analysis-subtitle">日干<span class="sym-ws" :class="'ws-' + (kePanAnalysis.riGanRelations[0]?.ganWangShuai || '')">{{ kePanAnalysis.riGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ kePanAnalysis.moonElement }}{{ kePanAnalysis.riGanRelations[0] ? ' + 日' + kePanAnalysis.riGanRelations[0].ganElement + kePanAnalysis.riGanRelations[0].ganWangShuai : '' }}）</span></div>
+                    <div v-for="(rel, idx) in kePanAnalysis.riGanRelations" :key="idx" class="rel-item">
+                      <span class="rel-type">{{ rel.title }}</span>
+                      <span class="rel-body">
+                        <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))"></span>
+                        <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="analysis-section" v-if="kePanAnalysis.shiGanRelations.length > 0">
+                    <div class="analysis-subtitle">时干<span class="sym-ws" :class="'ws-' + (kePanAnalysis.shiGanRelations[0]?.ganWangShuai || '')">{{ kePanAnalysis.shiGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ kePanAnalysis.moonElement }}{{ kePanAnalysis.shiGanRelations[0] ? ' + 时' + kePanAnalysis.shiGanRelations[0].ganElement + kePanAnalysis.shiGanRelations[0].ganWangShuai : '' }}）</span></div>
+                    <div v-for="(rel, idx) in kePanAnalysis.shiGanRelations" :key="idx" class="rel-item">
+                      <span class="rel-type">{{ rel.title }}</span>
+                      <span class="rel-body">
+                        <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))"></span>
+                        <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <!-- 刻盘奇仪格局 -->
@@ -852,6 +904,7 @@ const selectedPalacePatterns = ref<{ tianGan: string; diGan: string; pattern: Qi
 const kePanSelectedPalaceName = ref<string | null>(null);
 const kePanPalaceRelations = ref<{woKe: string[]; keWo: string[]; woSheng: string[]; shengWo: string[]; woTong: string[]} | null>(null);
 const kePanPalacePatterns = ref<{ tianGan: string; diGan: string; pattern: QiYiPattern }[] | null>(null);
+const kePanAnalysis = ref<PalaceAnalysis | null>(null);
 const palaceAnalysis = ref<PalaceAnalysis | null>(null);
 
 // 九宫格宫的五行属性定义
@@ -1092,6 +1145,7 @@ const handleKePanGridCellClick = (event: MouseEvent) => {
     kePanSelectedPalaceName.value = null;
     kePanPalaceRelations.value = null;
     kePanPalacePatterns.value = null;
+    kePanAnalysis.value = null;
     return;
   }
 
@@ -1151,7 +1205,23 @@ const handleKePanGridCellClick = (event: MouseEvent) => {
         }
       }
       kePanPalacePatterns.value = patterns.length > 0 ? patterns : null;
+
+      // 计算刻盘宫状态分析
+      if (paiPanResult.value?.details?.fourPillars) {
+        kePanAnalysis.value = analyzePalace(
+          palaceName,
+          gongDetail.basicInfo,
+          gongDetail.anganInfo || '',
+          paiPanResult.value.details.fourPillars
+        )
+      }
+    } else {
+      kePanPalacePatterns.value = null
+      kePanAnalysis.value = null
     }
+  } else {
+    kePanPalacePatterns.value = null
+    kePanAnalysis.value = null
   }
 };
 
@@ -1433,9 +1503,10 @@ const selectKePan = (kePan: { keShu: number; hour: number; startMinute: number }
   }
 
   // 清除刻盘宫格选中状态
-  kePanSelectedPalaceName.value = null;
-  kePanPalaceRelations.value = null;
-  kePanPalacePatterns.value = null;
+    kePanSelectedPalaceName.value = null;
+    kePanPalaceRelations.value = null;
+    kePanPalacePatterns.value = null;
+    kePanAnalysis.value = null;
 
   try {
     // 更新选中的刻数
