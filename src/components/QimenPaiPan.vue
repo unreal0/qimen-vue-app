@@ -382,7 +382,7 @@
               <!-- 宫状态分析 -->
               <div v-if="palaceAnalysis" class="palace-analysis">
                 <div class="analysis-header">
-                  <h4>{{ palaceAnalysis.palaceName }}{{ gongNumCn[getGongIndex(palaceAnalysis.palaceName)] || '' }} 状态分析</h4>
+                  <h4>{{ fmtGong(palaceAnalysis.palaceName) }} 状态分析</h4>
                   <div class="color-legend">
                     <span class="legend-item" v-for="(clr, el) in elementColorMap" :key="el"><span class="legend-dot" :style="{background:clr}"></span>{{ el }}</span>
                   </div>
@@ -401,11 +401,11 @@
                 </div>
                 <div class="analysis-section" v-if="palaceRelations">
                   <div class="analysis-subtitle">各宫五行关系</div>
-                  <div class="rel-item"><span class="rel-type">同我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.woTong" :key="'wt'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
-                  <div class="rel-item"><span class="rel-type">我克宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.woKe" :key="'wk'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
-                  <div class="rel-item"><span class="rel-type">克我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.keWo" :key="'kw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
-                  <div class="rel-item"><span class="rel-type">我生宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.woSheng" :key="'ws'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
-                  <div class="rel-item"><span class="rel-type">生我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.shengWo" :key="'sw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">同我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.woTong" :key="'wt'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ fmtGong(p) }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">我克宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.woKe" :key="'wk'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ fmtGong(p) }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">克我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.keWo" :key="'kw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ fmtGong(p) }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">我生宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.woSheng" :key="'ws'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ fmtGong(p) }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">生我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.shengWo" :key="'sw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ fmtGong(p) }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
                 </div>
                 <div class="analysis-section" v-if="palaceAnalysis.specialStates.length || palaceAnalysis.jixingStates.length || palaceAnalysis.rumuStates.length || palaceAnalysis.xingjiamuStates.length || palaceAnalysis.changshengStates.length">
                   <div class="analysis-subtitle">宫内特殊状态</div>
@@ -608,7 +608,7 @@
               <!-- 刻盘状态分析 -->
               <div v-if="kePanAnalysis" class="palace-analysis">
                 <div class="analysis-header">
-                  <h4>{{ kePanAnalysis.palaceName }}{{ gongNumCn[getGongIndex(kePanAnalysis.palaceName)] || '' }} 状态分析</h4>
+                  <h4>{{ fmtGong(kePanAnalysis.palaceName) }} 状态分析</h4>
                   <div class="color-legend">
                     <span class="legend-item" v-for="(clr, el) in elementColorMap" :key="el"><span class="legend-dot" :style="{background:clr}"></span>{{ el }}</span>
                   </div>
@@ -627,11 +627,11 @@
                 </div>
                 <div class="analysis-section" v-if="kePanPalaceRelations">
                   <div class="analysis-subtitle">各宫五行关系</div>
-                  <div class="rel-item"><span class="rel-type">同我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.woTong" :key="'wt'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
-                  <div class="rel-item"><span class="rel-type">我克宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.woKe" :key="'wk'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
-                  <div class="rel-item"><span class="rel-type">克我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.keWo" :key="'kw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
-                  <div class="rel-item"><span class="rel-type">我生宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.woSheng" :key="'ws'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
-                  <div class="rel-item"><span class="rel-type">生我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.shengWo" :key="'sw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">同我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.woTong" :key="'wt'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ fmtGong(p) }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">我克宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.woKe" :key="'wk'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ fmtGong(p) }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">克我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.keWo" :key="'kw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ fmtGong(p) }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">我生宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.woSheng" :key="'ws'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ fmtGong(p) }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">生我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in kePanPalaceRelations.shengWo" :key="'sw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, kePanAnalysis.moonElement)}">{{ fmtGong(p) }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, kePanAnalysis.moonElement)">{{ getPalaceWs(p, kePanAnalysis.moonElement) }}</span></span></span></span></div>
                 </div>
                 <div class="analysis-section" v-if="kePanAnalysis.specialStates.length || kePanAnalysis.jixingStates.length || kePanAnalysis.rumuStates.length || kePanAnalysis.xingjiamuStates.length || kePanAnalysis.changshengStates.length">
                   <div class="analysis-subtitle">宫内特殊状态</div>
@@ -1484,6 +1484,18 @@ function getGongName(idx: number): string {
   return map[idx] || ''
 }
 const gongNumCn = ['','一','二','三','四','五','六','七','八','九']
+const gongExtra: Record<string, string> = {
+  '坎宫': '[坤8][水1.6]',
+  '坤宫': '[巽5][土5.10]',
+  '震宫': '[离3][木3.8]',
+  '巽宫': '[兑2][木3.8]',
+  '中宫': '[中5][土5.10]',
+  '乾宫': '[艮7][金4.9]',
+  '兑宫': '[坎6][金4.9]',
+  '艮宫': '[震4][土5.10]',
+  '离宫': '[乾1][火2.7]',
+}
+const fmtGong = (name: string): string => `${name}${gongNumCn[getGongIndex(name)] || ''}${gongExtra[name] || ''}`
 
 // 提取纯九宫格表格（移除基础信息文字部分）
 const extractPureGrid = (html: string): string => {
