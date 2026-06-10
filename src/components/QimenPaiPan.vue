@@ -368,31 +368,6 @@
               <h4>时盘九宫格排盘</h4>
               <div class="result-content" ref="ninePalaceRef" v-html="safeHtml(extractPureGrid(paiPanResult.result))" @click="handleGridCellClick"></div>
 
-              <!-- 点击宫的五行关系显示 -->
-              <div v-if="selectedPalaceName && palaceRelations" class="palace-relations">
-                <h4>各宫五行关系</h4>
-                <div class="relation-item">
-                  <span class="relation-label" style="background:rgba(212,165,116,0.25);padding:1px 6px;border-radius:3px;">同我宫</span>
-                  <span class="relation-value">{{ palaceRelations.woTong.join('、') || '无' }}</span>
-                </div>
-                <div class="relation-item">
-                  <span class="relation-label" style="background:rgba(138,43,226,0.30);padding:1px 6px;border-radius:3px;">我克宫</span>
-                  <span class="relation-value">{{ palaceRelations.woKe.join('、') || '无' }}</span>
-                </div>
-                <div class="relation-item">
-                  <span class="relation-label" style="background:rgba(138,43,226,0.20);padding:1px 6px;border-radius:3px;">克我宫</span>
-                  <span class="relation-value">{{ palaceRelations.keWo.join('、') || '无' }}</span>
-                </div>
-                <div class="relation-item">
-                  <span class="relation-label" style="background:rgba(50,133,63,0.15);padding:1px 6px;border-radius:3px;">我生宫</span>
-                  <span class="relation-value">{{ palaceRelations.woSheng.join('、') || '无' }}</span>
-                </div>
-                <div class="relation-item">
-                  <span class="relation-label" style="background:rgba(50,133,63,0.30);padding:1px 6px;border-radius:3px;">生我宫</span>
-                  <span class="relation-value">{{ palaceRelations.shengWo.join('、') || '无' }}</span>
-                </div>
-              </div>
-
               <!-- 奇仪格局信息 -->
               <div v-if="selectedPalacePatterns" class="palace-patterns">
                 <h4>奇仪格局</h4>
@@ -423,6 +398,14 @@
                       <span class="sym-ws" :class="'ws-' + sym.wangShuai">{{ sym.wangShuai }}</span>
                     </div>
                   </div>
+                </div>
+                <div class="analysis-section" v-if="palaceRelations">
+                  <div class="analysis-subtitle">各宫五行关系</div>
+                  <div class="rel-item"><span class="rel-type">同我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.woTong" :key="'wt'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">我克宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.woKe" :key="'wk'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">克我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.keWo" :key="'kw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">我生宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.woSheng" :key="'ws'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
+                  <div class="rel-item"><span class="rel-type">生我宫</span><span class="rel-body"><span class="wuxing-tags"><span v-for="(p, i) in palaceRelations.shengWo" :key="'sw'+i" class="wuxing-tag" :style="{background: getPalaceWsColor(p, palaceAnalysis.moonElement)}">{{ p }}<span class="ws-badge" :class="'ws-badge-'+getPalaceWs(p, palaceAnalysis.moonElement)">{{ getPalaceWs(p, palaceAnalysis.moonElement) }}</span></span></span></span></div>
                 </div>
                 <div class="rel-columns">
                   <div class="analysis-section">
@@ -1188,6 +1171,30 @@ const riShiDesc = (gan: string, ganEl: string, target: string, targetEl: string,
   if (relation.startsWith(ganEl)) return `${gan}(${ganEl}) → ${target}(${targetEl})`
   if (relation.startsWith(targetEl)) return `${gan}(${ganEl}) ← ${target}(${targetEl})`
   return `${gan}(${ganEl}) → ${target}(${targetEl})`
+}
+
+// 宫位五行映射（和palaceWuxing一致，但只需提取五行）
+const palaceElMap: Record<string, string> = {
+  '乾宫':'金','坎宫':'水','艮宫':'土','震宫':'木','巽宫':'木','离宫':'火','坤宫':'土','兑宫':'金','中宫':'土'
+}
+
+// 计算某宫在月令下的旺衰
+const getPalaceWs = (palace: string, moonEl: string): string => {
+  const el = palaceElMap[palace] || ''
+  if (!el) return ''
+  if (el === moonEl) return '旺'
+  if ((el==='木'&&moonEl==='水')||(el==='火'&&moonEl==='木')||(el==='土'&&moonEl==='火')||(el==='金'&&moonEl==='土')||(el==='水'&&moonEl==='金')) return '相'
+  if ((el==='木'&&moonEl==='火')||(el==='火'&&moonEl==='土')||(el==='土'&&moonEl==='金')||(el==='金'&&moonEl==='水')||(el==='水'&&moonEl==='木')) return '休'
+  if ((el==='木'&&moonEl==='金')||(el==='火'&&moonEl==='水')||(el==='土'&&moonEl==='木')||(el==='金'&&moonEl==='火')||(el==='水'&&moonEl==='土')) return '囚'
+  return '死'
+}
+const getPalaceWsColor = (palace: string, moonEl: string): string => {
+  const s = getPalaceWs(palace, moonEl)
+  if (s === '旺') return 'rgba(192,57,43,0.10)'
+  if (s === '相') return 'rgba(230,126,34,0.10)'
+  if (s === '休') return 'rgba(127,140,141,0.08)'
+  if (s === '囚') return 'rgba(41,128,185,0.08)'
+  return 'rgba(44,62,80,0.06)'
 }
 
 // 提取纯九宫格表格（移除基础信息文字部分）
@@ -2808,6 +2815,21 @@ const addKePanStyles = () => {
     .rel-xiong { color: #fff; background-color: #c0392b; }
     .rel-ping { color: #333; background-color: #ecf0f1; }
     .stacked-hint { color: #888; font-size: 10px; font-weight: normal; margin-left: 6px; }
+
+    .wuxing-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+    .wuxing-tag {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 6px; border-radius: 3px; font-size: 11px;
+    }
+    .ws-badge {
+      font-size: 9px; font-weight: bold; padding: 0 3px; border-radius: 2px; line-height: 1.4;
+    }
+    .ws-badge-旺 { color: #c0392b; }
+    .ws-badge-相 { color: #e67e22; }
+    .ws-badge-休 { color: #7f8c8d; }
+    .ws-badge-囚 { color: #2980b9; }
+    .ws-badge-死 { color: #2c3e50; }
+    .ws-badge- { display: none; }
 
     .col-comb { width: 70px; font-weight: 600; color: #8b4513; }
     .col-name { width: 110px; color: #333; }
