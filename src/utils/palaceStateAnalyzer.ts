@@ -101,17 +101,23 @@ function getElementRelation(el1: string, el2: string): string {
   return ''
 }
 
-/** 生成带方向箭头的描述文本，如 "天辅星(木) → 巽宫(木)" */
+/** 生成带箭头的描述文本。
+ *  生: 箭头指向受生方（接收能量）  木 → 火
+ *  克: 箭头指向克方（被控方指向控制者）  木 ← 土（即土被木克）
+ *  比和: 无箭头 */
 function arrowDesc(name1: string, el1: string, name2: string, el2: string): string {
-  if (el1 === el2) return `${name1}(${el1}) ↔ ${name2}(${el2})`
+  if (el1 === el2) return `${name1}(${el1}) — ${name2}(${el2})`
   const sheng = (a: string, b: string) =>
     (a === '木' && b === '火') || (a === '火' && b === '土') ||
     (a === '土' && b === '金') || (a === '金' && b === '水') || (a === '水' && b === '木')
   const ke = (a: string, b: string) =>
     (a === '木' && b === '土') || (a === '土' && b === '水') ||
     (a === '水' && b === '火') || (a === '火' && b === '金') || (a === '金' && b === '木')
-  if (sheng(el1, el2) || ke(el1, el2)) return `${name1}(${el1}) → ${name2}(${el2})`
-  return `${name1}(${el1}) ← ${name2}(${el2})`
+  if (sheng(el1, el2)) return `${name1}(${el1}) → ${name2}(${el2})`
+  if (ke(el1, el2)) return `${name1}(${el1}) ← ${name2}(${el2})`
+  if (sheng(el2, el1)) return `${name1}(${el1}) ← ${name2}(${el2})`
+  if (ke(el2, el1)) return `${name1}(${el1}) → ${name2}(${el2})`
+  return `${name1}(${el1}) — ${name2}(${el2})`
 }
 
 function calcRiShiRelations(
