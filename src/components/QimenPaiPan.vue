@@ -417,7 +417,7 @@
                     <span v-if="palaceAnalysis.changshengStates.length" class="special-grid-cs">
                       <span v-for="(cs, i) in palaceAnalysis.changshengStates" :key="'cs'+i">
                         <span v-if="i > 0 && cs.type !== palaceAnalysis.changshengStates[i-1]?.type" class="cs-divider">｜</span>
-                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]</span>
+                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'" :style="{background: csStateColor(cs.state)}">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]</span>
                       </span>
                     </span>
                     <span v-if="paiPanResult?.details?.starLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.starLocation" class="special-tag tag-zhifu">值符</span>
@@ -643,7 +643,7 @@
                     <span v-if="kePanAnalysis.changshengStates.length" class="special-grid-cs">
                       <span v-for="(cs, i) in kePanAnalysis.changshengStates" :key="'cs'+i">
                         <span v-if="i > 0 && cs.type !== kePanAnalysis.changshengStates[i-1]?.type" class="cs-divider">｜</span>
-                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]</span>
+                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'" :style="{background: csStateColor(cs.state)}">{{ cs.type }}{{ cs.gan }}[{{ cs.state }}]</span>
                       </span>
                     </span>
                   </div>
@@ -1314,6 +1314,27 @@ const getPalaceWsColor = (palace: string, moonEl: string): string => {
   if (s === '休') return 'rgba(127,140,141,0.08)'
   if (s === '囚') return 'rgba(41,128,185,0.08)'
   return 'rgba(44,62,80,0.06)'
+}
+
+// 长生十二状态颜色：上升期亮色，下降期暗色
+const csStateColor = (state: string): string => {
+  const rising = ['生','沐','冠','临','旺']
+  if (rising.includes(state)) {
+    if (state === '生') return '#1abc9c'
+    if (state === '沐') return '#2ecc71'
+    if (state === '冠') return '#3498db'
+    if (state === '临') return '#9b59b6'
+    if (state === '旺') return '#e74c3c'
+  }
+  // 下降期暗色
+  if (state === '衰') return '#7f8c8d'
+  if (state === '病') return '#95a5a6'
+  if (state === '死') return '#2c3e50'
+  if (state === '墓') return '#34495e'
+  if (state === '绝') return '#1a1a2e'
+  if (state === '胎') return '#8e44ad'
+  if (state === '养') return '#16a085'
+  return '#16a085'
 }
 
 // 长生状态计算
@@ -2979,7 +3000,7 @@ const addKePanStyles = () => {
       padding: 1px 6px; border-radius: 3px; font-size: 11px;
     }
     .ws-badge {
-      font-size: 9px; font-weight: bold; padding: 0 3px; border-radius: 2px; line-height: 1.4;
+      font-size: 10px; font-weight: bold; padding: 0 3px; border-radius: 2px; line-height: 1.4;
     }
     .ws-badge-旺 { color: #c0392b; }
     .ws-badge-相 { color: #e67e22; }
@@ -2994,7 +3015,7 @@ const addKePanStyles = () => {
       border-radius: 3px; font-size: 11px; font-weight: 600; color: #fff;
     }
     .tag-blue { background: #2980b9; }
-    .tag-orange { background: #e67e22; }
+    .tag-orange { background: #c0392b; }
     .tag-purple { background: #8e44ad; }
     .tag-kong { background: #2c3e50; }
     .tag-ma { background: #c0392b; }
