@@ -3112,9 +3112,9 @@ const addKePanStyles = () => {
       white-space: nowrap;
     }
 
-    .rel-ji { color: #fff; background-color: #27ae60; }
-    .rel-xiong { color: #fff; background-color: #c0392b; }
-    .rel-ping { color: #333; background-color: #ecf0f1; }
+    .rel-ji { color: #fff; background-color: #1a5c1a; }
+    .rel-xiong { color: #fff; background-color: #8b1a1a; }
+    .rel-ping { color: #fff; background-color: #566573; }
     .stacked-hint { color: #888; font-size: 10px; font-weight: normal; margin-left: 6px; }
 
     .wuxing-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
