@@ -431,7 +431,7 @@
                       <span class="rel-type">{{ rel.type }}</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(rel.description, palaceAnalysis.moonElement)"></span>
-                        <span class="rel-result" :class="{ 'rel-ji': rel.result.includes('吉'), 'rel-xiong': rel.result.includes('凶'), 'rel-ping': !rel.result.includes('吉') && !rel.result.includes('凶') }">{{ rel.result }}</span>
+                        <span class="rel-result" :style="{background: relElementColor(rel.description)}">{{ rel.result }}</span>
                       </span>
                     </div>
                   </div>
@@ -441,17 +441,17 @@
                       <span class="rel-type">{{ rel.title }}</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation), palaceAnalysis.moonElement)"></span>
-                        <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
+                        <span class="rel-result" :style="{background: relElementColor(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))}">{{ rel.relation || '—' }}</span>
                       </span>
                     </div>
                   </div>
-                  <div class="analysis-section" v-if="palaceAnalysis.shiGanRelations.length > 0">
+                    <div class="analysis-section" v-if="palaceAnalysis.shiGanRelations.length > 0">
                     <div class="analysis-subtitle">时干<span class="sym-ws" :class="'ws-' + (palaceAnalysis.shiGanRelations[0]?.ganWangShuai || '')">{{ palaceAnalysis.shiGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ palaceAnalysis.moonElement }}{{ palaceAnalysis.shiGanRelations[0] ? ' + 时' + palaceAnalysis.shiGanRelations[0].ganElement + palaceAnalysis.shiGanRelations[0].ganWangShuai : '' }}）</span></div>
                     <div v-for="(rel, idx) in palaceAnalysis.shiGanRelations" :key="idx" class="rel-item">
                       <span class="rel-type">{{ rel.title }}</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation), palaceAnalysis.moonElement)"></span>
-                        <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
+                        <span class="rel-result" :style="{background: relElementColor(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))}">{{ rel.relation || '—' }}</span>
                       </span>
                     </div>
                   </div>
@@ -655,7 +655,7 @@
                       <span class="rel-type">{{ rel.type }}</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(rel.description, kePanAnalysis.moonElement)"></span>
-                        <span class="rel-result" :class="{ 'rel-ji': rel.result.includes('吉'), 'rel-xiong': rel.result.includes('凶'), 'rel-ping': !rel.result.includes('吉') && !rel.result.includes('凶') }">{{ rel.result }}</span>
+                        <span class="rel-result" :style="{background: relElementColor(rel.description)}">{{ rel.result }}</span>
                       </span>
                     </div>
                   </div>
@@ -665,7 +665,7 @@
                       <span class="rel-type">{{ rel.title }}</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation), kePanAnalysis.moonElement)"></span>
-                        <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
+                        <span class="rel-result" :style="{background: relElementColor(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))}">{{ rel.relation || '—' }}</span>
                       </span>
                     </div>
                   </div>
@@ -675,7 +675,7 @@
                       <span class="rel-type">{{ rel.title }}</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation), kePanAnalysis.moonElement)"></span>
-                        <span class="rel-result" :class="{ 'rel-ji': rel.relation.includes('生') || rel.relation === '比和', 'rel-xiong': rel.relation.includes('克'), 'rel-ping': !rel.relation }">{{ rel.relation || '—' }}</span>
+                        <span class="rel-result" :style="{background: relElementColor(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))}">{{ rel.relation || '—' }}</span>
                       </span>
                     </div>
                   </div>
@@ -1358,6 +1358,13 @@ const riShiDesc = (gan: string, ganEl: string, target: string, targetEl: string,
   if (relation.startsWith(ganEl)) return `${gan}(${ganEl}) → ${target}(${targetEl})`
   if (relation.startsWith(targetEl)) return `${gan}(${ganEl}) ← ${target}(${targetEl})`
   return `${gan}(${ganEl}) → ${target}(${targetEl})`
+}
+
+// 从关系描述中提取五行色（取第一个匹配的元素）
+const relElementColor = (desc: string): string => {
+  const m = desc.match(/\(([木火土金水])\)/)
+  const el = m ? m[1] as string : ''
+  return el ? (elementColorMap[el] || '#566573') : '#566573'
 }
 
 // 宫位五行映射（和palaceWuxing一致，但只需提取五行）
