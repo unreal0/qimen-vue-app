@@ -630,7 +630,13 @@
               <!-- 刻盘状态分析 -->
               <div v-if="kePanAnalysis" class="palace-analysis">
                 <div class="analysis-header">
-                  <h4>{{ fmtGong(kePanAnalysis.palaceName) }} 状态分析</h4>
+                   <h4>{{ fmtGong(kePanAnalysis.palaceName) }} 状态分析</h4>
+                  <div class="sanheju-btns">
+                    <button @click="toggleKePanSanHeJu(0)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===0}">水局</button>
+                    <button @click="toggleKePanSanHeJu(1)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===1}">木局</button>
+                    <button @click="toggleKePanSanHeJu(2)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===2}">火局</button>
+                    <button @click="toggleKePanSanHeJu(3)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===3}">金局</button>
+                  </div>
                   <div class="color-legend">
                     <span class="legend-item" v-for="(clr, el) in elementColorMap" :key="el"><span class="legend-dot" :style="{background:clr}"></span>{{ el }}</span>
                   </div>
@@ -706,15 +712,7 @@
 
               <!-- 刻盘奇仪格局 -->
               <div v-if="kePanPalacePatterns" class="palace-patterns">
-                <div class="pattern-header">
-                  <h4>奇仪格局</h4>
-                  <div class="sanheju-btns">
-                    <button @click="toggleKePanSanHeJu(0)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===0}">水局</button>
-                    <button @click="toggleKePanSanHeJu(1)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===1}">木局</button>
-                    <button @click="toggleKePanSanHeJu(2)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===2}">火局</button>
-                    <button @click="toggleKePanSanHeJu(3)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===3}">金局</button>
-                  </div>
-                </div>
+                <h4>奇仪格局</h4>
                 <div v-for="(item, idx) in kePanPalacePatterns" :key="idx" class="pattern-item">
                   <span class="pattern-combination">{{ item.tianGan }}+{{ item.diGan }}</span>
                   <span class="pattern-name">{{ item.pattern.name }}</span>
