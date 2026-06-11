@@ -3138,17 +3138,17 @@ const addKePanStyles = () => {
       display: inline-flex; align-items: center; padding: 2px 8px;
       border-radius: 3px; font-size: 11px; font-weight: 600; color: #fff;
     }
-    .tag-blue { background: #8bb3cc; }
-    .tag-orange { background: #cc9a94; }
-    .tag-purple { background: #b999cc; }
-    .tag-kong { background: #9da6ad; }
-    .tag-ma { background: #cc9a94; }
-    .tag-menpo { background: #dba39d; }
-    .tag-cs { background: #8fb8b1; }
-    .tag-cs-tian { background: #8bb3cc; }
-    .tag-cs-di { background: #cca88c; }
-    .tag-zhifu { background: #ddd295; }
-    .tag-zhishi { background: #ccaa8a; }
+    .tag-blue { background: rgba(139,179,204,0.7); }
+    .tag-orange { background: rgba(204,154,148,0.7); }
+    .tag-purple { background: rgba(185,153,204,0.7); }
+    .tag-kong { background: rgba(157,166,173,0.7); }
+    .tag-ma { background: rgba(204,154,148,0.7); }
+    .tag-menpo { background: rgba(219,163,157,0.7); }
+    .tag-cs { background: rgba(143,184,177,0.7); }
+    .tag-cs-tian { background: rgba(139,179,204,0.7); }
+    .tag-cs-di { background: rgba(204,168,140,0.7); }
+    .tag-zhifu { background: rgba(221,210,149,0.7); }
+    .tag-zhishi { background: rgba(204,170,138,0.7); }
 
     .col-comb { width: 70px; font-weight: 600; color: #8b4513; }
     .col-name { width: 110px; color: #333; }
