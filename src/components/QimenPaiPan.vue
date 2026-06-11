@@ -1364,7 +1364,8 @@ const riShiDesc = (gan: string, ganEl: string, target: string, targetEl: string,
 const relElementColor = (desc: string): string => {
   const m = desc.match(/\(([木火土金水])\)/)
   const el = m ? m[1] as string : ''
-  return el ? (elementColorMap[el] || '#566573') : '#566573'
+  const rgbaMap: Record<string,string> = {'木':'rgba(26,92,26,0.7)','火':'rgba(139,26,26,0.7)','土':'rgba(139,94,52,0.7)','金':'rgba(91,44,111,0.7)','水':'rgba(26,68,108,0.7)'}
+  return el ? (rgbaMap[el] || '#566573') : '#566573'
 }
 
 // 宫位五行映射（和palaceWuxing一致，但只需提取五行）
@@ -3118,10 +3119,6 @@ const addKePanStyles = () => {
       font-size: 10px;
       white-space: nowrap;
     }
-
-    .rel-ji { color: #fff; background-color: #1a5c1a; }
-    .rel-xiong { color: #fff; background-color: #8b1a1a; }
-    .rel-ping { color: #fff; background-color: #566573; }
     .stacked-hint { color: #888; font-size: 10px; font-weight: normal; margin-left: 6px; }
 
     .wuxing-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
