@@ -3136,7 +3136,7 @@ const addKePanStyles = () => {
     .special-grid { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0; }
     .special-tag {
       display: inline-flex; align-items: center; padding: 2px 8px;
-      border-radius: 3px; font-size: 11px; font-weight: 600; color: #fff;
+      border-radius: 3px; font-size: 11px; font-weight: 600; color: #2c3e50;
     }
     .tag-blue { background: rgba(139,179,204,0.9); }
     .tag-orange { background: rgba(204,154,148,0.9); }
