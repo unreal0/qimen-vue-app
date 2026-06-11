@@ -1054,6 +1054,12 @@ function computeSanHeJuCommon(gridEl: HTMLElement, idx: number, outLines: {value
   if (idx < 0 || idx >= allJu.length) return
   const entry = allJu[idx]; if (!entry) return
   const [dz1, dz2, dz3, color] = entry
+  const dzs = [dz1, dz2, dz3]
+  // 各地支连线端点偏移（相对于字中心）
+  const dzEndOff: Record<string,[number,number]> = {
+    '申':[7,7],'辰':[7,7],'巳':[7,7],'丑':[7,7],
+    '亥':[-7,7],'未':[-7,7],
+  }
   const cells = gridEl.querySelectorAll<HTMLElement>('td[data-gong]')
   const getPt = (dz: string) => {
     const gn = dzGong[dz], off = dzOff[dz]
@@ -1068,7 +1074,9 @@ function computeSanHeJuCommon(gridEl: HTMLElement, idx: number, outLines: {value
   const pts = [p1, p2, p3]
   for (let i = 0; i < 3; i++) {
     const a = pts[i]!, b = pts[(i+1)%3]!
-    outLines.value.push({ x1:a.x, y1:a.y-7, x2:b.x, y2:b.y-7, color })
+    const ao = dzEndOff[dzs[i]!] ?? [0,-7]
+    const bo = dzEndOff[dzs[(i+1)%3]!] ?? [0,-7]
+    outLines.value.push({ x1:a.x+ao[0], y1:a.y+ao[1], x2:b.x+bo[0], y2:b.y+bo[1], color })
   }
   for (const [dz, pt] of [[dz1,p1],[dz2,p2],[dz3,p3]] as [string,{x:number;y:number}][]) {
     outDz.value.push({ x:pt.x, y:pt.y-1, label:dz, color })
