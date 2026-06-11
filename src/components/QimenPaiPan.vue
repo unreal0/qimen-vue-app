@@ -1068,7 +1068,7 @@ function computeSanHeJuCommon(gridEl: HTMLElement, idx: number, outLines: {value
   const pts = [p1, p2, p3]
   for (let i = 0; i < 3; i++) {
     const a = pts[i]!, b = pts[(i+1)%3]!
-    outLines.value.push({ x1:a.x, y1:a.y, x2:b.x, y2:b.y, color })
+    outLines.value.push({ x1:a.x, y1:a.y-7, x2:b.x, y2:b.y-7, color })
   }
   for (const [dz, pt] of [[dz1,p1],[dz2,p2],[dz3,p3]] as [string,{x:number;y:number}][]) {
     outDz.value.push({ x:pt.x, y:pt.y-1, label:dz, color })
