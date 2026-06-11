@@ -417,7 +417,7 @@
                     <span v-if="palaceAnalysis.changshengStates.length" class="special-grid-cs">
                       <span v-for="(cs, i) in palaceAnalysis.changshengStates" :key="'cs'+i">
                         <span v-if="i > 0 && cs.type !== palaceAnalysis.changshengStates[i-1]?.type" class="cs-divider">｜</span>
-                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}                        <span :style="{color:'#2c3e50',fontWeight:700}">{{ cs.gan }}</span>[<span :style="{color:'#2c3e50',fontWeight:700}">{{ cs.state }}</span>]</span>
+                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}                        <span :style="{color:darkElementColorMap[tianGanElement[cs.gan]||'']||'#2c3e50',fontWeight:700}">{{ cs.gan }}</span>[<span :style="{color:csStateColor(cs.state),fontWeight:700}">{{ cs.state }}</span>]</span>
                       </span>
                     </span>
                     <span v-if="paiPanResult?.details?.starLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.starLocation" class="special-tag tag-zhifu">值符</span>
@@ -643,7 +643,7 @@
                     <span v-if="kePanAnalysis.changshengStates.length" class="special-grid-cs">
                       <span v-for="(cs, i) in kePanAnalysis.changshengStates" :key="'cs'+i">
                         <span v-if="i > 0 && cs.type !== kePanAnalysis.changshengStates[i-1]?.type" class="cs-divider">｜</span>
-                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}                        <span :style="{color:'#2c3e50',fontWeight:700}">{{ cs.gan }}</span>[<span :style="{color:'#2c3e50',fontWeight:700}">{{ cs.state }}</span>]</span>
+                        <span class="special-tag" :class="cs.type === '天盘' ? 'tag-cs-tian' : 'tag-cs-di'">{{ cs.type }}                        <span :style="{color:darkElementColorMap[tianGanElement[cs.gan]||'']||'#2c3e50',fontWeight:700}">{{ cs.gan }}</span>[<span :style="{color:csStateColor(cs.state),fontWeight:700}">{{ cs.state }}</span>]</span>
                       </span>
                     </span>
                   </div>
@@ -1388,22 +1388,22 @@ const getPalaceWsColor = (palace: string, moonEl: string): string => {
 const csStateColor = (state: string): string => {
   const rising = ['生','沐','冠','临','旺']
   if (rising.includes(state)) {
-    if (state === '生') return '#1abc9c'
-    if (state === '沐') return '#2ecc71'
-    if (state === '冠') return '#3498db'
-    if (state === '临') return '#9b59b6'
-    if (state === '旺') return '#e74c3c'
+    if (state === '生') return '#0e7c6b'
+    if (state === '沐') return '#1a8f4e'
+    if (state === '冠') return '#1f6ba3'
+    if (state === '临') return '#6d3a82'
+    if (state === '旺') return '#a82e24'
   }
-  // 下降期暗色
-  if (state === '衰') return '#7f8c8d'
-  if (state === '病') return '#95a5a6'
-  if (state === '死') return '#2c3e50'
-  if (state === '墓') return '#34495e'
-  if (state === '绝') return '#1a1a2e'
-  if (state === '胎') return '#8e44ad'
-  if (state === '养') return '#16a085'
-  return '#16a085'
+  if (state === '衰') return '#566573'
+  if (state === '病') return '#6b7b8d'
+  if (state === '死') return '#1b2838'
+  if (state === '墓') return '#243342'
+  if (state === '绝') return '#111122'
+  if (state === '胎') return '#653275'
+  if (state === '养') return '#0f6b5c'
+  return '#0f6b5c'
 }
+const darkElementColorMap: Record<string,string> = {'木':'#1a5c1a','火':'#8b1a1a','土':'#8b5e34','金':'#5b2c6f','水':'#1a446c'}
 
 // 八门：后天本宫 → 先天八卦对应
 const doorOriginalMap: Record<string, { houtian: string; xiantian: string; palaceIdx: number }> = {
