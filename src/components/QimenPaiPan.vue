@@ -1362,10 +1362,14 @@ const riShiDesc = (gan: string, ganEl: string, target: string, targetEl: string,
 
 // 从关系描述中提取五行色（取第一个匹配的元素）
 const relElementColor = (desc: string): string => {
-  const m = desc.match(/\(([木火土金水])\)/)
-  const el = m ? m[1] as string : ''
+  const all = [...desc.matchAll(/\(([木火土金水])\)/g)]
+  const isReversed = desc.includes('←')
+  const fallback = '#566573'
+  if (all.length === 0) return fallback
+  const idx = isReversed && all.length > 1 ? 1 : 0
+  const el = all[idx]?.[1] || ''
   const rgbaMap: Record<string,string> = {'木':'rgba(26,92,26,0.7)','火':'rgba(139,26,26,0.7)','土':'rgba(139,94,52,0.7)','金':'rgba(91,44,111,0.7)','水':'rgba(26,68,108,0.7)'}
-  return el ? (rgbaMap[el] || '#566573') : '#566573'
+  return rgbaMap[el] || fallback
 }
 
 // 宫位五行映射（和palaceWuxing一致，但只需提取五行）
