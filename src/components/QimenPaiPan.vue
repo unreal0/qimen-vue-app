@@ -3138,17 +3138,17 @@ const addKePanStyles = () => {
       display: inline-flex; align-items: center; padding: 2px 8px;
       border-radius: 3px; font-size: 11px; font-weight: 600; color: #fff;
     }
-    .tag-blue { background: #1a5276; }
-    .tag-orange { background: #922b21; }
-    .tag-purple { background: #6c3483; }
-    .tag-kong { background: #1b2631; }
-    .tag-ma { background: #922b21; }
-    .tag-menpo { background: #a93226; }
-    .tag-cs { background: #0e6655; }
-    .tag-cs-tian { background: rgba(26,82,118,0.75); }
-    .tag-cs-di { background: rgba(160,64,0,0.75); }
-    .tag-zhifu { background: #b7950b; }
-    .tag-zhishi { background: #935116; }
+    .tag-blue { background: #487591; }
+    .tag-orange { background: #a8554d; }
+    .tag-purple { background: #895d9c; }
+    .tag-kong { background: #49515a; }
+    .tag-ma { background: #a8554d; }
+    .tag-menpo { background: #ba5b51; }
+    .tag-cs { background: #3e8577; }
+    .tag-cs-tian { background: rgba(72,117,145,0.75); }
+    .tag-cs-di { background: rgba(179,102,51,0.75); }
+    .tag-zhifu { background: #c5aa3c; }
+    .tag-zhishi { background: #a97445; }
 
     .col-comb { width: 70px; font-weight: 600; color: #8b4513; }
     .col-name { width: 110px; color: #333; }
