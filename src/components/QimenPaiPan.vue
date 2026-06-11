@@ -371,6 +371,7 @@
                 <svg v-if="sanhejuLines.length" class="sanheju-overlay" :width="gridSize.w" :height="gridSize.h" @click.stop>
                   <line v-for="(line, i) in sanhejuLines" :key="'g'+i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" stroke="rgba(255,255,255,0.9)" stroke-width="5" stroke-linecap="round" fill="none"/>
                   <line v-for="(line, i) in sanhejuLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
+                  <text v-for="(dz, i) in sanhejuDizhi" :key="'t'+i" :x="dz.x" :y="dz.y" :fill="dz.color" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.85">{{ dz.label }}</text>
                 </svg>
               </div>
 
@@ -955,7 +956,9 @@ const palaceAnalysis = ref<PalaceAnalysis | null>(null);
 const activeSanHeJu = ref(-1)
 const gridSize = reactive({ w: 0, h: 0 })
 interface SanHeLine { x1: number; y1: number; x2: number; y2: number; color: string }
+interface SanHeDz { x: number; y: number; label: string; color: string }
 const sanhejuLines = ref<SanHeLine[]>([])
+const sanhejuDizhi = ref<SanHeDz[]>([])
 
 function toggleSanHeJu(idx: number) {
   activeSanHeJu.value = activeSanHeJu.value === idx ? -1 : idx
@@ -963,10 +966,12 @@ function toggleSanHeJu(idx: number) {
     computeSanHeJuLines(idx)
   } else {
     sanhejuLines.value = []
+    sanhejuDizhi.value = []
   }
 }
 function computeSanHeJuLines(idx: number) {
   sanhejuLines.value = []
+  sanhejuDizhi.value = []
   const grid = ninePalaceRef.value
   if (!grid) return
   const rect = grid.getBoundingClientRect()
@@ -974,14 +979,14 @@ function computeSanHeJuLines(idx: number) {
   gridSize.w = rect?.width ?? 0
   gridSize.h = rect?.height ?? 0
 
-  // 地支在宫格内的偏移：y=88%（底部文字位置），单支居中，双支左右分
-  const dzOffset: Record<string, [number,number]> = {
+  const dzGong: Record<string,string> = {'子':'坎宫','丑':'艮宫','寅':'艮宫','卯':'震宫','辰':'巽宫','巳':'巽宫',
+    '午':'离宫','未':'坤宫','申':'坤宫','酉':'兑宫','戌':'乾宫','亥':'乾宫'}
+  // 地支在格内的相对位置：y=88%（底部文字行），单支居中，双支左右分
+  const dzOff: Record<string,[number,number]> = {
     '子':[50,88],'卯':[50,88],'午':[50,88],'酉':[50,88],
     '丑':[72,88],'寅':[28,88],'辰':[28,88],'巳':[72,88],
     '未':[28,88],'申':[72,88],'戌':[72,88],'亥':[28,88],
   }
-  const dzGong: Record<string,string> = {'子':'坎宫','丑':'艮宫','寅':'艮宫','卯':'震宫','辰':'巽宫','巳':'巽宫',
-    '午':'离宫','未':'坤宫','申':'坤宫','酉':'兑宫','戌':'乾宫','亥':'乾宫'}
 
   const allJu: [string,string,string,string][] = [
     ['申','子','辰','#2980b9'],
@@ -995,7 +1000,7 @@ function computeSanHeJuLines(idx: number) {
   const [dz1, dz2, dz3, color] = entry
   const cells = grid.querySelectorAll<HTMLElement>('td[data-gong]')
   const getPt = (dz: string): {x:number;y:number}|null => {
-    const gn = dzGong[dz]; const off = dzOffset[dz]
+    const gn = dzGong[dz]; const off = dzOff[dz]
     if (!gn || !off) return null
     const td = Array.from(cells).find(c => c.getAttribute('data-gong') === gn)
     if (!td) return null
@@ -1007,6 +1012,9 @@ function computeSanHeJuLines(idx: number) {
     sanhejuLines.value.push({ x1:p1.x, y1:p1.y, x2:p2.x, y2:p2.y, color })
     sanhejuLines.value.push({ x1:p2.x, y1:p2.y, x2:p3.x, y2:p3.y, color })
     sanhejuLines.value.push({ x1:p3.x, y1:p3.y, x2:p1.x, y2:p1.y, color })
+    for (const [dz, pt] of [[dz1,p1],[dz2,p2],[dz3,p3]] as [string,{x:number;y:number}][]) {
+      sanhejuDizhi.value.push({ x:pt.x, y:pt.y-1, label:dz, color })
+    }
   }
 }
 
