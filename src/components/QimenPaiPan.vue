@@ -601,7 +601,14 @@
               <!-- 刻盘九宫格排盘 -->
               <div class="kepan-nine-palace" v-if="kePanInfo?.ninePalaceLayout">
                 <h4>刻盘九宫格排盘</h4>
-                <div class="nine-palace-container" v-html="safeHtml(kePanInfo?.ninePalaceLayout || '')" @click="handleKePanGridCellClick"></div>
+                <div style="position:relative;display:inline-block">
+                  <div class="nine-palace-container" ref="kePanGridRef" v-html="safeHtml(kePanInfo?.ninePalaceLayout || '')" @click="handleKePanGridCellClick"></div>
+                  <svg v-if="kePanSanhejuLines.length" class="sanheju-overlay" :width="kePanGridSize.w" :height="kePanGridSize.h" @click.stop>
+                    <line v-for="(line, i) in kePanSanhejuLines" :key="'g'+i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" stroke="rgba(255,255,255,0.9)" stroke-width="5" stroke-linecap="round" fill="none"/>
+                    <line v-for="(line, i) in kePanSanhejuLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
+                    <text v-for="(dz, i) in kePanSanhejuDizhi" :key="'t'+i" :x="dz.x" :y="dz.y" :fill="dz.color" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.85">{{ dz.label }}</text>
+                  </svg>
+                </div>
               </div>
 
               <!-- 当前时辰的所有刻盘按钮 -->
@@ -699,7 +706,15 @@
 
               <!-- 刻盘奇仪格局 -->
               <div v-if="kePanPalacePatterns" class="palace-patterns">
-                <h4>奇仪格局</h4>
+                <div class="pattern-header">
+                  <h4>奇仪格局</h4>
+                  <div class="sanheju-btns">
+                    <button @click="toggleKePanSanHeJu(0)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===0}">水局</button>
+                    <button @click="toggleKePanSanHeJu(1)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===1}">木局</button>
+                    <button @click="toggleKePanSanHeJu(2)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===2}">火局</button>
+                    <button @click="toggleKePanSanHeJu(3)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===3}">金局</button>
+                  </div>
+                </div>
                 <div v-for="(item, idx) in kePanPalacePatterns" :key="idx" class="pattern-item">
                   <span class="pattern-combination">{{ item.tianGan }}+{{ item.diGan }}</span>
                   <span class="pattern-name">{{ item.pattern.name }}</span>
@@ -959,14 +974,17 @@ interface SanHeLine { x1: number; y1: number; x2: number; y2: number; color: str
 interface SanHeDz { x: number; y: number; label: string; color: string }
 const sanhejuLines = ref<SanHeLine[]>([])
 const sanhejuDizhi = ref<SanHeDz[]>([])
+const activeKePanSanHeJu = ref(-1)
+const kePanGridSize = reactive({ w: 0, h: 0 })
+const kePanSanhejuLines = ref<SanHeLine[]>([])
+const kePanSanhejuDizhi = ref<SanHeDz[]>([])
+const kePanGridRef = ref<HTMLElement | null>(null)
 
 function toggleSanHeJu(idx: number) {
   activeSanHeJu.value = activeSanHeJu.value === idx ? -1 : idx
-  if (activeSanHeJu.value >= 0) {
-    computeSanHeJuLines(idx)
-  } else {
-    sanhejuLines.value = []
-    sanhejuDizhi.value = []
+  if (activeSanHeJu.value < 0) { sanhejuLines.value = []; sanhejuDizhi.value = []; return }
+  if (ninePalaceRef.value) {
+    computeSanHeJuCommon(ninePalaceRef.value, idx, sanhejuLines, sanhejuDizhi, gridSize)
   }
 }
 function computeSanHeJuLines(idx: number) {
@@ -1018,7 +1036,54 @@ function computeSanHeJuLines(idx: number) {
   }
 }
 
-// 九宫格宫的五行属性定义
+function computeSanHeJuCommon(gridEl: HTMLElement, idx: number, outLines: {value: SanHeLine[]}, outDz: {value: SanHeDz[]}, outSize: {w:number;h:number}) {
+  outLines.value = []
+  outDz.value = []
+  const rect = gridEl.getBoundingClientRect()
+  const rl = rect?.left ?? 0, rt = rect?.top ?? 0
+  outSize.w = rect?.width ?? 0; outSize.h = rect?.height ?? 0
+  const dzGong: Record<string,string> = {'子':'坎宫','丑':'艮宫','寅':'艮宫','卯':'震宫','辰':'巽宫','巳':'巽宫',
+    '午':'离宫','未':'坤宫','申':'坤宫','酉':'兑宫','戌':'乾宫','亥':'乾宫'}
+  const dzOff: Record<string,[number,number]> = {
+    '子':[50,88],'卯':[50,88],'午':[50,88],'酉':[50,88],
+    '丑':[72,88],'寅':[28,88],'辰':[28,88],'巳':[72,88],
+    '未':[28,88],'申':[72,88],'戌':[72,88],'亥':[28,88],
+  }
+  const allJu: [string,string,string,string][] = [
+    ['申','子','辰','#2980b9'],['亥','卯','未','#27ae60'],
+    ['寅','午','戌','#e74c3c'],['巳','酉','丑','#8e44ad'],
+  ]
+  if (idx < 0 || idx >= allJu.length) return
+  const entry = allJu[idx]; if (!entry) return
+  const [dz1, dz2, dz3, color] = entry
+  const cells = gridEl.querySelectorAll<HTMLElement>('td[data-gong]')
+  const getPt = (dz: string) => {
+    const gn = dzGong[dz], off = dzOff[dz]
+    if (!gn || !off) return null
+    const td = Array.from(cells).find(c => c.getAttribute('data-gong') === gn)
+    if (!td) return null
+    const r = td.getBoundingClientRect()
+    return { x: (r?.left ?? 0) - rl + (r?.width ?? 0)*off[0]/100, y: (r?.top ?? 0) - rt + (r?.height ?? 0)*off[1]/100 }
+  }
+  const p1 = getPt(dz1), p2 = getPt(dz2), p3 = getPt(dz3)
+  if (!p1 || !p2 || !p3) return
+  const pts = [p1, p2, p3]
+  for (let i = 0; i < 3; i++) {
+    const a = pts[i]!, b = pts[(i+1)%3]!
+    outLines.value.push({ x1:a.x, y1:a.y, x2:b.x, y2:b.y, color })
+  }
+  for (const [dz, pt] of [[dz1,p1],[dz2,p2],[dz3,p3]] as [string,{x:number;y:number}][]) {
+    outDz.value.push({ x:pt.x, y:pt.y-1, label:dz, color })
+  }
+}
+
+function toggleKePanSanHeJu(idx: number) {
+  activeKePanSanHeJu.value = activeKePanSanHeJu.value === idx ? -1 : idx
+  if (activeKePanSanHeJu.value < 0) { kePanSanhejuLines.value = []; kePanSanhejuDizhi.value = []; return }
+  if (kePanGridRef.value) {
+    computeSanHeJuCommon(kePanGridRef.value, idx, kePanSanhejuLines, kePanSanhejuDizhi, kePanGridSize)
+  }
+}
 // 五行相克：金克木、木克土、土克水、水克火、火克金
 // 五行相生：土生金、金生水、水生木、木生火、火生土
 const palaceWuxing: Record<string, { wuxing: string; ke: string[]; sheng: string[] }> = {
