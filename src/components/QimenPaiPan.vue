@@ -369,15 +369,16 @@
               <div style="position:relative;display:inline-block">
                 <div class="result-content" ref="ninePalaceRef" v-html="safeHtml(extractPureGrid(paiPanResult.result))" @click="handleGridCellClick"></div>
                 <svg v-if="showSanHeJu" class="sanheju-overlay" :width="gridSize.w" :height="gridSize.h" @click.stop>
-                  <line v-for="(line, i) in sanhejuLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" stroke="rgba(255,255,255,0.9)" stroke-width="6" stroke-linecap="round" fill="none"/>
-                  <line v-for="(line, i) in sanhejuLines" :key="'d'+i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="3" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
+                  <line v-for="(line, i) in sanhejuLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="1.5" stroke-dasharray="6,3" stroke-linecap="round" fill="none" opacity="0.6"/>
                 </svg>
               </div>
-              <button v-if="paiPanResult" @click="toggleSanHeJu" class="sanheju-btn">三合局</button>
 
               <!-- 奇仪格局信息 -->
               <div v-if="selectedPalacePatterns" class="palace-patterns">
-                <h4>奇仪格局</h4>
+                <div class="pattern-header">
+                  <h4>奇仪格局</h4>
+                  <button v-if="paiPanResult" @click="toggleSanHeJu" class="sanheju-btn" :class="{active:showSanHeJu}">三合局</button>
+                </div>
                 <div v-for="(item, idx) in selectedPalacePatterns" :key="idx" class="pattern-item">
                   <span class="pattern-combination">{{ item.tianGan }}+{{ item.diGan }}</span>
                   <span class="pattern-name">{{ item.pattern.name }}</span>
@@ -965,27 +966,40 @@ function computeSanHeJuLines() {
   gridSize.w = rect?.width ?? 0
   gridSize.h = rect?.height ?? 0
 
-  // 三合局: [地支列表, 宫名列表, 化神五行, 颜色]
-  const ju: [string[], string[], string, string][] = [
-    [['申','子','辰'], ['坤宫','坎宫','巽宫'], '水', '#2980b9'],
-    [['亥','卯','未'], ['乾宫','震宫','坤宫'], '木', '#27ae60'],
-    [['寅','午','戌'], ['艮宫','离宫','乾宫'], '火', '#e74c3c'],
-    [['巳','酉','丑'], ['巽宫','兑宫','艮宫'], '金', '#8e44ad'],
+  // 地支在宫格内的偏移比例：x%, y% （0左上→100右下）
+  const dzOffset: Record<string, [number,number]> = {
+    '子':[50,50],'卯':[50,50],'午':[50,50],'酉':[50,50],
+    '丑':[75,75],'寅':[25,75],'辰':[25,75],'巳':[75,75],
+    '未':[25,75],'申':[75,75],'戌':[75,25],'亥':[25,75],
+  }
+  // 地支→宫名
+  const dzGong: Record<string,string> = {'子':'坎宫','丑':'艮宫','寅':'艮宫','卯':'震宫','辰':'巽宫','巳':'巽宫',
+    '午':'离宫','未':'坤宫','申':'坤宫','酉':'兑宫','戌':'乾宫','亥':'乾宫'}
+
+  // 三合局: [地支1,地支2,地支3, 颜色]
+  const ju: [string,string,string,string][] = [
+    ['申','子','辰','#2980b9'],
+    ['亥','卯','未','#27ae60'],
+    ['寅','午','戌','#e74c3c'],
+    ['巳','酉','丑','#8e44ad'],
   ]
   const cells = grid.querySelectorAll<HTMLElement>('td[data-gong]')
-  for (const [dizhi, gongNames, element, color] of ju) {
-    const points: {x:number;y:number}[] = []
-    for (const gn of gongNames) {
+  for (const [dz1, dz2, dz3, color] of ju) {
+    const getPt = (dz: string): {x:number;y:number}|null => {
+      const gn = dzGong[dz]
+      const off = dzOffset[dz]
+      if (!gn || !off) return null
       const td = Array.from(cells).find(c => c.getAttribute('data-gong') === gn)
-      if (td) {
-        const r = td.getBoundingClientRect()
-        points.push({ x: (r?.left ?? 0) - rl + (r?.width ?? 0)/2, y: (r?.top ?? 0) - rt + (r?.height ?? 0)/2 })
-      }
+      if (!td) return null
+      const r = td.getBoundingClientRect()
+      const w = r?.width ?? 0, h = r?.height ?? 0
+      return { x: (r?.left ?? 0) - rl + w * off[0]/100, y: (r?.top ?? 0) - rt + h * off[1]/100 }
     }
-    if (points.length === 3) {
-      const p0 = points[0]!, p1 = points[1]!, p2 = points[2]!
-      sanhejuLines.value.push({ x1:p0.x, y1:p0.y, x2:p1.x, y2:p1.y, color })
+    const p1 = getPt(dz1), p2 = getPt(dz2), p3 = getPt(dz3)
+    if (p1 && p2 && p3) {
       sanhejuLines.value.push({ x1:p1.x, y1:p1.y, x2:p2.x, y2:p2.y, color })
+      sanhejuLines.value.push({ x1:p2.x, y1:p2.y, x2:p3.x, y2:p3.y, color })
+      sanhejuLines.value.push({ x1:p3.x, y1:p3.y, x2:p1.x, y2:p1.y, color })
     }
   }
 }
@@ -4399,7 +4413,6 @@ h2 {
 }
 
 .sanheju-btn {
-  margin-left: 8px;
   padding: 2px 10px;
   font-size: 12px;
   border: 1px solid #8b4513;
@@ -4411,6 +4424,18 @@ h2 {
 .sanheju-btn:hover {
   background: #8b4513;
   color: #fff;
+}
+.sanheju-btn.active {
+  background: #8b4513;
+  color: #fff;
+}
+.pattern-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pattern-header h4 {
+  margin: 0;
 }
 
 @media (max-width: 768px) {
