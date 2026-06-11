@@ -366,7 +366,13 @@
 
               <!-- 九宫格排盘（只显示表格，移除基础信息文字） -->
               <h4>时盘九宫格排盘</h4>
-              <div class="result-content" ref="ninePalaceRef" v-html="safeHtml(extractPureGrid(paiPanResult.result))" @click="handleGridCellClick"></div>
+              <div class="result-content" ref="ninePalaceRef" v-html="safeHtml(extractPureGrid(paiPanResult.result))" @click="handleGridCellClick" style="position:relative">
+                <svg v-if="showSanHeJu" class="sanheju-overlay" :width="gridSize.w" :height="gridSize.h" @click.stop>
+                  <line v-for="(line, i) in sanhejuLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" stroke="rgba(255,255,255,0.9)" stroke-width="6" stroke-linecap="round" fill="none"/>
+                  <line v-for="(line, i) in sanhejuLines" :key="'d'+i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="3" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <button v-if="paiPanResult" @click="toggleSanHeJu" class="sanheju-btn">三合局</button>
 
               <!-- 奇仪格局信息 -->
               <div v-if="selectedPalacePatterns" class="palace-patterns">
@@ -741,7 +747,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, reactive, computed, onMounted, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import {
   paipanAlgorithm
@@ -938,6 +944,50 @@ const kePanPalaceRelations = ref<{woKe: string[]; keWo: string[]; woSheng: strin
 const kePanPalacePatterns = ref<{ tianGan: string; diGan: string; pattern: QiYiPattern }[] | null>(null);
 const kePanAnalysis = ref<PalaceAnalysis | null>(null);
 const palaceAnalysis = ref<PalaceAnalysis | null>(null);
+const showSanHeJu = ref(false)
+const gridSize = reactive({ w: 0, h: 0 })
+interface SanHeLine { x1: number; y1: number; x2: number; y2: number; color: string }
+const sanhejuLines = ref<SanHeLine[]>([])
+
+function toggleSanHeJu() {
+  showSanHeJu.value = !showSanHeJu.value
+  if (showSanHeJu.value) {
+    computeSanHeJuLines()
+  }
+}
+function computeSanHeJuLines() {
+  sanhejuLines.value = []
+  const grid = ninePalaceRef.value
+  if (!grid) return
+  const rect = grid.getBoundingClientRect()
+  const rl = rect?.left ?? 0, rt = rect?.top ?? 0
+  gridSize.w = rect?.width ?? 0
+  gridSize.h = rect?.height ?? 0
+
+  // 三合局: [地支列表, 宫名列表, 化神五行, 颜色]
+  const ju: [string[], string[], string, string][] = [
+    [['申','子','辰'], ['坤宫','坎宫','巽宫'], '水', '#2980b9'],
+    [['亥','卯','未'], ['乾宫','震宫','坤宫'], '木', '#27ae60'],
+    [['寅','午','戌'], ['艮宫','离宫','乾宫'], '火', '#e74c3c'],
+    [['巳','酉','丑'], ['巽宫','兑宫','艮宫'], '金', '#8e44ad'],
+  ]
+  const cells = grid.querySelectorAll<HTMLElement>('td[data-gong]')
+  for (const [dizhi, gongNames, element, color] of ju) {
+    const points: {x:number;y:number}[] = []
+    for (const gn of gongNames) {
+      const td = Array.from(cells).find(c => c.getAttribute('data-gong') === gn)
+      if (td) {
+        const r = td.getBoundingClientRect()
+        points.push({ x: (r?.left ?? 0) - rl + (r?.width ?? 0)/2, y: (r?.top ?? 0) - rt + (r?.height ?? 0)/2 })
+      }
+    }
+    if (points.length === 3) {
+      const p0 = points[0]!, p1 = points[1]!, p2 = points[2]!
+      sanhejuLines.value.push({ x1:p0.x, y1:p0.y, x2:p1.x, y2:p1.y, color })
+      sanhejuLines.value.push({ x1:p1.x, y1:p1.y, x2:p2.x, y2:p2.y, color })
+    }
+  }
+}
 
 // 九宫格宫的五行属性定义
 // 五行相克：金克木、木克土、土克水、水克火、火克金
@@ -4338,6 +4388,28 @@ h2 {
   vertical-align: middle;
   padding: 5px;
   border: 1px solid #ccc;
+}
+
+.sanheju-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.sanheju-btn {
+  margin-left: 8px;
+  padding: 2px 10px;
+  font-size: 12px;
+  border: 1px solid #8b4513;
+  background: #f5f0e8;
+  color: #8b4513;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.sanheju-btn:hover {
+  background: #8b4513;
+  color: #fff;
 }
 
 @media (max-width: 768px) {
