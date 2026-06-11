@@ -366,7 +366,8 @@
 
               <!-- 九宫格排盘（只显示表格，移除基础信息文字） -->
               <h4>时盘九宫格排盘</h4>
-              <div class="result-content" ref="ninePalaceRef" v-html="safeHtml(extractPureGrid(paiPanResult.result))" @click="handleGridCellClick" style="position:relative">
+              <div style="position:relative;display:inline-block">
+                <div class="result-content" ref="ninePalaceRef" v-html="safeHtml(extractPureGrid(paiPanResult.result))" @click="handleGridCellClick"></div>
                 <svg v-if="showSanHeJu" class="sanheju-overlay" :width="gridSize.w" :height="gridSize.h" @click.stop>
                   <line v-for="(line, i) in sanhejuLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" stroke="rgba(255,255,255,0.9)" stroke-width="6" stroke-linecap="round" fill="none"/>
                   <line v-for="(line, i) in sanhejuLines" :key="'d'+i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="3" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
