@@ -65,11 +65,19 @@
     <div v-show="activeTab === 'ai'" class="settings-form">
       <div class="setting-item">
         <label for="ai-model">模型:</label>
-        <select id="ai-model" v-model="aiConfig.model">
-          <option value="deepseek-v4-flash">DeepSeek V4 Flash</option>
-          <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
-          <option value="custom">自定义</option>
-        </select>
+        <div class="model-select-wrap">
+          <select id="ai-model" v-model="aiConfig.model">
+            <option value="deepseek-v4-flash">DeepSeek V4 Flash</option>
+            <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
+            <option value="custom">自定义</option>
+          </select>
+          <span v-if="aiConfig.isDefault" class="default-badge">⭐ 默认</span>
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <label for="ai-default">设为默认模型:</label>
+        <input type="checkbox" id="ai-default" v-model="aiConfig.isDefault">
       </div>
 
       <div v-if="aiConfig.model === 'custom'" class="setting-item">
@@ -161,6 +169,7 @@ interface AiConfig {
   timeout: number;
   reasoning: boolean;
   customModelLabel: string;
+  isDefault: boolean;
 }
 
 const settings = reactive<Settings>({
@@ -183,7 +192,8 @@ const aiConfig = reactive<AiConfig>({
   maxTokens: 4096,
   timeout: 60,
   reasoning: false,
-  customModelLabel: 'scnet'
+  customModelLabel: 'scnet',
+  isDefault: true
 });
 
 const loadSettings = () => {
@@ -219,6 +229,7 @@ const loadAiConfig = () => {
       aiConfig.timeout = parsed.timeout || 60;
       aiConfig.reasoning = parsed.reasoning || false;
       aiConfig.customModelLabel = parsed.customModelLabel || 'scnet';
+      aiConfig.isDefault = parsed.isDefault !== undefined ? parsed.isDefault : true;
     }
   } catch (error) {
     console.error('加载 AI 配置失败:', error);
@@ -380,6 +391,18 @@ h2 {
   border-radius: 4px;
   background-color: white;
   font-size: 13px;
+}
+
+.model-select-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.default-badge {
+  font-size: 12px;
+  color: #f39c12;
+  white-space: nowrap;
 }
 
 .password-wrapper {
