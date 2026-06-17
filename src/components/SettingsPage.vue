@@ -66,10 +66,14 @@
       <div class="setting-item">
         <label for="ai-model">模型:</label>
         <div class="model-select-wrap">
-          <select id="ai-model" v-model="aiConfig.model">
-            <option value="deepseek-v4-flash">DeepSeek V4 Flash</option>
-            <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
-            <option value="custom">自定义</option>
+          <select id="ai-model" v-model="aiConfig.model" @change="onModelChange">
+            <optgroup label="DeepSeek">
+              <option value="deepseek-v4-flash">DeepSeek V4 Flash</option>
+              <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
+            </optgroup>
+            <optgroup label="自定义">
+              <option v-for="m in aiConfig.customModels" :key="m.key" :value="m.key">{{ m.label }}</option>
+            </optgroup>
           </select>
           <span v-if="aiConfig.isDefault" class="default-badge">⭐ 默认</span>
         </div>
@@ -80,45 +84,53 @@
         <input type="checkbox" id="ai-default" v-model="aiConfig.isDefault">
       </div>
 
-      <div v-if="aiConfig.model === 'custom'" class="setting-item">
-        <label for="ai-custom-label">自定义模型名:</label>
-        <input type="text" id="ai-custom-label" v-model="aiConfig.customModelLabel" placeholder="scnet">
-      </div>
-
-      <div v-if="aiConfig.model === 'custom'" class="setting-item">
-        <label for="ai-custom-model-id">模型 ID:</label>
-        <input type="text" id="ai-custom-model-id" v-model="aiConfig.customModelId" placeholder="MiniMax-M2.5" class="input-wide">
-      </div>
-
-      <div v-if="aiConfig.model === 'custom'" class="setting-item">
-        <label for="ai-custom-api-url">OpenAI URL:</label>
-        <input type="text" id="ai-custom-api-url" v-model="aiConfig.customApiUrl" placeholder="https://api.scnet.cn/api/llm/v1" class="input-wide">
-      </div>
-
-      <div v-if="aiConfig.model === 'custom'" class="setting-item">
-        <label for="ai-custom-anthropic-url">Anthropic URL:</label>
-        <input type="text" id="ai-custom-anthropic-url" v-model="aiConfig.customAnthropicUrl" placeholder="https://api.scnet.cn/api/llm/anthropic" class="input-wide">
-      </div>
-
-      <div v-if="aiConfig.model === 'custom'" class="setting-item">
-        <label for="ai-custom-api-key">API Key:</label>
-        <div class="password-wrapper">
-          <input :type="showApiKey ? 'text' : 'password'" id="ai-custom-api-key" v-model="aiConfig.customApiKey" placeholder="sk-..." class="input-wide">
-          <button class="toggle-pwd-btn" @click="showApiKey = !showApiKey">{{ showApiKey ? '隐藏' : '显示' }}</button>
+      <!-- 自定义模型: 选中条目时显示编辑区 -->
+      <template v-if="currentCustom">
+        <div class="custom-section">
+          <div class="custom-section-title">
+            <span>{{ currentCustom.label }}</span>
+            <button class="remove-btn" @click="removeCustomModel(aiConfig.model)">删除</button>
+          </div>
+          <div class="setting-item">
+            <label>名称:</label>
+            <input type="text" v-model="currentCustom.label" class="input-wide" placeholder="scnet">
+          </div>
+          <div class="setting-item">
+            <label>模型 ID:</label>
+            <input type="text" v-model="currentCustom.modelId" class="input-wide" placeholder="MiniMax-M2.5">
+          </div>
+          <div class="setting-item">
+            <label>OpenAI URL:</label>
+            <input type="text" v-model="currentCustom.apiUrl" class="input-wide" placeholder="https://api.scnet.cn/api/llm/v1">
+          </div>
+          <div class="setting-item">
+            <label>Anthropic URL:</label>
+            <input type="text" v-model="currentCustom.anthropicUrl" class="input-wide" placeholder="https://api.scnet.cn/api/llm/anthropic">
+          </div>
+          <div class="setting-item">
+            <label>API Key:</label>
+            <div class="password-wrapper">
+              <input :type="showApiKey ? 'text' : 'password'" v-model="currentCustom.apiKey" placeholder="sk-..." class="input-wide">
+              <button class="toggle-pwd-btn" @click="showApiKey = !showApiKey">{{ showApiKey ? '隐藏' : '显示' }}</button>
+            </div>
+          </div>
         </div>
-      </div>
-      <div v-else class="setting-item">
-        <label>API URL:</label>
-        <span class="fixed-url">https://api.deepseek.com/v1</span>
-      </div>
+      </template>
 
-      <div v-if="aiConfig.model !== 'custom'" class="setting-item">
-        <label for="ai-deepseek-api-key">API Key:</label>
-        <div class="password-wrapper">
-          <input :type="showApiKey ? 'text' : 'password'" id="ai-deepseek-api-key" v-model="aiConfig.deepseekApiKey" placeholder="sk-..." class="input-wide">
-          <button class="toggle-pwd-btn" @click="showApiKey = !showApiKey">{{ showApiKey ? '隐藏' : '显示' }}</button>
+      <!-- DeepSeek 固定信息 -->
+      <template v-if="aiConfig.model === 'deepseek-v4-flash' || aiConfig.model === 'deepseek-v4-pro'">
+        <div class="setting-item">
+          <label>API URL:</label>
+          <span class="fixed-url">https://api.deepseek.com/v1</span>
         </div>
-      </div>
+        <div class="setting-item">
+          <label for="ai-deepseek-api-key">API Key:</label>
+          <div class="password-wrapper">
+            <input :type="showApiKey ? 'text' : 'password'" id="ai-deepseek-api-key" v-model="aiConfig.deepseekApiKey" placeholder="sk-..." class="input-wide">
+            <button class="toggle-pwd-btn" @click="showApiKey = !showApiKey">{{ showApiKey ? '隐藏' : '显示' }}</button>
+          </div>
+        </div>
+      </template>
 
       <div class="setting-item">
         <label for="ai-temperature">温度:</label>
@@ -143,6 +155,10 @@
         <input type="checkbox" id="ai-reasoning" v-model="aiConfig.reasoning">
       </div>
 
+      <div class="add-model-row">
+        <button @click="addCustomModel" class="add-btn">+ 添加自定义模型</button>
+      </div>
+
       <div class="setting-actions">
         <button @click="testAiConnection" class="test-btn" :disabled="testing">{{ testing ? '测试中...' : '测试' }}</button>
         <button @click="goBack" class="back-btn">返回</button>
@@ -156,7 +172,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, onMounted, watch } from 'vue';
+import { reactive, ref, computed, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -176,20 +192,23 @@ interface Settings {
   showTimeFlow: boolean;
 }
 
+interface CustomModelEntry {
+  key: string;
+  label: string;
+  modelId: string;
+  apiUrl: string;
+  anthropicUrl: string;
+  apiKey: string;
+}
+
 interface AiConfig {
   model: string;
-  modelId: number;
-  deepseekApiUrl: string;
   deepseekApiKey: string;
-  customApiUrl: string;
-  customAnthropicUrl: string;
-  customApiKey: string;
-  customModelId: string;
+  customModels: CustomModelEntry[];
   temperature: number;
   maxTokens: number;
   timeout: number;
   reasoning: boolean;
-  customModelLabel: string;
   isDefault: boolean;
 }
 
@@ -206,20 +225,62 @@ const settings = reactive<Settings>({
 
 const aiConfig = reactive<AiConfig>({
   model: 'deepseek-v4-flash',
-  modelId: 1,
-  deepseekApiUrl: 'https://api.deepseek.com/v1',
   deepseekApiKey: '',
-  customApiUrl: 'https://api.scnet.cn/api/llm/v1',
-  customAnthropicUrl: 'https://api.scnet.cn/api/llm/anthropic',
-  customApiKey: '',
-  customModelId: 'MiniMax-M2.5',
+  customModels: [
+    {
+      key: 'custom_1',
+      label: 'scnet',
+      modelId: 'MiniMax-M2.5',
+      apiUrl: 'https://api.scnet.cn/api/llm/v1',
+      anthropicUrl: 'https://api.scnet.cn/api/llm/anthropic',
+      apiKey: ''
+    }
+  ],
   temperature: 0.7,
   maxTokens: 4096,
   timeout: 60,
   reasoning: false,
-  customModelLabel: 'scnet',
   isDefault: true
 });
+
+let customKeyCounter = 2
+
+// 当前选中的自定义条目
+const currentCustom = computed(() => {
+  if (aiConfig.model.startsWith('custom_')) {
+    return aiConfig.customModels.find(m => m.key === aiConfig.model) || null
+  }
+  return null
+})
+
+function onModelChange() {
+  // 切换模型时清除测试结果
+  testResult.value = null
+}
+
+function addCustomModel() {
+  const key = `custom_${customKeyCounter++}`
+  aiConfig.customModels.push({
+    key,
+    label: '新模型',
+    modelId: '',
+    apiUrl: '',
+    anthropicUrl: '',
+    apiKey: ''
+  })
+  aiConfig.model = key
+}
+
+function removeCustomModel(key: string) {
+  const idx = aiConfig.customModels.findIndex(m => m.key === key)
+  if (idx === -1) return
+  aiConfig.customModels.splice(idx, 1)
+  if (aiConfig.customModels.length === 0) {
+    aiConfig.model = 'deepseek-v4-flash'
+  } else {
+    aiConfig.model = aiConfig.customModels[Math.min(idx, aiConfig.customModels.length - 1)]!.key
+  }
+}
 
 const loadSettings = () => {
   try {
@@ -246,19 +307,19 @@ const loadAiConfig = () => {
     if (saved) {
       const parsed = JSON.parse(saved);
       aiConfig.model = parsed.model || 'deepseek-v4-flash';
-      aiConfig.modelId = parsed.modelId || 1;
-      aiConfig.deepseekApiUrl = parsed.deepseekApiUrl || 'https://api.deepseek.com/v1';
       aiConfig.deepseekApiKey = parsed.deepseekApiKey || '';
-      aiConfig.customApiUrl = parsed.customApiUrl || 'https://api.scnet.cn/api/llm/v1';
-      aiConfig.customAnthropicUrl = parsed.customAnthropicUrl || 'https://api.scnet.cn/api/llm/anthropic';
-      aiConfig.customApiKey = parsed.customApiKey || '';
-      aiConfig.customModelId = parsed.customModelId || 'MiniMax-M2.5';
+      aiConfig.customModels = Array.isArray(parsed.customModels) ? parsed.customModels : [
+        { key: 'custom_1', label: 'scnet', modelId: 'MiniMax-M2.5', apiUrl: 'https://api.scnet.cn/api/llm/v1', anthropicUrl: 'https://api.scnet.cn/api/llm/anthropic', apiKey: '' }
+      ];
       aiConfig.temperature = parsed.temperature ?? 0.7;
       aiConfig.maxTokens = parsed.maxTokens || 4096;
       aiConfig.timeout = parsed.timeout || 60;
       aiConfig.reasoning = parsed.reasoning || false;
-      aiConfig.customModelLabel = parsed.customModelLabel || 'scnet';
       aiConfig.isDefault = parsed.isDefault !== undefined ? parsed.isDefault : true;
+      customKeyCounter = aiConfig.customModels.reduce((max, m) => {
+        const n = parseInt(m.key.replace('custom_', ''))
+        return isNaN(n) ? max : Math.max(max, n + 1)
+      }, customKeyCounter)
     }
   } catch (error) {
     console.error('加载 AI 配置失败:', error);
@@ -296,12 +357,27 @@ const resetToDefaults = () => {
 };
 
 const getActiveApiKey = () => {
-  return aiConfig.model === 'custom' ? aiConfig.customApiKey : aiConfig.deepseekApiKey
+  if (aiConfig.model.startsWith('custom_')) {
+    const m = aiConfig.customModels.find(c => c.key === aiConfig.model)
+    return m ? m.apiKey : ''
+  }
+  return aiConfig.deepseekApiKey
+}
+
+const getActiveModelId = () => {
+  if (aiConfig.model.startsWith('custom_')) {
+    const m = aiConfig.customModels.find(c => c.key === aiConfig.model)
+    return m ? m.modelId : ''
+  }
+  return aiConfig.model === 'deepseek-v4-flash' ? 'DeepSeek-V4-Flash' : 'DeepSeek-V4-Pro'
 }
 
 const getApiUrl = () => {
-  if (aiConfig.model === 'custom') return (aiConfig.customApiUrl || 'https://api.scnet.cn/api/llm/v1').replace(/\/+$/, '')
-  return aiConfig.deepseekApiUrl || 'https://api.deepseek.com/v1'
+  if (aiConfig.model.startsWith('custom_')) {
+    const m = aiConfig.customModels.find(c => c.key === aiConfig.model)
+    return m ? (m.apiUrl || 'https://api.scnet.cn/api/llm/v1').replace(/\/+$/, '') : 'https://api.scnet.cn/api/llm/v1'
+  }
+  return 'https://api.deepseek.com/v1'
 }
 
 const testAiConnection = async () => {
@@ -499,6 +575,61 @@ h2 {
   text-align: center;
   font-size: 14px;
   color: #333;
+}
+
+.custom-section {
+  border: 1px solid #e0d0f0;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  background: #faf5ff;
+}
+
+.custom-section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #7b1fa2;
+}
+
+.remove-btn {
+  padding: 4px 12px;
+  border: 1px solid #e57373;
+  border-radius: 4px;
+  background: #fff;
+  color: #e53935;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.remove-btn:hover {
+  background: #ffebee;
+}
+
+.add-model-row {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.add-btn {
+  padding: 8px 24px;
+  border: 2px dashed #aaa;
+  border-radius: 6px;
+  background: #fafafa;
+  color: #666;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.add-btn:hover {
+  border-color: #7b1fa2;
+  color: #7b1fa2;
+  background: #faf5ff;
 }
 
 .setting-actions {
