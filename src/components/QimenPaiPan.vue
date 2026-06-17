@@ -5514,7 +5514,7 @@ h2 {
 
 .shichen-time {
   font-size: 8px;
-  color: #999;
+  color: inherit;
 }
 
 .current-shichen .shichen-time {
