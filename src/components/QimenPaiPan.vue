@@ -5490,18 +5490,18 @@ h2 {
 }
 
 .shichen-button.current-shichen {
-  color: #a19851;
+  color: #555;
   font-weight: 600;
 }
 
 .shichen-button.active-shichen {
-  color: #a19851;
-  font-weight: 600;
+  color: #333;
+  font-weight: 700;
   border-bottom: 2px solid #a19851;
 }
 
 .shichen-button.current-shichen.active-shichen {
-  color: #a19851;
+  color: #333;
   font-weight: 700;
   border-bottom: 2px solid #a19851;
 }
