@@ -5455,64 +5455,57 @@ h2 {
 .shichen-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 4px;
 }
 
 .shichen-button {
-  padding: 6px 4px;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  background-color: #f8f9fa;
+  padding: 4px 3px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
   cursor: pointer;
-  font-size: 11px;
-  transition: all 0.2s ease;
+  font-size: 10px;
+  transition: all 0.15s ease;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
+  min-height: 28px;
+  color: #666;
 }
 
 .shichen-button:hover {
-  background-color: #f0ede0;
-  border-color: #a19851;
-  transform: none;
-  box-shadow: none;
+  color: #333;
+  border-bottom-color: #ddd;
 }
 
 .shichen-button.current-shichen {
-  background-color: #fff;
-  border-color: #a19851;
   color: #a19851;
   font-weight: 600;
 }
 
 .shichen-button.active-shichen {
-  background-color: #fff;
-  border-color: #a19851;
-  border-bottom: 3px solid #a19851;
   color: #a19851;
   font-weight: 600;
-  box-shadow: none;
+  border-bottom: 2px solid #a19851;
 }
 
 .shichen-button.current-shichen.active-shichen {
-  background-color: #a19851;
-  border-color: #a19851;
-  color: #fff;
-  border-bottom: 3px solid #8a7f46;
-  box-shadow: none;
+  color: #a19851;
+  font-weight: 700;
+  border-bottom: 2px solid #a19851;
 }
 
 .shichen-name {
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 600;
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 
 .shichen-time {
-  font-size: 9px;
+  font-size: 8px;
   color: #999;
 }
 
