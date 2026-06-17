@@ -92,7 +92,7 @@
 
       <div class="setting-item">
         <label for="ai-api-url">API URL:</label>
-        <input type="text" id="ai-api-url" v-model="aiConfig.apiUrl" placeholder="https://api.deepseek.com">
+        <input type="text" id="ai-api-url" v-model="aiConfig.apiUrl" placeholder="https://api.deepseek.com/v1">
       </div>
 
       <div class="setting-item">
@@ -186,7 +186,7 @@ const settings = reactive<Settings>({
 const aiConfig = reactive<AiConfig>({
   model: 'deepseek-v4-flash',
   modelId: 1,
-  apiUrl: 'https://api.deepseek.com',
+  apiUrl: 'https://api.deepseek.com/v1',
   apiKey: '',
   temperature: 0.7,
   maxTokens: 4096,
@@ -222,7 +222,7 @@ const loadAiConfig = () => {
       const parsed = JSON.parse(saved);
       aiConfig.model = parsed.model || 'deepseek-v4-flash';
       aiConfig.modelId = parsed.modelId || 1;
-      aiConfig.apiUrl = parsed.apiUrl || 'https://api.deepseek.com';
+      aiConfig.apiUrl = parsed.apiUrl || 'https://api.deepseek.com/v1';
       aiConfig.apiKey = parsed.apiKey || '';
       aiConfig.temperature = parsed.temperature ?? 0.7;
       aiConfig.maxTokens = parsed.maxTokens || 4096;
@@ -274,10 +274,10 @@ const testAiConnection = async () => {
   testing.value = true;
   testResult.value = null;
   try {
-    const baseUrl = (aiConfig.apiUrl || 'https://api.deepseek.com').replace(/\/+$/, '')
+    const baseUrl = (aiConfig.apiUrl || 'https://api.deepseek.com/v1').replace(/\/+$/, '')
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), (aiConfig.timeout || 60) * 1000);
-    const res = await fetch(`${baseUrl}/v1/models`, {
+    const res = await fetch(`${baseUrl}/models`, {
       signal: controller.signal,
       headers: {
         'Authorization': `Bearer ${aiConfig.apiKey}`,
