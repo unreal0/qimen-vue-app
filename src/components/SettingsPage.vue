@@ -67,7 +67,7 @@
         <label for="ai-model">模型:</label>
         <select id="ai-model" v-model="aiConfig.model">
           <option value="deepseek-v4-flash-1">deepseek-v4-flash-1</option>
-          <option value="deepseek-pro">deepseek-pro</option>
+          <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
         </select>
       </div>
 
