@@ -91,8 +91,8 @@
       </div>
 
       <div v-if="aiConfig.model === 'custom'" class="setting-item">
-        <label for="ai-api-url">API URL:</label>
-        <input type="text" id="ai-api-url" v-model="aiConfig.apiUrl" placeholder="https://api.scnet.cn/api/llm/v1">
+        <label for="ai-custom-api-url">API URL:</label>
+        <input type="text" id="ai-custom-api-url" v-model="aiConfig.customApiUrl" placeholder="https://api.scnet.cn/api/llm/v1">
       </div>
       <div v-else class="setting-item">
         <label>API URL:</label>
@@ -102,7 +102,7 @@
       <div class="setting-item">
         <label for="ai-api-key">API Key:</label>
         <div class="password-wrapper">
-          <input :type="showApiKey ? 'text' : 'password'" id="ai-api-key" v-model="aiConfig.apiKey" placeholder="sk-...">
+          <input :type="showApiKey ? 'text' : 'password'" id="ai-api-key" v-model="aiConfig.model === 'custom' ? aiConfig.customApiKey : aiConfig.deepseekApiKey" :placeholder="aiConfig.model === 'custom' ? 'sk-...' : 'sk-...'">
           <button class="toggle-pwd-btn" @click="showApiKey = !showApiKey">{{ showApiKey ? '隐藏' : '显示' }}</button>
         </div>
       </div>
@@ -166,8 +166,10 @@ interface Settings {
 interface AiConfig {
   model: string;
   modelId: number;
-  apiUrl: string;
-  apiKey: string;
+  deepseekApiUrl: string;
+  deepseekApiKey: string;
+  customApiUrl: string;
+  customApiKey: string;
   temperature: number;
   maxTokens: number;
   timeout: number;
@@ -190,8 +192,10 @@ const settings = reactive<Settings>({
 const aiConfig = reactive<AiConfig>({
   model: 'deepseek-v4-flash',
   modelId: 1,
-  apiUrl: 'https://api.deepseek.com/v1',
-  apiKey: '',
+  deepseekApiUrl: 'https://api.deepseek.com/v1',
+  deepseekApiKey: '',
+  customApiUrl: 'https://api.scnet.cn/api/llm/v1',
+  customApiKey: '',
   temperature: 0.7,
   maxTokens: 4096,
   timeout: 60,
@@ -226,8 +230,10 @@ const loadAiConfig = () => {
       const parsed = JSON.parse(saved);
       aiConfig.model = parsed.model || 'deepseek-v4-flash';
       aiConfig.modelId = parsed.modelId || 1;
-      aiConfig.apiUrl = parsed.apiUrl || 'https://api.deepseek.com/v1';
-      aiConfig.apiKey = parsed.apiKey || '';
+      aiConfig.deepseekApiUrl = parsed.deepseekApiUrl || 'https://api.deepseek.com/v1';
+      aiConfig.deepseekApiKey = parsed.deepseekApiKey || '';
+      aiConfig.customApiUrl = parsed.customApiUrl || 'https://api.scnet.cn/api/llm/v1';
+      aiConfig.customApiKey = parsed.customApiKey || '';
       aiConfig.temperature = parsed.temperature ?? 0.7;
       aiConfig.maxTokens = parsed.maxTokens || 4096;
       aiConfig.timeout = parsed.timeout || 60;
@@ -270,13 +276,18 @@ const resetToDefaults = () => {
   settings.showTimeFlow = true;
 };
 
+const getActiveApiKey = () => {
+  return aiConfig.model === 'custom' ? aiConfig.customApiKey : aiConfig.deepseekApiKey
+}
+
 const getApiUrl = () => {
-  if (aiConfig.model === 'custom') return (aiConfig.apiUrl || 'https://api.scnet.cn/api/llm/v1').replace(/\/+$/, '')
-  return 'https://api.deepseek.com/v1'
+  if (aiConfig.model === 'custom') return (aiConfig.customApiUrl || 'https://api.scnet.cn/api/llm/v1').replace(/\/+$/, '')
+  return aiConfig.deepseekApiUrl || 'https://api.deepseek.com/v1'
 }
 
 const testAiConnection = async () => {
-  if (!aiConfig.apiKey) {
+  const apiKey = getActiveApiKey()
+  if (!apiKey) {
     testResult.value = { ok: false, msg: '请先填写 API Key' };
     return;
   }
@@ -289,7 +300,7 @@ const testAiConnection = async () => {
     const res = await fetch(`${baseUrl}/models`, {
       signal: controller.signal,
       headers: {
-        'Authorization': `Bearer ${aiConfig.apiKey}`,
+        'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json'
       }
     });
