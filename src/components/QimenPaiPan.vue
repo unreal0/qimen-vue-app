@@ -191,10 +191,10 @@
 
       <!-- 刻盘信息（一屏显示时才显示） -->
       <div class="kepan-section" v-if="oneScreenMode && useKePan && kePanInfo">
-        <h3>刻盘信息 - {{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时{{ selectedMinute }}分</h3>
+        <h3>刻盘信息 - {{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时{{ selectedMinute }}分 {{ solarTimeDisplay }}</h3>
         <div class="kepan-details">
           <div class="detail-row">
-            <strong>日期:{{ kePanInfo.details?.date?.solar }} ({{ kePanInfo.details?.date?.lunar }})</strong>
+            <strong>日期:{{ kePanInfo.details?.date?.solar }} ({{ kePanInfo.details?.date?.lunar }}) {{ solarTimeDisplay }}</strong>
           </div>
           <div class="detail-row">
             <strong>当前时辰的哪一刻:第{{ kePanInfo.keShu }}刻 ({{ kePanInfo.keShi }})</strong>
@@ -371,7 +371,7 @@
               <div class="basic-info-grid" v-if="paiPanResult && paiPanResult.details">
                 <div class="basic-info-item">
                   <span class="info-label">日期:</span>
-                  <span class="info-value">{{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时{{ selectedMinute }}分</span>
+                  <span class="info-value">{{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时{{ selectedMinute }}分 {{ solarTimeDisplay }}</span>
                 </div>
                 <div class="basic-info-item">
                   <span class="info-label">节气:</span>
@@ -575,7 +575,7 @@
               <div class="basic-info-grid" v-if="paiPanResult && paiPanResult.details">
                 <div class="basic-info-item">
                   <span class="info-label">日期:</span>
-                  <span class="info-value">{{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时{{ selectedMinute }}分</span>
+                  <span class="info-value">{{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时{{ selectedMinute }}分 {{ solarTimeDisplay }}</span>
                 </div>
                 <div class="basic-info-item">
                   <span class="info-label">节气:</span>
@@ -632,7 +632,7 @@
               <div class="basic-info-grid" v-if="useKePan && kePanInfo">
                 <div class="basic-info-item">
                   <span class="info-label">日期:</span>
-                  <span class="info-value">{{ kePanInfo.details?.date?.solar }} ({{ kePanInfo.details?.date?.lunar }})</span>
+                  <span class="info-value">{{ kePanInfo.details?.date?.solar }} ({{ kePanInfo.details?.date?.lunar }}) {{ solarTimeDisplay }}</span>
                 </div>
                 <div class="basic-info-item">
                   <span class="info-label">当前刻:</span>
@@ -1085,6 +1085,26 @@ const getYearGanFromResult = computed(() => {
   }
   return '—'
 })
+
+// 太阳时显示文本
+const solarTimeDisplay = computed(() => {
+  if (!useSolarTime.value || !solarTimeDetail.value) return ''
+  const totalMinutes = selectedHour.value * 60 + selectedMinute.value + Math.round(solarTimeDetail.value.totalOffset)
+  const h = ((totalMinutes % 1440) + 1440) % 1440
+  const hour = Math.floor(h / 60)
+  const minute = h % 60
+  return `太阳时 ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+})
+
+// 太阳时字符串（用于复制函数）
+const getSolarTimeStr = (): string => {
+  if (!useSolarTime.value || !solarTimeDetail.value) return ''
+  const totalMinutes = selectedHour.value * 60 + selectedMinute.value + Math.round(solarTimeDetail.value.totalOffset)
+  const h = ((totalMinutes % 1440) + 1440) % 1440
+  const hour = Math.floor(h / 60)
+  const minute = h % 60
+  return ` 太阳时 ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+}
 
 // 年份范围（1920-2039）
 const years = Array.from({ length: 120 }, (_, i) => 1920 + i);
@@ -2944,7 +2964,7 @@ const buildContentByOptions = (mode: 'shi' | 'ke' | 'both' = 'shi'): string => {
   if (copyOptions.shiJiChu && paiPanResult.value?.details) {
     const d = paiPanResult.value.details
     content += '=== 时盘基本信息 ===\n'
-    content += `日期：${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分\n`
+    content += `日期：${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分${getSolarTimeStr()}\n`
     content += `节气：${d.solarTerms?.prev || ''} ~ ${d.solarTerms?.current || ''}\n`
     content += `月将：${d.moonGeneral || ''}\n`
     content += `局数：时盘${d.ju || ''}\n`
@@ -2996,7 +3016,7 @@ const buildContentByOptions = (mode: 'shi' | 'ke' | 'both' = 'shi'): string => {
     const k = kePanInfo.value
     if (copyOptions.keJiChu) {
       content += '\n=== 刻盘基本信息 ===\n'
-      content += `${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分`
+      content += `${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分${getSolarTimeStr()}`
       if (k.details?.date?.lunar) content += ` (${k.details?.date?.lunar})`
       content += '\n'
       if (k.keShu !== undefined) content += `时刻：第${k.keShu}刻 (${k.keShi || ''})\n`
