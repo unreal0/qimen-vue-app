@@ -90,9 +90,13 @@
         <input type="number" id="ai-model-id" v-model.number="aiConfig.modelId" min="1" step="1">
       </div>
 
-      <div class="setting-item">
+      <div v-if="aiConfig.model === 'custom'" class="setting-item">
         <label for="ai-api-url">API URL:</label>
-        <input type="text" id="ai-api-url" v-model="aiConfig.apiUrl" placeholder="https://api.deepseek.com/v1">
+        <input type="text" id="ai-api-url" v-model="aiConfig.apiUrl" placeholder="https://api.scnet.cn/api/llm/v1">
+      </div>
+      <div v-else class="setting-item">
+        <label>API URL:</label>
+        <span class="fixed-url">https://api.deepseek.com/v1</span>
       </div>
 
       <div class="setting-item">
@@ -266,6 +270,11 @@ const resetToDefaults = () => {
   settings.showTimeFlow = true;
 };
 
+const getApiUrl = () => {
+  if (aiConfig.model === 'custom') return (aiConfig.apiUrl || 'https://api.scnet.cn/api/llm/v1').replace(/\/+$/, '')
+  return 'https://api.deepseek.com/v1'
+}
+
 const testAiConnection = async () => {
   if (!aiConfig.apiKey) {
     testResult.value = { ok: false, msg: '请先填写 API Key' };
@@ -274,7 +283,7 @@ const testAiConnection = async () => {
   testing.value = true;
   testResult.value = null;
   try {
-    const baseUrl = (aiConfig.apiUrl || 'https://api.deepseek.com/v1').replace(/\/+$/, '')
+    const baseUrl = getApiUrl()
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), (aiConfig.timeout || 60) * 1000);
     const res = await fetch(`${baseUrl}/models`, {
@@ -403,6 +412,15 @@ h2 {
   font-size: 12px;
   color: #f39c12;
   white-space: nowrap;
+}
+
+.fixed-url {
+  font-size: 13px;
+  color: #888;
+  background: #f5f5f5;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-family: monospace;
 }
 
 .password-wrapper {
