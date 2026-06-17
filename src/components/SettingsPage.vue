@@ -561,7 +561,7 @@ h2 {
   background: #fff;
   color: #333;
   font-weight: 600;
-  border-bottom: 2px solid #2196F3;
+  border-bottom: 2px solid #a19851;
   margin-bottom: -2px;
 }
 
@@ -767,11 +767,11 @@ h2 {
 }
 
 .custom-section {
-  border: 1px solid #e0d0f0;
+  border: 1px solid #ddd8c8;
   border-radius: 8px;
   padding: 16px;
   margin-bottom: 20px;
-  background: #faf5ff;
+  background: #faf8f0;
 }
 
 .custom-section-title {
@@ -781,7 +781,7 @@ h2 {
   margin-bottom: 14px;
   font-weight: 600;
   font-size: 14px;
-  color: #7b1fa2;
+  color: #a19851;
 }
 
 .remove-btn {
@@ -816,9 +816,9 @@ h2 {
 }
 
 .add-btn:hover {
-  border-color: #7b1fa2;
-  color: #7b1fa2;
-  background: #faf5ff;
+  border-color: #a19851;
+  color: #a19851;
+  background: #faf5e8;
 }
 
 .setting-actions {
@@ -838,38 +838,38 @@ h2 {
 }
 
 .reset-btn {
-  background-color: #f44336;
+  background-color: #a19851;
   color: white;
   flex: 1;
 }
 
 .reset-btn:hover {
-  background-color: #d32f2f;
+  background-color: #8a7f46;
 }
 
 .test-btn {
-  background-color: #4CAF50;
+  background-color: #a19851;
   color: white;
   flex: 1;
 }
 
 .test-btn:hover:not(:disabled) {
-  background-color: #388E3C;
+  background-color: #8a7f46;
 }
 
 .test-btn:disabled {
-  background-color: #a5d6a7;
+  background-color: #d4c9a0;
   cursor: not-allowed;
 }
 
 .back-btn {
-  background-color: #2196F3;
+  background-color: #a19851;
   color: white;
   flex: 1;
 }
 
 .back-btn:hover {
-  background-color: #1976D2;
+  background-color: #8a7f46;
 }
 
 .test-result {
@@ -881,9 +881,9 @@ h2 {
 }
 
 .test-pass {
-  background-color: #e8f5e9;
-  color: #2e7d32;
-  border: 1px solid #a5d6a7;
+  background-color: #f0f5e8;
+  color: #7a8a51;
+  border: 1px solid #c4d4a7;
 }
 
 .test-fail {
