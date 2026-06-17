@@ -5461,8 +5461,8 @@ h2 {
 .shichen-button {
   padding: 4px 3px;
   border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
+  border-right: 1px solid #eee;
+  border-bottom: 1px solid #eee;
   background: none;
   cursor: pointer;
   font-size: 10px;
@@ -5476,9 +5476,17 @@ h2 {
   color: #666;
 }
 
+.shichen-button:nth-child(4n) {
+  border-right: none;
+}
+
+.shichen-button:nth-last-child(-n+4) {
+  border-bottom: none;
+}
+
 .shichen-button:hover {
   color: #333;
-  border-bottom-color: #ddd;
+  background: #fafafa;
 }
 
 .shichen-button.current-shichen {
