@@ -92,17 +92,24 @@
 
       <div v-if="aiConfig.model === 'custom'" class="setting-item">
         <label for="ai-custom-api-url">API URL:</label>
-        <input type="text" id="ai-custom-api-url" v-model="aiConfig.customApiUrl" placeholder="https://api.scnet.cn/api/llm/v1">
+        <input type="text" id="ai-custom-api-url" v-model="aiConfig.customApiUrl" placeholder="https://api.scnet.cn/api/llm/v1" class="input-wide">
       </div>
       <div v-else class="setting-item">
         <label>API URL:</label>
         <span class="fixed-url">https://api.deepseek.com/v1</span>
       </div>
 
-      <div class="setting-item">
-        <label for="ai-api-key">API Key:</label>
+      <div v-if="aiConfig.model === 'custom'" class="setting-item">
+        <label for="ai-custom-api-key">API Key:</label>
         <div class="password-wrapper">
-          <input :type="showApiKey ? 'text' : 'password'" id="ai-api-key" v-model="aiConfig.model === 'custom' ? aiConfig.customApiKey : aiConfig.deepseekApiKey" :placeholder="aiConfig.model === 'custom' ? 'sk-...' : 'sk-...'">
+          <input :type="showApiKey ? 'text' : 'password'" id="ai-custom-api-key" v-model="aiConfig.customApiKey" placeholder="sk-..." class="input-wide">
+          <button class="toggle-pwd-btn" @click="showApiKey = !showApiKey">{{ showApiKey ? '隐藏' : '显示' }}</button>
+        </div>
+      </div>
+      <div v-else class="setting-item">
+        <label for="ai-deepseek-api-key">API Key:</label>
+        <div class="password-wrapper">
+          <input :type="showApiKey ? 'text' : 'password'" id="ai-deepseek-api-key" v-model="aiConfig.deepseekApiKey" placeholder="sk-..." class="input-wide">
           <button class="toggle-pwd-btn" @click="showApiKey = !showApiKey">{{ showApiKey ? '隐藏' : '显示' }}</button>
         </div>
       </div>
@@ -398,11 +405,15 @@ h2 {
 .setting-item input[type="number"],
 .setting-item input[type="text"],
 .setting-item input[type="password"] {
-  width: 160px;
+  width: 220px;
   padding: 6px 8px;
   border: 1px solid #ddd;
   border-radius: 4px;
   font-size: 13px;
+}
+
+.setting-item .input-wide {
+  width: 320px;
 }
 
 .setting-item select {
@@ -432,6 +443,9 @@ h2 {
   padding: 6px 10px;
   border-radius: 4px;
   font-family: monospace;
+  min-width: 320px;
+  text-align: left;
+  box-sizing: border-box;
 }
 
 .password-wrapper {
