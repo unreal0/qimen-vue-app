@@ -67,11 +67,7 @@
         <label for="ai-model">模型:</label>
         <select id="ai-model" v-model="aiConfig.model">
           <option value="deepseek-v4-flash-1">deepseek-v4-flash-1</option>
-          <option value="deepseek-v3">deepseek-v3</option>
-          <option value="gpt-4o">gpt-4o</option>
-          <option value="gpt-4o-mini">gpt-4o-mini</option>
-          <option value="claude-sonnet-4">claude-sonnet-4</option>
-          <option value="custom">自定义...</option>
+          <option value="deepseek-pro">deepseek-pro</option>
         </select>
       </div>
 
