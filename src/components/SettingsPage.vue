@@ -5,6 +5,7 @@
     <div class="tab-bar">
       <button :class="['tab-btn', { active: activeTab === 'paiPan' }]" @click="activeTab = 'paiPan'">排盘设置</button>
       <button :class="['tab-btn', { active: activeTab === 'ai' }]" @click="activeTab = 'ai'">AI 配置</button>
+      <button :class="['tab-btn', { active: activeTab === 'prompt' }]" @click="activeTab = 'prompt'">提示词</button>
     </div>
 
     <!-- 排盘设置 -->
@@ -168,6 +169,41 @@
         {{ testResult.msg }}
       </div>
     </div>
+
+    <!-- 提示词 -->
+    <div v-show="activeTab === 'prompt'" class="settings-form">
+      <div class="prompt-list">
+        <div v-for="p in prompts" :key="p.key" class="prompt-card" :class="{ 'prompt-editing': editingPromptKey === p.key }">
+          <div class="prompt-header" @click="toggleEditPrompt(p.key)">
+            <span class="prompt-name">{{ p.name }}</span>
+            <span v-if="p.isDefault" class="default-badge">⭐ 默认</span>
+            <span class="prompt-summary">{{ p.content.slice(0, 40) }}{{ p.content.length > 40 ? '...' : '' }}</span>
+          </div>
+          <div v-if="editingPromptKey === p.key" class="prompt-editor">
+            <div class="setting-item">
+              <label>名称:</label>
+              <input type="text" v-model="p.name" class="input-wide" placeholder="提示词名称">
+            </div>
+            <div class="setting-item prompt-textarea-item">
+              <label>内容:</label>
+              <textarea v-model="p.content" class="prompt-textarea" rows="6" placeholder="请输入提示词..."></textarea>
+            </div>
+            <div class="prompt-actions">
+              <button v-if="!p.isDefault" class="default-btn" @click="setDefaultPrompt(p.key)">设为默认</button>
+              <button class="remove-btn" @click="removePrompt(p.key)">删除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="add-model-row">
+        <button @click="addPrompt" class="add-btn">+ 添加提示词</button>
+      </div>
+
+      <div class="setting-actions">
+        <button @click="goBack" class="back-btn">返回</button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -212,6 +248,13 @@ interface AiConfig {
   isDefault: boolean;
 }
 
+interface PromptEntry {
+  key: string;
+  name: string;
+  content: string;
+  isDefault: boolean;
+}
+
 const settings = reactive<Settings>({
   useSolarTime: false,
   longitude: 120,
@@ -244,6 +287,61 @@ const aiConfig = reactive<AiConfig>({
 });
 
 let customKeyCounter = 2
+
+// 提示词
+const prompts = reactive<PromptEntry[]>([
+  { key: 'prompt_1', name: '奇门分析', content: '你是一个奇门遁甲专家，请根据以下排盘信息进行分析...', isDefault: true }
+])
+const editingPromptKey = ref<string | null>(null)
+let promptKeyCounter = 2
+
+function toggleEditPrompt(key: string) {
+  editingPromptKey.value = editingPromptKey.value === key ? null : key
+}
+
+function addPrompt() {
+  const key = `prompt_${promptKeyCounter++}`
+  prompts.push({ key, name: '新提示词', content: '', isDefault: false })
+  editingPromptKey.value = key
+}
+
+function removePrompt(key: string) {
+  const idx = prompts.findIndex(p => p.key === key)
+  if (idx === -1) return
+  if (prompts[idx]?.isDefault && prompts.length > 1) {
+    const next = prompts.find((p, i) => i !== idx)
+    if (next) next.isDefault = true
+  }
+  prompts.splice(idx, 1)
+  if (editingPromptKey.value === key) editingPromptKey.value = null
+}
+
+function setDefaultPrompt(key: string) {
+  prompts.forEach(p => { p.isDefault = false })
+  const p = prompts.find(pp => pp.key === key)
+  if (p) p.isDefault = true
+}
+
+const savePrompts = () => {
+  try { localStorage.setItem('qimenPrompts', JSON.stringify([...prompts])) }
+  catch (e) { console.error('保存提示词失败:', e) }
+}
+
+const loadPrompts = () => {
+  try {
+    const saved = localStorage.getItem('qimenPrompts')
+    if (saved) {
+      const parsed = JSON.parse(saved) as PromptEntry[]
+      prompts.splice(0, prompts.length, ...parsed)
+      promptKeyCounter = prompts.reduce((max, p) => {
+        const n = parseInt(p.key.replace('prompt_', ''))
+        return isNaN(n) ? max : Math.max(max, n + 1)
+      }, promptKeyCounter)
+    }
+  } catch (e) { console.error('加载提示词失败:', e) }
+}
+
+watch(prompts, () => { savePrompts() }, { deep: true })
 
 // 当前选中的自定义条目
 const currentCustom = computed(() => {
@@ -421,6 +519,7 @@ const goBack = () => {
 onMounted(() => {
   loadSettings();
   loadAiConfig();
+  loadPrompts();
 });
 </script>
 
@@ -534,6 +633,96 @@ h2 {
   min-width: 320px;
   text-align: left;
   box-sizing: border-box;
+}
+
+/* 提示词 */
+.prompt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.prompt-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.prompt-card.prompt-editing {
+  border-color: #a19851;
+}
+
+.prompt-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.prompt-header:hover {
+  background: #f8f8f8;
+}
+
+.prompt-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+  min-width: 80px;
+}
+
+.prompt-summary {
+  font-size: 12px;
+  color: #999;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prompt-editor {
+  border-top: 1px solid #e0e0e0;
+  padding: 14px;
+  background: #fafafa;
+}
+
+.prompt-textarea-item {
+  align-items: flex-start;
+}
+
+.prompt-textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+  line-height: 1.5;
+}
+
+.prompt-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.default-btn {
+  padding: 6px 14px;
+  border: 1px solid #a19851;
+  border-radius: 4px;
+  background: #fff;
+  color: #a19851;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.default-btn:hover {
+  background: #faf5e8;
 }
 
 .password-wrapper {
