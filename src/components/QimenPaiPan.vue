@@ -1088,31 +1088,20 @@ const getYearGanFromResult = computed(() => {
 
 // 日期显示（太阳时偏移标注）
 const dateTimeDisplay = computed(() => {
-  if (useSolarTime.value && solarTimeDetail.value) {
-    const offset = Math.round(solarTimeDetail.value.totalOffset)
-    const sign = offset >= 0 ? '+' : ''
-    return `${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${String(selectedMinute.value).padStart(2, '0')}分(太阳时${sign}${offset}分)`
-  }
-  return `${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${String(selectedMinute.value).padStart(2, '0')}分`
+  return `${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${String(selectedMinute.value).padStart(2, '0')}分${solarTimeDisplay.value}`
 })
 
-// 太阳时显示文本（刻盘参考用）
+// 太阳时偏移标注（含调整后时间，便于辨认时辰临界点）
 const solarTimeDisplay = computed(() => {
-  if (!useSolarTime.value || !solarTimeDetail.value) return ''
-  const totalMinutes = selectedHour.value * 60 + selectedMinute.value + Math.round(solarTimeDetail.value.totalOffset)
-  const h = ((totalMinutes % 1440) + 1440) % 1440
-  const hour = Math.floor(h / 60)
-  const minute = h % 60
-  return `太阳时 ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
-})
-
-// 太阳时偏移标注（用于复制函数）
-const getSolarTimeLabel = (): string => {
   if (!useSolarTime.value || !solarTimeDetail.value) return ''
   const offset = Math.round(solarTimeDetail.value.totalOffset)
   const sign = offset >= 0 ? '+' : ''
-  return `(太阳时${sign}${offset}分)`
-}
+  const totalMinutes = selectedHour.value * 60 + selectedMinute.value + offset
+  const h = ((totalMinutes % 1440) + 1440) % 1440
+  const hour = Math.floor(h / 60)
+  const minute = h % 60
+  return `(太阳时${sign}${offset}分:${String(hour).padStart(2, '0')}时${String(minute).padStart(2, '0')}分)`
+})
 
 // 年份范围（1920-2039）
 const years = Array.from({ length: 120 }, (_, i) => 1920 + i);
@@ -2972,7 +2961,7 @@ const buildContentByOptions = (mode: 'shi' | 'ke' | 'both' = 'shi'): string => {
   if (copyOptions.shiJiChu && paiPanResult.value?.details) {
     const d = paiPanResult.value.details
     content += '=== 时盘基本信息 ===\n'
-    content += `日期：${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${String(selectedMinute.value).padStart(2, '0')}分${getSolarTimeLabel()}\n`
+    content += `日期：${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${String(selectedMinute.value).padStart(2, '0')}分${solarTimeDisplay.value}\n`
     content += `节气：${d.solarTerms?.prev || ''} ~ ${d.solarTerms?.current || ''}\n`
     content += `月将：${d.moonGeneral || ''}\n`
     content += `局数：时盘${d.ju || ''}\n`
@@ -3024,7 +3013,7 @@ const buildContentByOptions = (mode: 'shi' | 'ke' | 'both' = 'shi'): string => {
     const k = kePanInfo.value
     if (copyOptions.keJiChu) {
       content += '\n=== 刻盘基本信息 ===\n'
-      content += `${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${String(selectedMinute.value).padStart(2, '0')}分${getSolarTimeLabel()}`
+      content += `${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${String(selectedMinute.value).padStart(2, '0')}分${solarTimeDisplay.value}`
       if (k.details?.date?.lunar) content += ` (${k.details?.date?.lunar})`
       content += '\n'
       if (k.keShu !== undefined) content += `时刻：第${k.keShu}刻 (${k.keShi || ''})\n`
@@ -5466,63 +5455,65 @@ h2 {
 .shichen-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  gap: 6px;
 }
 
 .shichen-button {
-  padding: 12px 8px;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
+  padding: 6px 4px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
   background-color: #f8f9fa;
   cursor: pointer;
-  font-size: 13px;
-  transition: all 0.3s ease;
+  font-size: 11px;
+  transition: all 0.2s ease;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 70px;
+  min-height: 36px;
 }
 
 .shichen-button:hover {
-  background-color: #e9ecef;
-  border-color: #adb5bd;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  background-color: #f0ede0;
+  border-color: #a19851;
+  transform: none;
+  box-shadow: none;
 }
 
 .shichen-button.current-shichen {
-  background-color: #d1fae5;
-  border-color: #74c0fc;
-  color: #0d6efd;
+  background-color: #fff;
+  border-color: #a19851;
+  color: #a19851;
   font-weight: 600;
 }
 
 .shichen-button.active-shichen {
-  background-color: #fff3cd;
-  border-color: #ffc107;
-  color: #856404;
-  font-weight: bold;
-  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.4);
+  background-color: #fff;
+  border-color: #a19851;
+  border-bottom: 3px solid #a19851;
+  color: #a19851;
+  font-weight: 600;
+  box-shadow: none;
 }
 
 .shichen-button.current-shichen.active-shichen {
-  background-color: #28a745;
-  border-color: #1e7e34;
-  color: white;
-  box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.4);
+  background-color: #a19851;
+  border-color: #a19851;
+  color: #fff;
+  border-bottom: 3px solid #8a7f46;
+  box-shadow: none;
 }
 
 .shichen-name {
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 600;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .shichen-time {
-  font-size: 11px;
-  color: #6c757d;
+  font-size: 9px;
+  color: #999;
 }
 
 .current-shichen .shichen-time {
