@@ -66,7 +66,7 @@
       <div class="setting-item">
         <label for="ai-model">模型:</label>
         <select id="ai-model" v-model="aiConfig.model">
-          <option value="deepseek-v4-flash-1">deepseek-v4-flash-1</option>
+          <option value="deepseek-v4-flash">DeepSeek V4 Flash</option>
           <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
           <option value="custom">自定义</option>
         </select>
@@ -175,7 +175,7 @@ const settings = reactive<Settings>({
 });
 
 const aiConfig = reactive<AiConfig>({
-  model: 'deepseek-v4-flash-1',
+  model: 'deepseek-v4-flash',
   modelId: 1,
   apiUrl: 'https://api.deepseek.com',
   apiKey: '',
@@ -210,7 +210,7 @@ const loadAiConfig = () => {
     const saved = localStorage.getItem('qimenAiConfig');
     if (saved) {
       const parsed = JSON.parse(saved);
-      aiConfig.model = parsed.model || 'deepseek-v4-flash-1';
+      aiConfig.model = parsed.model || 'deepseek-v4-flash';
       aiConfig.modelId = parsed.modelId || 1;
       aiConfig.apiUrl = parsed.apiUrl || 'https://api.deepseek.com';
       aiConfig.apiKey = parsed.apiKey || '';
