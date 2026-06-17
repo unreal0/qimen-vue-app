@@ -68,7 +68,13 @@
         <select id="ai-model" v-model="aiConfig.model">
           <option value="deepseek-v4-flash-1">deepseek-v4-flash-1</option>
           <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
+          <option value="custom">自定义</option>
         </select>
+      </div>
+
+      <div v-if="aiConfig.model === 'custom'" class="setting-item">
+        <label for="ai-custom-label">自定义模型名:</label>
+        <input type="text" id="ai-custom-label" v-model="aiConfig.customModelLabel" placeholder="scnet">
       </div>
 
       <div class="setting-item">
@@ -154,6 +160,7 @@ interface AiConfig {
   maxTokens: number;
   timeout: number;
   reasoning: boolean;
+  customModelLabel: string;
 }
 
 const settings = reactive<Settings>({
@@ -175,7 +182,8 @@ const aiConfig = reactive<AiConfig>({
   temperature: 0.7,
   maxTokens: 4096,
   timeout: 60,
-  reasoning: false
+  reasoning: false,
+  customModelLabel: 'scnet'
 });
 
 const loadSettings = () => {
@@ -210,6 +218,7 @@ const loadAiConfig = () => {
       aiConfig.maxTokens = parsed.maxTokens || 4096;
       aiConfig.timeout = parsed.timeout || 60;
       aiConfig.reasoning = parsed.reasoning || false;
+      aiConfig.customModelLabel = parsed.customModelLabel || 'scnet';
     }
   } catch (error) {
     console.error('加载 AI 配置失败:', error);
