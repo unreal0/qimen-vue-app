@@ -1,6 +1,7 @@
 <template>
   <div class="qimen-container">
     <h2>道家正一派奇门遁甲排盘</h2>
+    <div style="font-size: 11px; color: #999; text-align: center; margin-top: -8px; margin-bottom: 8px;">子非鱼作品 2026年 2月</div>
 
     <div class="input-section">
       <div class="date-inputs">
@@ -43,6 +44,12 @@
         <div style="flex-basis: 100%; height: 0;"></div>
 
         <div class="input-group">
+          <label>性别:</label>
+          <label class="gender-radio"><input type="radio" v-model="selectedGender" value="male"> 男</label>
+          <label class="gender-radio"><input type="radio" v-model="selectedGender" value="female"> 女</label>
+        </div>
+
+        <div class="input-group">
           <label for="custom-ju">自选局:</label>
           <select v-model="customJu" @change="updateDateTime">
             <option value="-1">无</option>
@@ -72,9 +79,25 @@
           <input type="checkbox" id="solar-time" v-model="useSolarTime" @change="updateDateTime">
         </div>
 
-        <div class="input-group">
-          <label for="time-offset">时差偏移(分钟):</label>
-          <input type="number" id="time-offset" v-model="timeOffset" min="-720" max="720" placeholder="如: +30, -60">
+        <div class="input-group" v-if="useSolarTime">
+          <label>城市:</label>
+          <select v-model="selectedCity" @change="onCityChange">
+            <option value="">-- 手动输入经度 --</option>
+            <option v-for="(c, i) in cityList" :key="i" :value="i">{{ c.name }}</option>
+          </select>
+        </div>
+
+        <div class="input-group" v-if="useSolarTime">
+          <label for="longitude">经度:</label>
+          <input type="number" id="longitude" v-model.number="longitude" step="0.1" min="-180" max="180" placeholder="如: 116.4">
+        </div>
+
+        <div class="input-group" v-if="useSolarTime && solarTimeDetail">
+          <label style="font-size:11px;color:#888;">
+            均时差:{{ solarTimeDetail.eot.toFixed(1) }}分
+            · 经度修正:{{ solarTimeDetail.lngOffset.toFixed(1) }}分
+            · 总偏移:{{ solarTimeDetail.totalOffset.toFixed(1) }}分
+          </label>
         </div>
 
         <div class="input-group">
@@ -120,20 +143,18 @@
           </button>
         </div>
         <button @click="goToSettings" class="settings-btn">⚙️ 设置</button>
+        <button @click="toggleTimeFlow" class="timeflow-btn" :disabled="!paiPanResult">
+          <span v-if="!showTimeFlow">🕐 时间流</span>
+          <span v-else>✅ 已隐藏</span>
+        </button>
       </div>
 
       <!-- 六壬排盘选项 -->
       <div class="liuren-options" v-if="showLiurenOptions">
         <div class="input-group">
-          <label for="ming-year">年命:</label>
-          <select v-model="mingYear">
-            <option v-for="year in years" :key="year" :value="year">{{ year }}年</option>
-          </select>
-        </div>
-        <div class="input-group">
-          <label for="ming-number">命宫:</label>
-          <select v-model="mingNumber">
-            <option v-for="num in [1,2,3,4,5,6,7,8,9]" :key="num" :value="num">{{ num }}</option>
+          <label for="ming-zodiac">生肖（命）:</label>
+          <select v-model="mingZodiac">
+            <option v-for="(z, i) in zodiacList" :key="i" :value="i">{{ z }}</option>
           </select>
         </div>
         <div class="input-group">
@@ -156,6 +177,10 @@
       <div class="liuren-result" v-if="showLiurenResult && liurenResult">
         <div class="result-header">
           <h3>六壬排盘结果 - {{ selectedYear }}年{{ selectedMonth }}月{{ selectedDay }}日{{ selectedHour }}时</h3>
+          <button @click="copyLiuRenResult" class="copy-btn" :disabled="!liurenResult">
+            <span v-if="!liurenCopySuccess">📋 复制</span>
+            <span v-else>✅ 已复制</span>
+          </button>
         </div>
         <div class="result-content" v-html="safeHtml(liurenResult)"></div>
       </div>
@@ -271,6 +296,24 @@
                 <span v-else>✅ 已复制</span>
               </button>
             </div>
+            <button class="copy-options-toggle" @click="showCopyOptions = !showCopyOptions">
+              {{ showCopyOptions ? '▼ 收起选项' : '▶ 复制选项' }}
+            </button>
+            <div v-if="showCopyOptions" class="copy-options-panel" @click.stop>
+              <label class="copy-opt-group-label">时盘</label>
+              <label class="copy-opt-item"><input type="checkbox" v-model="copyOptions.shiJiChu"> 基础信息</label>
+              <label class="copy-opt-item"><input type="checkbox" v-model="copyOptions.shiGeGong"> 各宫信息</label>
+              <label class="copy-opt-item"><input type="checkbox" v-model="copyOptions.shiXuanGe"> 选中宫格奇仪格局+状态分析</label>
+              <label class="copy-opt-item"><input type="checkbox" v-model="copyOptions.shiQuanGe"> 全部宫格奇仪格局+状态分析</label>
+              <label class="copy-opt-group-label">刻盘</label>
+              <label class="copy-opt-item"><input type="checkbox" v-model="copyOptions.keJiChu"> 基础信息</label>
+              <label class="copy-opt-item"><input type="checkbox" v-model="copyOptions.keGeGong"> 各宫信息</label>
+              <label class="copy-opt-item"><input type="checkbox" v-model="copyOptions.keXuanGe"> 选中宫格奇仪格局+状态分析</label>
+              <label class="copy-opt-item"><input type="checkbox" v-model="copyOptions.keQuanGe"> 全部宫格奇仪格局+状态分析</label>
+              <label class="copy-opt-group-label">其他</label>
+              <label class="copy-opt-item"><input type="checkbox" v-model="copyOptions.shiJianLiu"> 时间流（大运流年）</label>
+              <label class="copy-opt-item"><input type="checkbox" v-model="copyOptions.liuRen"> 六壬排盘结果</label>
+            </div>
           </div>
           <div class="shichen-grid">
             <button
@@ -373,9 +416,29 @@
                   <line v-for="(line, i) in sanhejuLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
                   <text v-for="(dz, i) in sanhejuDizhi" :key="'t'+i" :x="dz.x" :y="dz.y" :fill="dz.color" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.85">{{ dz.label }}</text>
                 </svg>
+                <svg v-if="xingLines.length || xingCircles.length" class="sanheju-overlay" :width="gridSize.w" :height="gridSize.h" @click.stop>
+                  <line v-for="(line, i) in xingLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
+                  <text v-for="(line, i) in xingLines" :key="'l'+i" :x="(line.x1+line.x2)/2" :y="(line.y1+line.y2)/2-2" :fill="line.color" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ line.label }}</text>
+                  <text v-for="(dz, i) in xingDizhi" :key="'t'+i" :x="dz.x" :y="dz.y" :fill="dz.color" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ dz.label }}</text>
+                  <circle v-for="(c, i) in xingCircles" :key="'c'+i" :cx="c.cx" :cy="c.cy" :r="c.r" :stroke="c.color" stroke-width="1.5" fill="none" opacity="0.8"/>
+                </svg>
+                <svg v-if="haiLines.length" class="sanheju-overlay" :width="gridSize.w" :height="gridSize.h" @click.stop>
+                  <line v-for="(line, i) in haiLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
+                  <text v-for="(line, i) in haiLines" :key="'l'+i" :x="(line.x1+line.x2)/2" :y="(line.y1+line.y2)/2-2" :fill="line.color" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ line.label }}</text>
+                  <text v-for="(dz, i) in haiDizhi" :key="'t'+i" :x="dz.x" :y="dz.y" :fill="dz.color" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ dz.label }}</text>
+                </svg>
+                <svg v-if="poLines.length" class="sanheju-overlay" :width="gridSize.w" :height="gridSize.h" @click.stop>
+                  <line v-for="(line, i) in poLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
+                  <text v-for="(line, i) in poLines" :key="'l'+i" :x="(line.x1+line.x2)/2" :y="(line.y1+line.y2)/2-2" :fill="line.color" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ line.label }}</text>
+                  <text v-for="(dz, i) in poDizhi" :key="'t'+i" :x="dz.x" :y="dz.y" :fill="dz.color" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ dz.label }}</text>
+                </svg>
+                <svg v-if="heLines.length" class="sanheju-overlay" :width="gridSize.w" :height="gridSize.h" @click.stop>
+                  <line v-for="(line, i) in heLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
+                  <text v-for="(line, i) in heLines" :key="'l'+i" :x="(line.x1+line.x2)/2" :y="(line.y1+line.y2)/2-2" :fill="line.color" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ line.label }}</text>
+                  <text v-for="(dz, i) in heDizhi" :key="'t'+i" :x="dz.x" :y="dz.y" :fill="dz.color" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ dz.label }}</text>
+                </svg>
               </div>
-
-              <!-- 奇仪格局信息 -->
+            <!-- 奇仪格局信息 -->
               <div v-if="selectedPalacePatterns" class="palace-patterns">
                 <div class="pattern-header">
                   <h4>奇仪格局</h4>
@@ -384,6 +447,21 @@
                     <button v-if="paiPanResult" @click="toggleSanHeJu(1)" class="sanheju-btn" :class="{active:activeSanHeJu===1}">木局</button>
                     <button v-if="paiPanResult" @click="toggleSanHeJu(2)" class="sanheju-btn" :class="{active:activeSanHeJu===2}">火局</button>
                     <button v-if="paiPanResult" @click="toggleSanHeJu(3)" class="sanheju-btn" :class="{active:activeSanHeJu===3}">金局</button>
+                  </div>
+                  <div class="sanheju-btns">
+                    <button v-if="paiPanResult" @click="toggleXing(0)" class="sanheju-btn" :class="{active:activeXing===0}">无礼刑</button>
+                    <button v-if="paiPanResult" @click="toggleXing(1)" class="sanheju-btn" :class="{active:activeXing===1}">无恩刑</button>
+                    <button v-if="paiPanResult" @click="toggleXing(2)" class="sanheju-btn" :class="{active:activeXing===2}">恃势刑</button>
+                    <button v-if="paiPanResult" @click="toggleXing(3)" class="sanheju-btn" :class="{active:activeXing===3}">自刑</button>
+                  </div>
+                  <div class="sanheju-btns">
+                    <button v-if="paiPanResult" @click="toggleHai" class="sanheju-btn" :class="{active:activeHai}">害</button>
+                  </div>
+                  <div class="sanheju-btns">
+                    <button v-if="paiPanResult" @click="togglePo" class="sanheju-btn" :class="{active:activePo}">破</button>
+                  </div>
+                  <div class="sanheju-btns">
+                    <button v-if="paiPanResult" @click="toggleHe" class="sanheju-btn" :class="{active:activeHe}">六合</button>
                   </div>
                 </div>
                 <div v-for="(item, idx) in selectedPalacePatterns" :key="idx" class="pattern-item">
@@ -608,6 +686,27 @@
                     <line v-for="(line, i) in kePanSanhejuLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
                     <text v-for="(dz, i) in kePanSanhejuDizhi" :key="'t'+i" :x="dz.x" :y="dz.y" :fill="dz.color" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.85">{{ dz.label }}</text>
                   </svg>
+                  <svg v-if="kePanXingLines.length || kePanXingCircles.length" class="sanheju-overlay" :width="kePanGridSize.w" :height="kePanGridSize.h" @click.stop>
+                    <line v-for="(line, i) in kePanXingLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
+                    <text v-for="(line, i) in kePanXingLines" :key="'l'+i" :x="(line.x1+line.x2)/2" :y="(line.y1+line.y2)/2-2" :fill="line.color" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ line.label }}</text>
+                    <text v-for="(dz, i) in kePanXingDizhi" :key="'t'+i" :x="dz.x" :y="dz.y" :fill="dz.color" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ dz.label }}</text>
+                    <circle v-for="(c, i) in kePanXingCircles" :key="'c'+i" :cx="c.cx" :cy="c.cy" :r="c.r" :stroke="c.color" stroke-width="1.5" fill="none" opacity="0.8"/>
+                  </svg>
+                  <svg v-if="kePanHaiLines.length" class="sanheju-overlay" :width="kePanGridSize.w" :height="kePanGridSize.h" @click.stop>
+                    <line v-for="(line, i) in kePanHaiLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
+                    <text v-for="(line, i) in kePanHaiLines" :key="'l'+i" :x="(line.x1+line.x2)/2" :y="(line.y1+line.y2)/2-2" :fill="line.color" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ line.label }}</text>
+                    <text v-for="(dz, i) in kePanHaiDizhi" :key="'t'+i" :x="dz.x" :y="dz.y" :fill="dz.color" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ dz.label }}</text>
+                  </svg>
+                  <svg v-if="kePanPoLines.length" class="sanheju-overlay" :width="kePanGridSize.w" :height="kePanGridSize.h" @click.stop>
+                    <line v-for="(line, i) in kePanPoLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
+                    <text v-for="(line, i) in kePanPoLines" :key="'l'+i" :x="(line.x1+line.x2)/2" :y="(line.y1+line.y2)/2-2" :fill="line.color" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ line.label }}</text>
+                    <text v-for="(dz, i) in kePanPoDizhi" :key="'t'+i" :x="dz.x" :y="dz.y" :fill="dz.color" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ dz.label }}</text>
+                  </svg>
+                  <svg v-if="kePanHeLines.length" class="sanheju-overlay" :width="kePanGridSize.w" :height="kePanGridSize.h" @click.stop>
+                    <line v-for="(line, i) in kePanHeLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
+                    <text v-for="(line, i) in kePanHeLines" :key="'l'+i" :x="(line.x1+line.x2)/2" :y="(line.y1+line.y2)/2-2" :fill="line.color" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ line.label }}</text>
+                    <text v-for="(dz, i) in kePanHeDizhi" :key="'t'+i" :x="dz.x" :y="dz.y" :fill="dz.color" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="middle" opacity="0.9">{{ dz.label }}</text>
+                  </svg>
                 </div>
               </div>
 
@@ -636,6 +735,21 @@
                     <button @click="toggleKePanSanHeJu(1)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===1}">木局</button>
                     <button @click="toggleKePanSanHeJu(2)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===2}">火局</button>
                     <button @click="toggleKePanSanHeJu(3)" class="sanheju-btn" :class="{active:activeKePanSanHeJu===3}">金局</button>
+                  </div>
+                  <div class="sanheju-btns">
+                    <button @click="toggleKePanXing(0)" class="sanheju-btn" :class="{active:activeKePanXing===0}">无礼刑</button>
+                    <button @click="toggleKePanXing(1)" class="sanheju-btn" :class="{active:activeKePanXing===1}">无恩刑</button>
+                    <button @click="toggleKePanXing(2)" class="sanheju-btn" :class="{active:activeKePanXing===2}">恃势刑</button>
+                    <button @click="toggleKePanXing(3)" class="sanheju-btn" :class="{active:activeKePanXing===3}">自刑</button>
+                  </div>
+                  <div class="sanheju-btns">
+                    <button @click="toggleKePanHai" class="sanheju-btn" :class="{active:activeKePanHai}">害</button>
+                  </div>
+                  <div class="sanheju-btns">
+                    <button @click="toggleKePanPo" class="sanheju-btn" :class="{active:activeKePanPo}">破</button>
+                  </div>
+                  <div class="sanheju-btns">
+                    <button @click="toggleKePanHe" class="sanheju-btn" :class="{active:activeKePanHe}">六合</button>
                   </div>
                   <div class="color-legend">
                     <span class="legend-item" v-for="(clr, el) in elementColorMap" :key="el"><span class="legend-dot" :style="{background:clr}"></span>{{ el }}</span>
@@ -763,6 +877,90 @@
             </div>
           </div>
         </div>
+
+        <!-- 时间流面板 -->
+        <div v-if="showTimeFlow && dayunList.length > 0" class="timeflow-section">
+          <div class="timeflow-header">
+            <h4>时间流（大运流年）</h4>
+            <span class="timeflow-extra" v-if="paiPanResult?.details?.fourPillars">
+              起运: {{ qiYunAge }}岁
+              · 排法: {{ dayunDirection }}
+              · 月柱: {{ paiPanResult.details.fourPillars.month }}
+              · 年干: {{ getYearGanFromResult }}
+            </span>
+            <button class="timeflow-help-btn" @click="showDayunHelp = !showDayunHelp" title="排大运流年说明">?</button>
+          </div>
+          <div class="dayun-row">
+            <button
+              v-for="(dy, idx) in dayunList"
+              :key="idx"
+              class="dayun-btn"
+              :class="{ 'active-dayun': selectedDayunIndex === idx, 'current-dayun': dy.startYear <= currentYear && dy.endYear >= currentYear }"
+              @click="selectDayun(idx)"
+            >
+              {{ dy.ganzhi }}({{ dy.startYear }}): {{ dy.shiShenCode }}
+            </button>
+          </div>
+          <div class="liunian-section" v-if="selectedDayunIndex >= 0 && liunianList.length > 0">
+            <div class="liunian-label">流年：</div>
+            <div class="liunian-row">
+              <button
+                v-for="(ln, idx) in liunianList"
+                :key="idx"
+                class="liunian-btn"
+                :class="{ 'current-liunian': ln.year === currentYear }"
+              >
+                {{ ln.ganzhi }}({{ ln.year }}, {{ ln.age }}岁): {{ ln.shiShenCode }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 排大运流年帮助弹窗 -->
+        <div v-if="showDayunHelp" class="dayun-help-overlay" @click.self="showDayunHelp = false">
+          <div class="dayun-help-popup">
+            <div class="dayun-help-header">
+              <span>排大运流年说明</span>
+              <button class="dayun-help-close" @click="showDayunHelp = false">&times;</button>
+            </div>
+            <div class="dayun-help-body">
+              <h4>一、排大运（4个关键点）</h4>
+              <ol>
+                <li><b>起点</b>：从月柱出发，不是年柱。</li>
+                <li><b>方向</b>：年干+性别定顺逆。
+                  <br/>男命+阳干（甲丙戊庚壬）→ 顺排；男命+阴干（乙丁己辛癸）→ 逆排。
+                  <br/>女命+阴干 → 顺排；女命+阳干 → 逆排。
+                  <br/>简单记：同性（男阳/女阴）→ 顺排；异性 → 逆排。</li>
+                <li><b>排法</b>：在六十甲子表中按序推进，每波大运管十年。</li>
+                <li><b>步数</b>：共排八步大运。</li>
+              </ol>
+
+              <h4>二、起运时间</h4>
+              <ul>
+                <li>出生三天计一岁，一天计四个月，一个时辰计十天。</li>
+                <li>顺排：从出生日数到下一个节气的天数 ÷ 3 = 起运岁数。</li>
+                <li>逆排：从出生日数到上一个节气的天数 ÷ 3 = 起运岁数。</li>
+                <li>只用"节"不用"气"：立春、惊蛰、清明、立夏、芒种、小暑、立秋、白露、寒露、立冬、大雪、小寒。</li>
+              </ul>
+
+              <h4>三、流年怎么看</h4>
+              <ul>
+                <li>流年不需要"排"，直接用当年地支定宫位。</li>
+                <li>流年宫 = 当年地支对应的九宫位置（子→坎1宫、丑→艮8宫…）。</li>
+                <li>把流年宫叠加到命局盘上，看流年宫和命宫/大运宫的生克冲合关系。</li>
+              </ul>
+
+              <h4>四、命局-大运-流年 三层动态模型</h4>
+              <p>命局（静态图纸）→ 大运（十年装修）→ 流年（年度入住）</p>
+              <ul>
+                <li><b>命局</b>：先天格局，终生不变。</li>
+                <li><b>大运</b>：每十年推动一个主题，决定这十年是消是长、是旺是衰。</li>
+                <li><b>流年</b>：每年的具体事件触发点——流年地支填实空亡宫时，该宫事件显现。</li>
+              </ul>
+              <p class="dayun-help-footnote">核心判断逻辑：大运的旺衰之气 + 有无四害 = 这十年运势基调。大运宫吉 + 流年宫吉 → 吉年应吉；大运宫凶 → 流年吉也难大展。</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -777,6 +975,8 @@ import {
 import { QiMenEngineKePan, type KePanInfo } from '@/utils/qimenKePanAlgorithm';
 import { lookupPattern, type QiYiPattern, QI_YI_PATTERNS } from '@/utils/qimenPatterns';
 import { analyzePalace, type PalaceAnalysis, elementColorMap } from '@/utils/palaceStateAnalyzer';
+import { getTrueSolarTimeDetail } from 'true-solar-time';
+import { calculateDaYun, getLiuNian, ganZhiToIndex, getYearGan, getRiGan, getDirection, calculateQiYunAge, type DaYunInfo, type LiuNianInfo } from '@/utils/dayunAlgorithm';
 
 // 当前时间
 const now = new Date();
@@ -791,7 +991,100 @@ const selectedHour = ref(now.getHours());
 const selectedMinute = ref(now.getMinutes());
 const customJu = ref("-1");
 const useSolarTime = ref(false);
-const timeOffset = ref(0);
+const longitude = ref(120);
+const solarTimeDetail = ref<{ eot: number; lngOffset: number; totalOffset: number } | null>(null);
+const savedLongitude = localStorage.getItem('qimenLongitude')
+if (savedLongitude) longitude.value = parseFloat(savedLongitude)
+watch(longitude, (v) => { localStorage.setItem('qimenLongitude', String(v)) })
+const savedCity = localStorage.getItem('qimenSelectedCity')
+const selectedCity = ref(savedCity !== null ? parseInt(savedCity) : 11)
+if (savedCity === null) longitude.value = 123.4
+
+interface CityInfo { name: string; lng: number; lat: number }
+const cityList: CityInfo[] = [
+  { name: '北京', lng: 116.4, lat: 39.9 },
+  { name: '上海', lng: 121.5, lat: 31.2 },
+  { name: '广州', lng: 113.3, lat: 23.1 },
+  { name: '深圳', lng: 114.1, lat: 22.5 },
+  { name: '天津', lng: 117.2, lat: 39.1 },
+  { name: '重庆', lng: 106.5, lat: 29.6 },
+  { name: '杭州', lng: 120.2, lat: 30.3 },
+  { name: '南京', lng: 118.8, lat: 32.1 },
+  { name: '武汉', lng: 114.3, lat: 30.6 },
+  { name: '成都', lng: 104.1, lat: 30.6 },
+  { name: '西安', lng: 108.9, lat: 34.3 },
+  { name: '沈阳', lng: 123.4, lat: 41.8 },
+  { name: '哈尔滨', lng: 126.5, lat: 45.8 },
+  { name: '长春', lng: 125.3, lat: 43.9 },
+  { name: '济南', lng: 117.0, lat: 36.7 },
+  { name: '青岛', lng: 120.3, lat: 36.1 },
+  { name: '厦门', lng: 118.1, lat: 24.5 },
+  { name: '长沙', lng: 113.0, lat: 28.2 },
+  { name: '郑州', lng: 113.7, lat: 34.8 },
+  { name: '昆明', lng: 102.7, lat: 25.0 },
+  { name: '贵阳', lng: 106.7, lat: 26.6 },
+  { name: '南宁', lng: 108.4, lat: 22.8 },
+  { name: '海口', lng: 110.3, lat: 20.0 },
+  { name: '兰州', lng: 103.8, lat: 36.0 },
+  { name: '西宁', lng: 101.8, lat: 36.6 },
+  { name: '银川', lng: 106.3, lat: 38.5 },
+  { name: '乌鲁木齐', lng: 87.6, lat: 43.8 },
+  { name: '拉萨', lng: 91.1, lat: 29.6 },
+  { name: '呼和浩特', lng: 111.8, lat: 40.8 },
+  { name: '太原', lng: 112.5, lat: 37.9 },
+  { name: '石家庄', lng: 114.5, lat: 38.0 },
+  { name: '合肥', lng: 117.3, lat: 31.9 },
+  { name: '南昌', lng: 115.9, lat: 28.7 },
+  { name: '福州', lng: 119.3, lat: 26.1 },
+  { name: '台北', lng: 121.5, lat: 25.1 },
+  { name: '香港', lng: 114.2, lat: 22.3 },
+  { name: '澳门', lng: 113.5, lat: 22.2 },
+]
+
+function onCityChange() {
+  if (selectedCity.value >= 0 && selectedCity.value < cityList.length) {
+    const city = cityList[selectedCity.value]!
+    longitude.value = city.lng
+    localStorage.setItem('qimenSelectedCity', String(selectedCity.value))
+  } else {
+    localStorage.removeItem('qimenSelectedCity')
+  }
+}
+
+// 真太阳时：经度修正 + 当日均时差
+function getSolarTimeOffset(): number {
+  if (!useSolarTime.value) return 0
+  try {
+    const date = new Date(selectedYear.value, selectedMonth.value - 1, selectedDay.value, selectedHour.value, selectedMinute.value)
+    const detail = getTrueSolarTimeDetail(date, longitude.value)
+    solarTimeDetail.value = { eot: detail.eot, lngOffset: detail.lngOffset, totalOffset: detail.totalOffset }
+    return detail.totalOffset
+  } catch {
+    return 0
+  }
+}
+
+// 性别选择（默认男，持久化存储）
+const savedGender = localStorage.getItem('qimenGender')
+const selectedGender = ref(savedGender || 'male')
+
+// 时间流（大运流年）状态
+const showTimeFlow = ref(false)
+const dayunList = ref<DaYunInfo[]>([])
+const selectedDayunIndex = ref(-1)
+const liunianList = ref<LiuNianInfo[]>([])
+const qiYunAge = ref(3)
+const dayunDirection = ref('')
+const showDayunHelp = ref(false)
+const currentYear = new Date().getFullYear()
+
+// 从排盘结果获取年干
+const getYearGanFromResult = computed(() => {
+  if (paiPanResult.value?.details?.fourPillars?.year) {
+    return getYearGan(paiPanResult.value.details.fourPillars.year)
+  }
+  return '—'
+})
 
 // 年份范围（1920-2039）
 const years = Array.from({ length: 120 }, (_, i) => 1920 + i);
@@ -925,9 +1218,15 @@ const showZhuanGongResults = ref(false);
 const showLiurenOptions = ref(false);
 const showLiurenResult = ref(false);
 const liurenResult = ref<string | null>(null);
-const mingNumber = ref(1);
+const liurenCopySuccess = ref(false);
+const liurenStructured = ref('');
 const useYongShen = ref('false');
-const mingYear = ref(now.getFullYear());
+// 生肖（地支索引0-11，默认当前年的年支，持久化）
+const savedZodiac = localStorage.getItem('qimenMingZodiac')
+const defaultZodiac = savedZodiac !== null ? parseInt(savedZodiac) : ((now.getFullYear() - 4) % 12 + 12) % 12
+const mingZodiac = ref(defaultZodiac)
+watch(mingZodiac, (val) => { localStorage.setItem('qimenMingZodiac', String(val)) })
+const zodiacList = ['鼠-子', '牛-丑', '虎-寅', '兔-卯', '龙-辰', '蛇-巳', '马-午', '羊-未', '猴-申', '鸡-酉', '狗-戌', '猪-亥']
 
 // 生成六十甲子列表
 const ganzhiList = [
@@ -950,6 +1249,24 @@ const kePanInterval = ref('6'); // 刻盘间隔（分钟）
 const kePanInfo = ref<KePanInfo | null>(null);
 const selectedKeShu = ref<number | null>(null);
 const copyAllShiChenSuccess = ref(false); // 复制所有时辰时盘信息的成功状态
+
+// 复制选项多选（持久化）
+const savedCopyOpts = localStorage.getItem('qimenCopyOptions')
+const defaultCopyOpts = {
+  shiJiChu: true,
+  shiGeGong: true,
+  shiXuanGe: true,
+  shiQuanGe: true,
+  keJiChu: true,
+  keGeGong: true,
+  keXuanGe: true,
+  keQuanGe: true,
+  shiJianLiu: true,
+  liuRen: false
+}
+const copyOptions = reactive(savedCopyOpts ? { ...defaultCopyOpts, ...JSON.parse(savedCopyOpts) } : { ...defaultCopyOpts })
+watch(copyOptions, (val) => { localStorage.setItem('qimenCopyOptions', JSON.stringify(val)) }, { deep: true })
+const showCopyOptions = ref(false) // 多选面板展开/收起
 
 // Tab切换相关
 const activeTab = ref('tab1'); // 默认显示Tab1
@@ -977,6 +1294,36 @@ const kePanGridSize = reactive({ w: 0, h: 0 })
 const kePanSanhejuLines = ref<SanHeLine[]>([])
 const kePanSanhejuDizhi = ref<SanHeDz[]>([])
 const kePanGridRef = ref<HTMLElement | null>(null)
+interface XingLine { x1: number; y1: number; x2: number; y2: number; color: string; label: string; dashed: boolean }
+interface XingCircle { cx: number; cy: number; r: number; color: string }
+const activeXing = ref(-1)
+const xingLines = ref<XingLine[]>([])
+const xingDizhi = ref<SanHeDz[]>([])
+const xingCircles = ref<XingCircle[]>([])
+const activeKePanXing = ref(-1)
+const kePanXingLines = ref<XingLine[]>([])
+const kePanXingDizhi = ref<SanHeDz[]>([])
+const kePanXingCircles = ref<XingCircle[]>([])
+const activeHai = ref(false)
+const haiLines = ref<XingLine[]>([])
+const haiDizhi = ref<SanHeDz[]>([])
+const activeKePanHai = ref(false)
+const kePanHaiLines = ref<XingLine[]>([])
+const kePanHaiDizhi = ref<SanHeDz[]>([])
+const activePo = ref(false)
+const poLines = ref<XingLine[]>([])
+const poDizhi = ref<SanHeDz[]>([])
+const activeKePanPo = ref(false)
+const kePanPoLines = ref<XingLine[]>([])
+const kePanPoDizhi = ref<SanHeDz[]>([])
+const activeHe = ref(false)
+const heLines = ref<XingLine[]>([])
+const heDizhi = ref<SanHeDz[]>([])
+const activeKePanHe = ref(false)
+const kePanHeLines = ref<XingLine[]>([])
+const kePanHeDizhi = ref<SanHeDz[]>([])
+const dzWuxing: Record<string,string> = {'子':'水','丑':'土','寅':'木','卯':'木','辰':'土','巳':'火','午':'火','未':'土','申':'金','酉':'金','戌':'土','亥':'水'}
+const dzColor = (dz: string) => elementColorMap[dzWuxing[dz]!] || '#888'
 
 function toggleSanHeJu(idx: number) {
   activeSanHeJu.value = activeSanHeJu.value === idx ? -1 : idx
@@ -999,9 +1346,9 @@ function computeSanHeJuLines(idx: number) {
     '午':'离宫','未':'坤宫','申':'坤宫','酉':'兑宫','戌':'乾宫','亥':'乾宫'}
   // 地支在格内的相对位置：y=88%（底部文字行），单支居中，双支左右分
   const dzOff: Record<string,[number,number]> = {
-    '子':[50,88],'卯':[50,88],'午':[50,88],'酉':[50,88],
-    '丑':[72,88],'寅':[28,88],'辰':[28,88],'巳':[72,88],
-    '未':[28,88],'申':[72,88],'戌':[72,88],'亥':[28,88],
+    '子':[50,88],'午':[50,55],'卯':[12,50],'酉':[88,50],
+    '丑':[50,88],'寅':[12,50],'辰':[12,90],'巳':[50,55],
+    '未':[50,55],'申':[88,90],'戌':[88,50],'亥':[50,88],
   }
 
   const allJu: [string,string,string,string][] = [
@@ -1043,9 +1390,9 @@ function computeSanHeJuCommon(gridEl: HTMLElement, idx: number, outLines: {value
   const dzGong: Record<string,string> = {'子':'坎宫','丑':'艮宫','寅':'艮宫','卯':'震宫','辰':'巽宫','巳':'巽宫',
     '午':'离宫','未':'坤宫','申':'坤宫','酉':'兑宫','戌':'乾宫','亥':'乾宫'}
   const dzOff: Record<string,[number,number]> = {
-    '子':[50,88],'卯':[50,88],'午':[50,88],'酉':[50,88],
-    '丑':[72,88],'寅':[28,88],'辰':[28,88],'巳':[72,88],
-    '未':[28,88],'申':[72,88],'戌':[72,88],'亥':[28,88],
+    '子':[50,88],'午':[50,55],'卯':[12,50],'酉':[88,50],
+    '丑':[50,88],'寅':[12,50],'辰':[12,90],'巳':[50,55],
+    '未':[50,55],'申':[88,90],'戌':[88,50],'亥':[50,88],
   }
   const allJu: [string,string,string,string][] = [
     ['申','子','辰','#2980b9'],['亥','卯','未','#27ae60'],
@@ -1057,8 +1404,9 @@ function computeSanHeJuCommon(gridEl: HTMLElement, idx: number, outLines: {value
   const dzs = [dz1, dz2, dz3]
   // 各地支连线端点偏移（相对于字中心）
   const dzEndOff: Record<string,[number,number]> = {
-    '申':[7,7],'辰':[7,7],'巳':[7,7],'丑':[7,7],
-    '亥':[-7,7],'未':[-7,7],
+    '申':[-5,2],'辰':[7,7],'巳':[7,2],'丑':[7,-15],
+    '亥':[-7,-13],'未':[-7,2],'子':[0,-10],'卯':[9,12.5],
+    '午':[0,3],'寅':[10,2],'戌':[-7,-7],'酉':[-7,13],
   }
   const cells = gridEl.querySelectorAll<HTMLElement>('td[data-gong]')
   const getPt = (dz: string) => {
@@ -1079,15 +1427,283 @@ function computeSanHeJuCommon(gridEl: HTMLElement, idx: number, outLines: {value
     outLines.value.push({ x1:a.x+ao[0], y1:a.y+ao[1], x2:b.x+bo[0], y2:b.y+bo[1], color })
   }
   for (const [dz, pt] of [[dz1,p1],[dz2,p2],[dz3,p3]] as [string,{x:number;y:number}][]) {
-    outDz.value.push({ x:pt.x, y:pt.y-1, label:dz, color })
+    outDz.value.push({ x:pt.x, y:pt.y-1, label:dz, color: dzColor(dz) })
   }
 }
-
 function toggleKePanSanHeJu(idx: number) {
   activeKePanSanHeJu.value = activeKePanSanHeJu.value === idx ? -1 : idx
   if (activeKePanSanHeJu.value < 0) { kePanSanhejuLines.value = []; kePanSanhejuDizhi.value = []; return }
   if (kePanGridRef.value) {
     computeSanHeJuCommon(kePanGridRef.value, idx, kePanSanhejuLines, kePanSanhejuDizhi, kePanGridSize)
+  }
+}
+function toggleXing(idx: number) {
+  activeXing.value = activeXing.value === idx ? -1 : idx
+  if (activeXing.value < 0) { xingLines.value = []; xingDizhi.value = []; xingCircles.value = []; return }
+  if (ninePalaceRef.value) {
+    computeXing(ninePalaceRef.value, activeXing.value, xingLines, xingDizhi, xingCircles, gridSize)
+  }
+}
+function toggleKePanXing(idx: number) {
+  activeKePanXing.value = activeKePanXing.value === idx ? -1 : idx
+  if (activeKePanXing.value < 0) { kePanXingLines.value = []; kePanXingDizhi.value = []; kePanXingCircles.value = []; return }
+  if (kePanGridRef.value) {
+    computeXing(kePanGridRef.value, activeKePanXing.value, kePanXingLines, kePanXingDizhi, kePanXingCircles, kePanGridSize)
+  }
+}
+function computeXing(gridEl: HTMLElement, idx: number, outLines: {value: XingLine[]}, outDz: {value: SanHeDz[]}, outCircles: {value: XingCircle[]}, outSize: {w:number;h:number}) {
+  outLines.value = []
+  outDz.value = []
+  outCircles.value = []
+  const rect = gridEl.getBoundingClientRect()
+  const rl = rect?.left ?? 0, rt = rect?.top ?? 0
+  outSize.w = rect?.width ?? 0; outSize.h = rect?.height ?? 0
+  const dzGong: Record<string,string> = {'子':'坎宫','丑':'艮宫','寅':'艮宫','卯':'震宫','辰':'巽宫','巳':'巽宫',
+    '午':'离宫','未':'坤宫','申':'坤宫','酉':'兑宫','戌':'乾宫','亥':'乾宫'}
+  const dzOff: Record<string,[number,number]> = {
+    '子':[50,88],'午':[50,55],'卯':[12,50],'酉':[88,50],
+    '丑':[50,88],'寅':[12,50],'辰':[12,90],'巳':[50,55],
+    '未':[50,55],'申':[88,90],'戌':[88,50],'亥':[50,88],
+  }
+  const dzEndOff: Record<string,[number,number]> = {
+    '申':[-5,2],'辰':[7,7],'巳':[7,2],'丑':[7,-15],
+    '亥':[-7,-13],'未':[-7,2],'子':[0,-10],'卯':[9,12.5],
+    '午':[0,3],'寅':[10,2],'戌':[-7,-7],'酉':[-7,13],
+  }
+  const cells = gridEl.querySelectorAll<HTMLElement>('td[data-gong]')
+  const getPt = (dz: string) => {
+    const gn = dzGong[dz], off = dzOff[dz]
+    if (!gn || !off) return null
+    const td = Array.from(cells).find(c => c.getAttribute('data-gong') === gn)
+    if (!td) return null
+    const r = td.getBoundingClientRect()
+    return { x: (r?.left ?? 0) - rl + (r?.width ?? 0)*off[0]/100, y: (r?.top ?? 0) - rt + (r?.height ?? 0)*off[1]/100 }
+  }
+  const xingGroups: { dzs: string[]; color: string; label: string }[] = [
+    { dzs: ['子','卯'], color: '#e67e22', label: '无礼' },
+    { dzs: ['寅','巳','申'], color: '#2c3e50', label: '无恩' },
+    { dzs: ['丑','戌','未'], color: '#16a085', label: '恃势' },
+    { dzs: ['辰','午','酉','亥'], color: '#8e44ad', label: '自刑' },
+  ]
+  if (idx < 0 || idx >= xingGroups.length) return
+  const g = xingGroups[idx]!
+  const pts = g.dzs.map(dz => {
+    const p = getPt(dz)
+    if (!p) return null
+    const off = dzEndOff[dz] ?? [0,-7]
+    return { x: p.x + off[0], y: p.y + off[1] }
+  }) as ({x:number;y:number}|null)[]
+  const validPts = pts.filter(p => p !== null) as {x:number;y:number}[]
+  if (validPts.length >= 2) {
+    if (g.label === '自刑') {
+      for (let j = 0; j < g.dzs.length; j++) {
+        const p = pts[j]!
+        if (!p) continue
+        outDz.value.push({ x:p.x, y:p.y-1, label: g.dzs[j]!, color: dzColor(g.dzs[j]!) })
+        outCircles.value.push({ cx: p.x, cy: p.y-1, r: 12, color: g.color })
+      }
+    } else {
+      for (let i = 0; i < g.dzs.length; i++) {
+        const a = pts[i]!, b = pts[(i+1) % g.dzs.length]!
+        if (!a || !b) continue
+        outLines.value.push({ x1:a.x, y1:a.y, x2:b.x, y2:b.y, color:g.color, label: g.label, dashed: g.label === '无礼' })
+      }
+      for (const [dz, pt] of g.dzs.map((dz,i) => [dz, pts[i]!] as [string,{x:number;y:number}])) {
+        if (pt) outDz.value.push({ x:pt.x, y:pt.y-1, label:dz, color: dzColor(dz) })
+      }
+    }
+  }
+}
+function toggleHai() {
+  activeHai.value = !activeHai.value
+  if (!activeHai.value) { haiLines.value = []; haiDizhi.value = []; return }
+  if (ninePalaceRef.value) {
+    computeHai(ninePalaceRef.value, haiLines, haiDizhi, gridSize)
+  }
+}
+function toggleKePanHai() {
+  activeKePanHai.value = !activeKePanHai.value
+  if (!activeKePanHai.value) { kePanHaiLines.value = []; kePanHaiDizhi.value = []; return }
+  if (kePanGridRef.value) {
+    computeHai(kePanGridRef.value, kePanHaiLines, kePanHaiDizhi, kePanGridSize)
+  }
+}
+function computeHai(gridEl: HTMLElement, outLines: {value: XingLine[]}, outDz: {value: SanHeDz[]}, outSize: {w:number;h:number}) {
+  outLines.value = []
+  outDz.value = []
+  const rect = gridEl.getBoundingClientRect()
+  const rl = rect?.left ?? 0, rt = rect?.top ?? 0
+  outSize.w = rect?.width ?? 0; outSize.h = rect?.height ?? 0
+  const dzGong: Record<string,string> = {'子':'坎宫','丑':'艮宫','寅':'艮宫','卯':'震宫','辰':'巽宫','巳':'巽宫',
+    '午':'离宫','未':'坤宫','申':'坤宫','酉':'兑宫','戌':'乾宫','亥':'乾宫'}
+  const dzOff: Record<string,[number,number]> = {
+    '子':[50,88],'午':[50,55],'卯':[12,50],'酉':[88,50],
+    '丑':[50,88],'寅':[12,50],'辰':[12,90],'巳':[50,55],
+    '未':[50,55],'申':[88,90],'戌':[88,50],'亥':[50,88],
+  }
+  const dzEndOff: Record<string,[number,number]> = {
+    '申':[-5,2],'辰':[7,7],'巳':[7,2],'丑':[7,-15],
+    '亥':[-7,-13],'未':[-7,2],'子':[0,-10],'卯':[9,12.5],
+    '午':[0,3],'寅':[10,2],'戌':[-7,-7],'酉':[-7,13],
+  }
+  const cells = gridEl.querySelectorAll<HTMLElement>('td[data-gong]')
+  const getPt = (dz: string) => {
+    const gn = dzGong[dz], off = dzOff[dz]
+    if (!gn || !off) return null
+    const td = Array.from(cells).find(c => c.getAttribute('data-gong') === gn)
+    if (!td) return null
+    const r = td.getBoundingClientRect()
+    return { x: (r?.left ?? 0) - rl + (r?.width ?? 0)*off[0]/100, y: (r?.top ?? 0) - rt + (r?.height ?? 0)*off[1]/100 }
+  }
+  const haiGroups: { dzs: string[]; color: string; label: string }[] = [
+    { dzs: ['子','未'], color: '#e74c3c', label: '势家' },
+    { dzs: ['丑','午'], color: '#2980b9', label: '官鬼' },
+    { dzs: ['寅','巳'], color: '#27ae60', label: '恃势' },
+    { dzs: ['卯','辰'], color: '#8e44ad', label: '凌长' },
+    { dzs: ['申','亥'], color: '#f39c12', label: '争进' },
+    { dzs: ['酉','戌'], color: '#16a085', label: '嫉妒' },
+  ]
+  for (const g of haiGroups) {
+    const pts = g.dzs.map(dz => {
+      const p = getPt(dz)
+      if (!p) return null
+      const off = dzEndOff[dz] ?? [0,-7]
+      return { x: p.x + off[0], y: p.y + off[1] }
+    }) as ({x:number;y:number}|null)[]
+    const a = pts[0]!, b = pts[1]!
+    if (!a || !b) continue
+    outLines.value.push({ x1:a.x, y1:a.y, x2:b.x, y2:b.y, color:g.color, label: g.label, dashed: false })
+    for (const [dz, pt] of [[g.dzs[0]!, a], [g.dzs[1]!, b]] as [string,{x:number;y:number}][]) {
+      outDz.value.push({ x:pt.x, y:pt.y-1, label:dz, color: dzColor(dz) })
+    }
+  }
+}
+function togglePo() {
+  activePo.value = !activePo.value
+  if (!activePo.value) { poLines.value = []; poDizhi.value = []; return }
+  if (ninePalaceRef.value) {
+    computePo(ninePalaceRef.value, poLines, poDizhi, gridSize)
+  }
+}
+function toggleKePanPo() {
+  activeKePanPo.value = !activeKePanPo.value
+  if (!activeKePanPo.value) { kePanPoLines.value = []; kePanPoDizhi.value = []; return }
+  if (kePanGridRef.value) {
+    computePo(kePanGridRef.value, kePanPoLines, kePanPoDizhi, kePanGridSize)
+  }
+}
+function computePo(gridEl: HTMLElement, outLines: {value: XingLine[]}, outDz: {value: SanHeDz[]}, outSize: {w:number;h:number}) {
+  outLines.value = []
+  outDz.value = []
+  const rect = gridEl.getBoundingClientRect()
+  const rl = rect?.left ?? 0, rt = rect?.top ?? 0
+  outSize.w = rect?.width ?? 0; outSize.h = rect?.height ?? 0
+  const dzGong: Record<string,string> = {'子':'坎宫','丑':'艮宫','寅':'艮宫','卯':'震宫','辰':'巽宫','巳':'巽宫',
+    '午':'离宫','未':'坤宫','申':'坤宫','酉':'兑宫','戌':'乾宫','亥':'乾宫'}
+  const dzOff: Record<string,[number,number]> = {
+    '子':[50,88],'午':[50,55],'卯':[12,50],'酉':[88,50],
+    '丑':[50,88],'寅':[12,50],'辰':[12,90],'巳':[50,55],
+    '未':[50,55],'申':[88,90],'戌':[88,50],'亥':[50,88],
+  }
+  const dzEndOff: Record<string,[number,number]> = {
+    '申':[-5,2],'辰':[7,7],'巳':[7,2],'丑':[7,-15],
+    '亥':[-7,-13],'未':[-7,2],'子':[0,-10],'卯':[9,12.5],
+    '午':[0,3],'寅':[10,2],'戌':[-7,-7],'酉':[-7,13],
+  }
+  const cells = gridEl.querySelectorAll<HTMLElement>('td[data-gong]')
+  const getPt = (dz: string) => {
+    const gn = dzGong[dz], off = dzOff[dz]
+    if (!gn || !off) return null
+    const td = Array.from(cells).find(c => c.getAttribute('data-gong') === gn)
+    if (!td) return null
+    const r = td.getBoundingClientRect()
+    return { x: (r?.left ?? 0) - rl + (r?.width ?? 0)*off[0]/100, y: (r?.top ?? 0) - rt + (r?.height ?? 0)*off[1]/100 }
+  }
+  const poGroups: { dzs: string[]; color: string; label: string }[] = [
+    { dzs: ['子','酉'], color: '#e74c3c', label: '帝旺' },
+    { dzs: ['丑','辰'], color: '#8e44ad', label: '墓库' },
+    { dzs: ['寅','亥'], color: '#27ae60', label: '长生' },
+    { dzs: ['卯','午'], color: '#f39c12', label: '帝旺' },
+    { dzs: ['未','戌'], color: '#16a085', label: '墓库' },
+    { dzs: ['申','巳'], color: '#2980b9', label: '长生' },
+  ]
+  for (const g of poGroups) {
+    const pts = g.dzs.map(dz => {
+      const p = getPt(dz)
+      if (!p) return null
+      const off = dzEndOff[dz] ?? [0,-7]
+      return { x: p.x + off[0], y: p.y + off[1] }
+    }) as ({x:number;y:number}|null)[]
+    const a = pts[0]!, b = pts[1]!
+    if (!a || !b) continue
+    outLines.value.push({ x1:a.x, y1:a.y, x2:b.x, y2:b.y, color:g.color, label: g.label, dashed: false })
+    for (const [dz, pt] of [[g.dzs[0]!, a], [g.dzs[1]!, b]] as [string,{x:number;y:number}][]) {
+      outDz.value.push({ x:pt.x, y:pt.y-1, label:dz, color: dzColor(dz) })
+    }
+  }
+}
+function toggleHe() {
+  activeHe.value = !activeHe.value
+  if (!activeHe.value) { heLines.value = []; heDizhi.value = []; return }
+  if (ninePalaceRef.value) {
+    computeHe(ninePalaceRef.value, heLines, heDizhi, gridSize)
+  }
+}
+function toggleKePanHe() {
+  activeKePanHe.value = !activeKePanHe.value
+  if (!activeKePanHe.value) { kePanHeLines.value = []; kePanHeDizhi.value = []; return }
+  if (kePanGridRef.value) {
+    computeHe(kePanGridRef.value, kePanHeLines, kePanHeDizhi, kePanGridSize)
+  }
+}
+function computeHe(gridEl: HTMLElement, outLines: {value: XingLine[]}, outDz: {value: SanHeDz[]}, outSize: {w:number;h:number}) {
+  outLines.value = []
+  outDz.value = []
+  const rect = gridEl.getBoundingClientRect()
+  const rl = rect?.left ?? 0, rt = rect?.top ?? 0
+  outSize.w = rect?.width ?? 0; outSize.h = rect?.height ?? 0
+  const dzGong: Record<string,string> = {'子':'坎宫','丑':'艮宫','寅':'艮宫','卯':'震宫','辰':'巽宫','巳':'巽宫',
+    '午':'离宫','未':'坤宫','申':'坤宫','酉':'兑宫','戌':'乾宫','亥':'乾宫'}
+  const dzOff: Record<string,[number,number]> = {
+    '子':[50,88],'午':[50,55],'卯':[12,50],'酉':[88,50],
+    '丑':[50,88],'寅':[12,50],'辰':[12,90],'巳':[50,55],
+    '未':[50,55],'申':[88,90],'戌':[88,50],'亥':[50,88],
+  }
+  const dzEndOff: Record<string,[number,number]> = {
+    '申':[-5,2],'辰':[7,7],'巳':[7,2],'丑':[7,-15],
+    '亥':[-7,-13],'未':[-7,2],'子':[0,-10],'卯':[9,12.5],
+    '午':[0,3],'寅':[10,2],'戌':[-7,-7],'酉':[-7,13],
+  }
+  const cells = gridEl.querySelectorAll<HTMLElement>('td[data-gong]')
+  const getPt = (dz: string) => {
+    const gn = dzGong[dz], off = dzOff[dz]
+    if (!gn || !off) return null
+    const td = Array.from(cells).find(c => c.getAttribute('data-gong') === gn)
+    if (!td) return null
+    const r = td.getBoundingClientRect()
+    return { x: (r?.left ?? 0) - rl + (r?.width ?? 0)*off[0]/100, y: (r?.top ?? 0) - rt + (r?.height ?? 0)*off[1]/100 }
+  }
+  const heGroups: { dzs: string[]; color: string; label: string }[] = [
+    { dzs: ['子','丑'], color: '#8e44ad', label: '泥合' },
+    { dzs: ['寅','亥'], color: '#27ae60', label: '义合' },
+    { dzs: ['卯','戌'], color: '#e74c3c', label: '淫合' },
+    { dzs: ['辰','酉'], color: '#2980b9', label: '融合' },
+    { dzs: ['巳','申'], color: '#f39c12', label: '刑合' },
+    { dzs: ['午','未'], color: '#16a085', label: '和合' },
+  ]
+  for (const g of heGroups) {
+    const pts = g.dzs.map(dz => {
+      const p = getPt(dz)
+      if (!p) return null
+      const off = dzEndOff[dz] ?? [0,-7]
+      return { x: p.x + off[0], y: p.y + off[1] }
+    }) as ({x:number;y:number}|null)[]
+    const a = pts[0]!, b = pts[1]!
+    if (!a || !b) continue
+    outLines.value.push({ x1:a.x, y1:a.y, x2:b.x, y2:b.y, color:g.color, label: g.label, dashed: false })
+    for (const [dz, pt] of [[g.dzs[0]!, a], [g.dzs[1]!, b]] as [string,{x:number;y:number}][]) {
+      outDz.value.push({ x:pt.x, y:pt.y-1, label:dz, color: dzColor(dz) })
+    }
   }
 }
 // 五行相克：金克木、木克土、土克水、水克火、火克金
@@ -1222,6 +1838,7 @@ const handleGridCellClick = (event: MouseEvent) => {
       const allCells = ninePalaceRef.value?.querySelectorAll('td[data-gong]');
       allCells?.forEach(cell => {
         (cell as HTMLElement).style.backgroundColor = '';
+        (cell as HTMLElement).style.outline = '';
         cell.classList.remove('cell-selected');
       });
 
@@ -1370,6 +1987,7 @@ const handleKePanGridCellClick = (event: MouseEvent) => {
   const allCells = table?.querySelectorAll('td[data-gong]');
   allCells?.forEach(cell => {
     (cell as HTMLElement).style.backgroundColor = '';
+    (cell as HTMLElement).style.outline = '';
     cell.classList.remove('kepan-cell-selected');
   });
 
@@ -1714,7 +2332,7 @@ const calculatePaiPan = () => {
     minute: selectedMinute.value,
     customJu: customJuNum,
     useSolarTime: useSolarTime.value,
-    timeOffset: timeOffset.value,
+    timeOffset: getSolarTimeOffset(),
     showChangshengStatus: showChangshengStatus.value
   });
 
@@ -1737,7 +2355,7 @@ const calculatePaiPan = () => {
       selectedMinute.value,
       customJuNum,
       useSolarTime.value,
-      timeOffset.value,
+      getSolarTimeOffset(),
       showTianDiHu.value,
       showChangshengStatus.value
     );
@@ -1768,6 +2386,40 @@ const calculatePaiPan = () => {
       console.log('刻盘计算结果:', kePanInfo.value);
     } else {
       kePanInfo.value = null;
+    }
+
+    // 计算大运流年
+    if (result?.details?.fourPillars?.month) {
+      const cM = ganZhiToIndex(result.details.fourPillars.month)
+      const yearGan = getYearGan(result.details.fourPillars.year)
+      const riGan = getRiGan(result.details.fourPillars.day)
+      const dir = getDirection(yearGan, selectedGender.value)
+      dayunDirection.value = dir + '排'
+      const birthDate = new Date(selectedYear.value, selectedMonth.value - 1, selectedDay.value, selectedHour.value, selectedMinute.value)
+      qiYunAge.value = Math.floor(calculateQiYunAge(birthDate, dir))
+      dayunList.value = calculateDaYun(cM, yearGan, selectedGender.value, qiYunAge.value, selectedYear.value, riGan)
+      // 自动选中当前大运
+      const currentDyIdx = dayunList.value.findIndex(dy => dy.startYear <= currentYear && dy.endYear >= currentYear)
+      const currentDy = currentDyIdx >= 0 ? dayunList.value[currentDyIdx] : null
+      if (currentDy) {
+        selectedDayunIndex.value = currentDyIdx
+        liunianList.value = getLiuNian(currentDy, selectedYear.value, riGan)
+      } else {
+        selectedDayunIndex.value = -1
+        liunianList.value = []
+      }
+      // 读取设置：是否默认显示时间流
+      try {
+        const savedSettings = localStorage.getItem('qimenSettings')
+        if (savedSettings) {
+          const parsed = JSON.parse(savedSettings)
+          showTimeFlow.value = parsed.showTimeFlow !== false
+        } else {
+          showTimeFlow.value = true
+        }
+      } catch {
+        showTimeFlow.value = true
+      }
     }
   } catch (error) {
     console.error('排盘算法错误详情:', error);
@@ -1817,6 +2469,30 @@ const calculatePaiPan = () => {
   }
 };
 
+// 切换时间流面板
+const toggleTimeFlow = () => {
+  showTimeFlow.value = !showTimeFlow.value
+  if (showTimeFlow.value && dayunList.value.length > 0 && selectedDayunIndex.value < 0) {
+    const currentDyIdx = dayunList.value.findIndex(dy => dy.startYear <= currentYear && dy.endYear >= currentYear)
+    selectDayun(currentDyIdx >= 0 ? currentDyIdx : 0)
+  }
+}
+
+// 选中大运
+const selectDayun = (idx: number) => {
+  selectedDayunIndex.value = idx
+  const dy = dayunList.value[idx]
+  if (dy && paiPanResult.value?.details?.fourPillars?.day) {
+    const riGan = getRiGan(paiPanResult.value.details.fourPillars.day)
+    liunianList.value = getLiuNian(dy, selectedYear.value, riGan)
+  }
+}
+
+// 性别变更时持久化
+watch(selectedGender, (val) => {
+  localStorage.setItem('qimenGender', val)
+})
+
 // 重置为当前时间
 const resetToCurrentTime = () => {
   const now = new Date();
@@ -1827,7 +2503,9 @@ const resetToCurrentTime = () => {
   selectedMinute.value = now.getMinutes();
   customJu.value = "-1";
   useSolarTime.value = false;
-  timeOffset.value = 0;
+  longitude.value = 120;
+  selectedCity.value = -1;
+  localStorage.removeItem('qimenSelectedCity')
   paiPanResult.value = null;
 };
 
@@ -1873,7 +2551,7 @@ const loadSettings = () => {
       const settings = JSON.parse(savedSettings);
       console.log('从本地存储加载的设置:', settings);
       useSolarTime.value = settings.useSolarTime || false;
-      timeOffset.value = settings.timeOffset || 0;
+      longitude.value = settings.longitude || 120;
       showTianDiHu.value = settings.showTianDiHu || false;
       useKePan.value = settings.useKePan !== undefined ? settings.useKePan : true;
       kePanInterval.value = settings.kePanInterval || '6';
@@ -1957,7 +2635,7 @@ const copyAllShiChenInfo = async () => {
         0,
         parseInt(customJu.value),
         useSolarTime.value,
-        timeOffset.value,
+        getSolarTimeOffset(),
         showTianDiHu.value,
         showChangshengStatus.value
       );
@@ -1996,6 +2674,17 @@ const copyAllShiChenInfo = async () => {
       content += `========================================\n\n`;
     }
 
+    // 追加选项内容
+    if (copyOptions.shiXuanGe) {
+      content += buildPalaceAnalysisText(selectedPalaceName.value, palaceAnalysis.value, selectedPalacePatterns.value)
+    }
+    if (copyOptions.shiQuanGe) {
+      content += buildAllPalacesText()
+    }
+    if (copyOptions.shiJianLiu) {
+      content += buildTimeFlowText()
+    }
+
     // 复制到剪贴板
     await navigator.clipboard.writeText(content);
 
@@ -2027,228 +2716,325 @@ const removeHtmlTags = (text: string): string => {
   return text.replace(/<[^>]*>/g, '').trim();
 };
 
+// 各宫五行关系文本（基于palaceWuxing直接计算）
+const buildPalaceRelationsText = (palaceName: string): string => {
+  const palace = palaceWuxing[palaceName]
+  if (!palace) return ''
+  const wx = palace.wuxing
+  const keRel: Record<string, string[]> = { '金': ['震宫', '巽宫'], '木': ['坤宫', '中宫', '艮宫'], '土': ['坎宫'], '水': ['离宫'], '火': ['乾宫', '兑宫'] }
+  const shengRel: Record<string, string[]> = { '土': ['乾宫', '兑宫'], '金': ['坎宫'], '水': ['震宫', '巽宫'], '木': ['离宫'], '火': ['坤宫', '中宫', '艮宫'] }
+  const woKe = keRel[wx] || []
+  const woSheng = shengRel[wx] || []
+  const shengWo: string[] = []
+  const keWo: string[] = []
+  const woTong: string[] = []
+  for (const [name, info] of Object.entries(palaceWuxing)) {
+    if (info.wuxing === wx && name !== palaceName) woTong.push(name)
+    if (info.ke && info.ke.includes(palaceName)) keWo.push(name)
+  }
+  for (const [el, palaces] of Object.entries(shengRel)) {
+    if (palaces.includes(palaceName)) {
+      for (const [n, i] of Object.entries(palaceWuxing)) {
+        if (i.wuxing === el) shengWo.push(n)
+      }
+    }
+  }
+  let t = `\n各宫五行关系：\n`
+  t += `  同我宫：${woTong.join('、') || '无'}\n`
+  t += `  我克宫：${woKe.join('、') || '无'}\n`
+  t += `  克我宫：${keWo.join('、') || '无'}\n`
+  t += `  我生宫：${woSheng.join('、') || '无'}\n`
+  t += `  生我宫：${shengWo.join('、') || '无'}\n`
+  return t
+}
+
+// 宫格奇仪格局+状态分析文本（完整版）
+const buildPalaceAnalysisText = (palaceName: string | null, analysis: typeof palaceAnalysis.value, patterns: typeof selectedPalacePatterns.value): string => {
+  if (!palaceName || !analysis) return ''
+  let t = `\n=== ${palaceName}奇仪格局+状态分析 ===\n`
+  if (patterns && patterns.length > 0) {
+    t += `奇仪格局：\n`
+    patterns.forEach(p => {
+      t += `  ${p.tianGan}+${p.diGan} → ${p.pattern.name}（${p.pattern.level}）${p.pattern.meaning}\n`
+    })
+  }
+  t += `月令：${analysis.moonOrder}月（${analysis.moonElement}） | 宫五行：${analysis.palaceElement}\n`
+  // 各符号旺衰
+  t += `各符号旺衰：\n`
+  analysis.symbols.forEach(sym => {
+    t += `  ${sym.name}：${sym.element}[${sym.wangShuai}]\n`
+  })
+  // 各宫五行关系
+  t += buildPalaceRelationsText(palaceName)
+  // 特殊状态
+  const allStates = [...analysis.specialStates, ...analysis.jixingStates, ...analysis.rumuStates, ...analysis.xingjiamuStates]
+  if (allStates.length) t += `宫内特殊状态：${allStates.join('、')}\n`
+  // 宫内生克关系
+  if (analysis.relationships && analysis.relationships.length > 0) {
+    t += `宫内生克关系：\n`
+    analysis.relationships.forEach(r => {
+      t += `  ${r.type}：${r.description.replace(/<[^>]*>/g, '')} → ${r.result}\n`
+    })
+  }
+  // 日干与宫符号关系
+  if (analysis.riGanRelations && analysis.riGanRelations.length > 0) {
+    t += `日干与宫符号关系：\n`
+    analysis.riGanRelations.forEach(r => {
+      t += `  ${r.title}：${r.gan}(${r.ganElement}) ${r.relation} ${r.target}(${r.targetElement})\n`
+    })
+  }
+  // 时干与宫符号关系
+  if (analysis.shiGanRelations && analysis.shiGanRelations.length > 0) {
+    t += `时干与宫符号关系：\n`
+    analysis.shiGanRelations.forEach(r => {
+      t += `  ${r.title}：${r.gan}(${r.ganElement}) ${r.relation} ${r.target}(${r.targetElement})\n`
+    })
+  }
+  return t
+}
+
+const buildAllPalacesText = (): string => {
+  if (!paiPanResult.value?.details?.gongDetails) return ''
+  let t = `\n=== 时盘全部宫格奇仪格局+状态分析 ===\n`
+  const gongDetails = paiPanResult.value.details.gongDetails
+  gongDetails.forEach(gong => {
+    if (gong.name === '中宫' && gong.basicInfo.trim() === '') {
+      t += `\n【中宫】\n`
+      return
+    }
+    t += `\n【${gong.name}】\n`
+    const parts = gong.basicInfo.split(' ')
+    const tianGanStr = (parts[1] || '').replace(/[\s甲乙丙丁戊己庚辛壬癸]/g, (c: string) => c.trim() ? c : '')
+    const diGanStr = (parts[3] || '').replace(/[\s甲乙丙丁戊己庚辛壬癸]/g, (c: string) => c.trim() ? c : '')
+    const tianGans = tianGanStr.split('').filter(Boolean)
+    const diGans = diGanStr.split('').filter(Boolean)
+    for (const tg of tianGans) {
+      for (const dg of diGans) {
+        const p = lookupPattern(tg, dg)
+        if (p) t += `奇仪格局：${tg}+${dg} → ${p.name}（${p.level}）${p.meaning}\n`
+      }
+    }
+    if (paiPanResult.value?.details?.fourPillars) {
+      const analysis = analyzePalace(gong.name, gong.basicInfo, gong.anganInfo, paiPanResult.value.details.fourPillars)
+      if (analysis) {
+        analysis.jixingStates = gong.jixingStatus || []
+        analysis.rumuStates = gong.rumuStatus || []
+        analysis.xingjiamuStates = gong.xingjiamuStatus || []
+        analysis.specialStates = (gong.specialStatus || []).filter((s: string) => !s.includes('刑加墓') && !s.includes('入墓') && !s.includes('击刑'))
+        t += `月令：${analysis.moonOrder}月（${analysis.moonElement}）| 宫五行：${analysis.palaceElement}\n`
+        t += `各符号旺衰：\n`
+        analysis.symbols.forEach(sym => {
+          t += `  ${sym.name}：${sym.element}[${sym.wangShuai}]\n`
+        })
+        t += buildPalaceRelationsText(gong.name)
+        const allStates = [...analysis.specialStates, ...analysis.jixingStates, ...analysis.rumuStates, ...analysis.xingjiamuStates]
+        if (allStates.length) t += `宫内特殊状态：${allStates.join('、')}\n`
+        if (analysis.relationships && analysis.relationships.length > 0) {
+          t += `宫内生克关系：\n`
+          analysis.relationships.forEach(r => {
+            t += `  ${r.type}：${r.description.replace(/<[^>]*>/g, '')} → ${r.result}\n`
+          })
+        }
+        if (analysis.riGanRelations && analysis.riGanRelations.length > 0) {
+          t += `日干与宫符号关系：\n`
+          analysis.riGanRelations.forEach(r => {
+            t += `  ${r.title}：${r.gan}(${r.ganElement}) ${r.relation} ${r.target}(${r.targetElement})\n`
+          })
+        }
+        if (analysis.shiGanRelations && analysis.shiGanRelations.length > 0) {
+          t += `时干与宫符号关系：\n`
+          analysis.shiGanRelations.forEach(r => {
+            t += `  ${r.title}：${r.gan}(${r.ganElement}) ${r.relation} ${r.target}(${r.targetElement})\n`
+          })
+        }
+      }
+    }
+  })
+  return t
+}
+
+// 刻盘宫格分析
+const buildKePanAnalysisText = (): string => {
+  if (!kePanSelectedPalaceName.value || !kePanAnalysis.value) return ''
+  return buildPalaceAnalysisText(kePanSelectedPalaceName.value, kePanAnalysis.value, kePanPalacePatterns.value)
+}
+
+const buildAllKePanPalacesText = (): string => {
+  if (!kePanInfo.value?.gongDetails) return ''
+  let t = `\n=== 刻盘全部宫格奇仪格局+状态分析 ===\n`
+  kePanInfo.value.gongDetails.forEach(gong => {
+    if (gong.name === '中宫' && (!gong.basicInfo?.trim() || gong.basicInfo.trim() === '')) {
+      t += `\n【中宫】\n`
+      return
+    }
+    t += `\n【${gong.name}】\n`
+    const parts = (gong.basicInfo || '').split(' ')
+    const tianGanStr = (parts[1] || '').replace(/[\s甲乙丙丁戊己庚辛壬癸]/g, (c: string) => c.trim() ? c : '')
+    const diGanStr = (parts[3] || '').replace(/[\s甲乙丙丁戊己庚辛壬癸]/g, (c: string) => c.trim() ? c : '')
+    const tianGans = tianGanStr.split('').filter(Boolean)
+    const diGans = diGanStr.split('').filter(Boolean)
+    for (const tg of tianGans) {
+      for (const dg of diGans) {
+        const p = lookupPattern(tg, dg)
+        if (p) t += `奇仪格局：${tg}+${dg} → ${p.name}（${p.level}）${p.meaning}\n`
+      }
+    }
+    if (paiPanResult.value?.details?.fourPillars) {
+      const analysis = analyzePalace(gong.name, gong.basicInfo || '', gong.anganInfo || '', paiPanResult.value.details.fourPillars)
+      if (analysis) {
+        analysis.jixingStates = gong.jixingStatus || []
+        analysis.rumuStates = gong.rumuStatus || []
+        analysis.xingjiamuStates = gong.xingjiamuStatus || []
+        analysis.specialStates = (gong.specialStatus || []).filter((s: string) => !s.includes('刑加墓') && !s.includes('入墓') && !s.includes('击刑'))
+        t += `月令：${analysis.moonOrder}月（${analysis.moonElement}）| 宫五行：${analysis.palaceElement}\n`
+        t += `各符号旺衰：\n`
+        analysis.symbols.forEach(sym => {
+          t += `  ${sym.name}：${sym.element}[${sym.wangShuai}]\n`
+        })
+        t += buildPalaceRelationsText(gong.name)
+        const allStates = [...analysis.specialStates, ...analysis.jixingStates, ...analysis.rumuStates, ...analysis.xingjiamuStates]
+        if (allStates.length) t += `宫内特殊状态：${allStates.join('、')}\n`
+        if (analysis.relationships && analysis.relationships.length > 0) {
+          t += `宫内生克关系：\n`
+          analysis.relationships.forEach(r => {
+            t += `  ${r.type}：${r.description.replace(/<[^>]*>/g, '')} → ${r.result}\n`
+          })
+        }
+        if (analysis.riGanRelations && analysis.riGanRelations.length > 0) {
+          t += `日干与宫符号关系：\n`
+          analysis.riGanRelations.forEach(r => {
+            t += `  ${r.title}：${r.gan}(${r.ganElement}) ${r.relation} ${r.target}(${r.targetElement})\n`
+          })
+        }
+        if (analysis.shiGanRelations && analysis.shiGanRelations.length > 0) {
+          t += `时干与宫符号关系：\n`
+          analysis.shiGanRelations.forEach(r => {
+            t += `  ${r.title}：${r.gan}(${r.ganElement}) ${r.relation} ${r.target}(${r.targetElement})\n`
+          })
+        }
+      }
+    }
+  })
+  return t
+}
+
+// 时间流（大运流年）文本
+const buildTimeFlowText = (): string => {
+  if (!dayunList.value.length) return ''
+  let t = `\n=== 时间流（大运流年） ===\n`
+  const riGan = paiPanResult.value?.details?.fourPillars?.day ? getRiGan(paiPanResult.value.details.fourPillars.day) : ''
+  dayunList.value.forEach((dy) => {
+    t += `大运${dy.index}: ${dy.ganzhi}(${dy.startYear}-${dy.endYear}年) ${dy.shiShenCode}\n`
+    if (riGan) {
+      const lns = getLiuNian(dy, selectedYear.value, riGan)
+      lns.forEach(ln => {
+        t += `  流年: ${ln.ganzhi}(${ln.year}年, ${ln.age}岁) ${ln.shiShenCode}\n`
+      })
+    }
+  })
+  return t
+}
+
+// 基于复制选项构建完整内容
+const buildContentByOptions = (mode: 'shi' | 'ke' | 'both' = 'shi'): string => {
+  let content = ''
+
+  if (mode !== 'ke') {
+  // 时盘基础信息
+  if (copyOptions.shiJiChu && paiPanResult.value?.details) {
+    const d = paiPanResult.value.details
+    content += '=== 时盘基本信息 ===\n'
+    content += `日期：${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分\n`
+    content += `节气：${d.solarTerms?.prev || ''} ~ ${d.solarTerms?.current || ''}\n`
+    content += `月将：${d.moonGeneral || ''}\n`
+    content += `局数：时盘${d.ju || ''}\n`
+    content += `值符: 天${d.valueStar || ''}星落${d.starLocation || ''}宫\n`
+    content += `值使: ${d.valueDoor || ''}门落${d.doorLocation || ''}宫\n`
+    content += `旬首空亡：${d.voidSpace?.stem || ''}旬 ${d.voidSpace?.branches || ''}空\n`
+    content += `马星：${d.horseStar || ''}\n`
+    content += `四柱：${d.fourPillars?.year || ''} ${d.fourPillars?.month || ''} ${d.fourPillars?.day || ''} ${d.fourPillars?.hour || ''}\n\n`
+  }
+
+  // 时盘各宫信息
+  if (copyOptions.shiGeGong && paiPanResult.value?.details?.gongDetails) {
+    content += '=== 时盘各宫信息 ===\n'
+    content += `宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n`
+    paiPanResult.value.details.gongDetails.forEach(gong => {
+      if (gong.name === '中宫' && gong.basicInfo.trim() === '') {
+        content += `${gong.name}：\n`
+      } else {
+        content += `${removeHtmlTags(gong.fullInfo)}\n`
+      }
+    })
+    content += '\n'
+  }
+
+  // 时盘选中宫格分析
+  if (copyOptions.shiXuanGe) {
+    content += buildPalaceAnalysisText(selectedPalaceName.value, palaceAnalysis.value, selectedPalacePatterns.value)
+  }
+
+  // 时盘全部宫格分析
+  if (copyOptions.shiQuanGe) {
+    content += buildAllPalacesText()
+  }
+
+  // 时间流
+  if (copyOptions.shiJianLiu) {
+    content += buildTimeFlowText()
+  }
+
+  // 六壬排盘结果
+  if (copyOptions.liuRen && liurenStructured.value) {
+    content += `\n${liurenStructured.value}\n`
+  }
+
+  } // end mode !== 'ke'
+
+  // 刻盘部分
+  if (mode !== 'shi' && useKePan.value && kePanInfo.value) {
+    const k = kePanInfo.value
+    if (copyOptions.keJiChu) {
+      content += '\n=== 刻盘基本信息 ===\n'
+      content += `${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分`
+      if (k.details?.date?.lunar) content += ` (${k.details?.date?.lunar})`
+      content += '\n'
+      if (k.keShu !== undefined) content += `时刻：第${k.keShu}刻 (${k.keShi || ''})\n`
+      if (k.keGanZhi) content += `刻干支: ${k.keGanZhi}\n`
+      if (k.keJu) content += `局数: ${k.keJu}局\n`
+      if (k.details?.zhiFu) content += `值符: ${k.details?.zhiFu}\n`
+      if (k.details?.zhiShi) content += `值使: ${k.details?.zhiShi}\n`
+      if (k.kongWang) content += `空亡: ${k.kongWang}\n`
+      if (k.maXing) content += `马星: ${k.maXing}\n`
+    }
+
+    if (copyOptions.keGeGong && k.gongDetails && k.gongDetails.length > 0) {
+      content += '\n=== 刻盘各宫信息 ===\n'
+      content += `宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n`
+      k.gongDetails.forEach(gong => {
+        if (gong.name === '中宫' && (!gong.basicInfo?.trim() || gong.basicInfo.trim() === '')) {
+          content += `${gong.name}：\n`
+        } else {
+          content += `${removeHtmlTags(gong.fullInfo || '')}\n`
+        }
+      })
+    }
+
+    if (copyOptions.keXuanGe) {
+      content += buildKePanAnalysisText()
+    }
+
+    if (copyOptions.keQuanGe) {
+      content += buildAllKePanPalacesText()
+    }
+  }
+
+  return content
+}
+
 // 构建宫位信息内容
 const buildGongInfoContent = () => {
-  if (!paiPanResult.value || !paiPanResult.value.details?.gongDetails) {
-    return '';
-  }
-
-  const gongDetails = paiPanResult.value.details?.gongDetails;
-
-  // 构建内容
-  let content = '道家正一派奇门遁甲排盘\n\n=== 时盘基本信息 ===\n\n';
-
-  // 根据是否有四柱信息来决定显示内容
-  if (paiPanResult.value.details?.fourPillars) {
-    content += `日期：${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分\n`;
-    content += `节气：${paiPanResult.value.details?.solarTerms?.prev || ''} ~ ${paiPanResult.value.details?.solarTerms?.current || ''}\n`;
-    content += `月将：${paiPanResult.value.details?.moonGeneral || ''}\n`;
-    content += `局数：时盘${paiPanResult.value.details?.ju || ''}\n`;
-    content += `值符: 天${paiPanResult.value.details?.valueStar || ''}星落${paiPanResult.value.details?.starLocation || ''}宫\n`;
-    content += `值使: ${paiPanResult.value.details?.valueDoor || ''}门落${paiPanResult.value.details?.doorLocation || ''}宫\n`;
-    content += `旬首空亡：${paiPanResult.value.details?.voidSpace?.stem || ''}旬 ${paiPanResult.value.details?.voidSpace?.branches || ''}空\n`;
-    content += `马星：${paiPanResult.value.details?.horseStar || ''}\n`;
-    content += `四柱：${paiPanResult.value.details?.fourPillars?.year || ''} ${paiPanResult.value.details?.fourPillars?.month || ''} ${paiPanResult.value.details?.fourPillars?.day || ''} ${paiPanResult.value.details?.fourPillars?.hour || ''}\n\n`;
-    content += '各宫详细信息：\n\n';
-    content += '\n宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n\n';
-
-    // 添加各宫信息
-    if (gongDetails) {
-      gongDetails.forEach((gong: GongDetail) => {
-        if (gong.name === '中宫' && gong.basicInfo.trim() === '') {
-          content += `${gong.name}：\n`;
-        } else {
-          // 移除HTML标签，只保留纯文本
-          const plainTextInfo = removeHtmlTags(gong.fullInfo);
-          content += `${plainTextInfo}\n`;
-        }
-      });
-    }
-  } else {
-    // 如果是六壬排盘结果，移除HTML标签后使用
-    const plainTextResult = removeHtmlTags(paiPanResult.value.result || '排盘结果');
-    content += plainTextResult;
-  }
-
-  // 添加刻盘信息
-  if (useKePan.value && kePanInfo.value && paiPanResult.value) {
-    content += '\n\n=== 刻盘信息 ===\n\n';
-
-    // 刻盘基本信息（按照用户要求的格式）
-    content += `${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分`;
-    if (kePanInfo.value.details?.date?.lunar) {
-      content += ` (${kePanInfo.value.details?.date?.lunar})`;
-    }
-    content += '\n';
-
-    content += `当前时辰的哪一刻: `;
-    if (kePanInfo.value.keShu !== undefined) {
-      content += `第${kePanInfo.value.keShu}刻 (${kePanInfo.value.keShi || ''})\n`;
-    }
-
-    content += `刻干支: `;
-    if (kePanInfo.value.keGanZhi) {
-      content += `${kePanInfo.value.keGanZhi}\n`;
-    }
-
-    content += `节气: `;
-    if (kePanInfo.value.details?.jieQi) {
-      content += `${kePanInfo.value.details?.jieQi}\n`;
-    }
-
-    content += `局数: `;
-    if (kePanInfo.value.keJu) {
-      content += `${kePanInfo.value.keJu}局\n`;
-    }
-
-    content += `月将: `;
-    if (kePanInfo.value.details?.yueJiang) {
-      content += `${kePanInfo.value.details?.yueJiang}\n`;
-    }
-
-    content += `马星: `;
-    if (kePanInfo.value.maXing) {
-      content += `${kePanInfo.value.maXing}\n`;
-    }
-
-    content += `值符: `;
-    if (kePanInfo.value.details?.zhiFu) {
-      content += `${kePanInfo.value.details?.zhiFu}\n`;
-    }
-
-    content += `值使: `;
-    if (kePanInfo.value.details?.zhiShi) {
-      content += `${kePanInfo.value.details?.zhiShi}\n`;
-    }
-
-    content += `空亡: `;
-    if (kePanInfo.value.kongWang) {
-      content += `${kePanInfo.value.kongWang}\n`;
-    }
-
-    content += `四柱: `;
-    if (kePanInfo.value.keSiZhu) {
-      const { month, day, hour, ke } = kePanInfo.value.keSiZhu;
-      content += `${month} ${day} ${hour} ${ke}\n`;
-    }
-
-    // 刻盘各宫详细信息
-    if (kePanInfo.value.gongDetails && kePanInfo.value.gongDetails.length > 0) {
-      content += '\n当前刻盘各宫详细信息：\n\n';
-      content += '\n宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n\n';
-      kePanInfo.value.gongDetails.forEach((gong) => {
-        if (gong.name === '中宫' && (gong.basicInfo?.trim() === '' || !gong.basicInfo)) {
-          content += `${gong.name}：\n`;
-        } else {
-          // 移除HTML标签，只保留纯文本
-          const plainTextInfo = removeHtmlTags(gong.fullInfo || '');
-          content += `${plainTextInfo}\n`;
-        }
-      });
-    }
-
-    // 当前时辰的所有刻盘（包含每个刻盘的详细信息）
-    if (kePanInfo.value.allKePanInHour && kePanInfo.value.allKePanInHour.length > 0) {
-      content += '\n\n当前时辰的所有刻盘详细信息：\n\n';
-
-      // 为每个刻盘生成详细信息
-      kePanInfo.value.allKePanInHour.forEach((ke) => {
-        content += `--- 第${ke.keShu}刻 (${ke.keShi}) - ${ke.keGanZhi} ---\n\n`;
-
-        try {
-          // 为当前刻盘生成详细信息
-          const interval = parseInt(kePanInterval.value);
-          const dateTime = new Date(selectedYear.value, selectedMonth.value - 1, selectedDay.value, ke.hour, ke.startMinute);
-          // 将PaiPanResult转换为ShiPanResult类型
-          const shiPanResult = {
-            details: {
-              fourPillars: paiPanResult.value?.details?.fourPillars
-            }
-          };
-          // 传入当前的实际时间来判断黄色背景
-          const currentDateTime = new Date();
-          const kePanResult = QiMenEngineKePan.calculateKePanInfo(dateTime, shiPanResult, interval, currentDateTime);
-          const kePanDetails = QiMenEngineKePan.calculateKePanNinePalace(kePanResult, dateTime, showChangshengStatus.value, interval);
-
-          // 为每个刻盘显示完整的刻盘信息
-          content += `${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${(ke.keShu - 1) * interval}分`;
-          if (kePanDetails.details?.date?.lunar) {
-            content += ` (${kePanDetails.details?.date?.lunar})`;
-          }
-          content += '\n';
-
-          content += `当前时辰的哪一刻: `;
-          content += `第${ke.keShu}刻 (${ke.keShi})\n`;
-
-          content += `刻干支: `;
-          content += `${ke.keGanZhi}\n`;
-
-          content += `节气: `;
-          if (kePanDetails.details?.jieQi) {
-            content += `${kePanDetails.details?.jieQi}\n`;
-          }
-
-          content += `局数: `;
-          if (kePanDetails.keJu) {
-            content += `${kePanDetails.keJu}局\n`;
-          }
-
-          content += `月将: `;
-          if (kePanDetails.details?.yueJiang) {
-            content += `${kePanDetails.details?.yueJiang}\n`;
-          }
-
-          content += `马星: `;
-          if (kePanDetails.maXing) {
-            content += `${kePanDetails.maXing}\n`;
-          }
-
-          content += `值符: `;
-          if (kePanDetails.details?.zhiFu) {
-            content += `${kePanDetails.details?.zhiFu}\n`;
-          }
-
-          content += `值使: `;
-          if (kePanDetails.details?.zhiShi) {
-            content += `${kePanDetails.details?.zhiShi}\n`;
-          }
-
-          content += `空亡: `;
-          if (kePanDetails.kongWang) {
-            content += `${kePanDetails.kongWang}\n`;
-          }
-
-          content += `四柱: `;
-          if (kePanDetails.keSiZhu) {
-            const { month, day, hour, ke } = kePanDetails.keSiZhu;
-            content += `${month} ${day} ${hour} ${ke}\n`;
-          }
-
-          // 添加刻盘各宫详细信息
-          if (kePanDetails.gongDetails && kePanDetails.gongDetails.length > 0) {
-            content += '\n各宫详细信息：\n\n';
-           content += '\n宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n\n';
-
-            kePanDetails.gongDetails.forEach((gong) => {
-              if (gong.name === '中宫' && (gong.basicInfo?.trim() === '' || !gong.basicInfo)) {
-                content += `${gong.name}：\n`;
-              } else {
-                // 移除HTML标签，只保留纯文本
-                const plainTextInfo = removeHtmlTags(gong.fullInfo || '');
-                content += `${plainTextInfo}\n`;
-              }
-            });
-          }
-
-          content += '\n';
-        } catch (error) {
-          content += `计算该刻盘详细信息时出错：${error}\n\n`;
-        }
-      });
-    }
-  }
-
-  return content;
+  return buildContentByOptions('both')
 };
 
 // 导出各宫信息
@@ -2324,41 +3110,7 @@ const copyGongInfo = async () => {
 
 // 构建当前时局信息内容（仅时盘，不含刻盘）
 const buildCurrentShiJuContent = () => {
-  if (!paiPanResult.value || !paiPanResult.value.details?.gongDetails) {
-    return '';
-  }
-
-  const gongDetails = paiPanResult.value.details?.gongDetails;
-
-  let content = '=== 时盘基本信息 ===\n\n';
-
-  if (paiPanResult.value.details?.fourPillars) {
-    content += `日期：${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分\n`;
-    content += `节气：${paiPanResult.value.details?.solarTerms?.prev || ''} ~ ${paiPanResult.value.details?.solarTerms?.current || ''}\n`;
-    content += `月将：${paiPanResult.value.details?.moonGeneral || ''}\n`;
-    content += `局数：时盘${paiPanResult.value.details?.ju || ''}\n`;
-    content += `值符: 天${paiPanResult.value.details?.valueStar || ''}星落${paiPanResult.value.details?.starLocation || ''}宫\n`;
-    content += `值使: ${paiPanResult.value.details?.valueDoor || ''}门落${paiPanResult.value.details?.doorLocation || ''}宫\n`;
-    content += `旬首空亡：${paiPanResult.value.details?.voidSpace?.stem || ''}旬 ${paiPanResult.value.details?.voidSpace?.branches || ''}空\n`;
-    content += `马星：${paiPanResult.value.details?.horseStar || ''}\n`;
-    content += `四柱：${paiPanResult.value.details?.fourPillars?.year || ''} ${paiPanResult.value.details?.fourPillars?.month || ''} ${paiPanResult.value.details?.fourPillars?.day || ''} ${paiPanResult.value.details?.fourPillars?.hour || ''}\n\n`;
-    content += '各宫详细信息：\n\n';
-    content += `宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n`;
-
-
-    if (gongDetails) {
-      gongDetails.forEach((gong: GongDetail) => {
-        if (gong.name === '中宫' && gong.basicInfo.trim() === '') {
-          content += `${gong.name}：\n`;
-        } else {
-          const plainTextInfo = removeHtmlTags(gong.fullInfo);
-          content += `${plainTextInfo}\n`;
-        }
-      });
-    }
-  }
-
-  return content;
+  return buildContentByOptions('shi')
 };
 
 // 复制当前时局信息
@@ -2409,75 +3161,7 @@ const copyCurrentShiJuInfo = async () => {
 
 // 构建当前刻盘信息内容
 const buildCurrentKePanContent = () => {
-  if (!kePanInfo.value) {
-    return '';
-  }
-
-  let content = '=== 刻盘基本信息 ===\n\n';
-
-  content += `日期：${selectedYear.value}年${selectedMonth.value}月${selectedDay.value}日${selectedHour.value}时${selectedMinute.value}分`;
-  if (kePanInfo.value.details?.date?.lunar) {
-    content += ` (${kePanInfo.value.details?.date?.lunar})`;
-  }
-  content += '\n';
-
-  content += `当前时辰的哪一刻: `;
-  if (kePanInfo.value.keShu !== undefined) {
-    content += `第${kePanInfo.value.keShu}刻 (${kePanInfo.value.keShi || ''})\n`;
-  }
-
-  if (kePanInfo.value.keGanZhi) {
-    content += `刻干支: ${kePanInfo.value.keGanZhi}\n`;
-  }
-
-  if (kePanInfo.value.details?.jieQi) {
-    content += `节气: ${kePanInfo.value.details?.jieQi}\n`;
-  }
-
-  if (kePanInfo.value.keJu) {
-    content += `局数: ${kePanInfo.value.keJu}局\n`;
-  }
-
-  if (kePanInfo.value.details?.yueJiang) {
-    content += `月将: ${kePanInfo.value.details?.yueJiang}\n`;
-  }
-
-  if (kePanInfo.value.maXing) {
-    content += `马星: ${kePanInfo.value.maXing}\n`;
-  }
-
-  if (kePanInfo.value.details?.zhiFu) {
-    content += `值符: ${kePanInfo.value.details?.zhiFu}\n`;
-  }
-
-  if (kePanInfo.value.details?.zhiShi) {
-    content += `值使: ${kePanInfo.value.details?.zhiShi}\n`;
-  }
-
-  if (kePanInfo.value.kongWang) {
-    content += `空亡: ${kePanInfo.value.kongWang}\n`;
-  }
-
-  if (kePanInfo.value.keSiZhu) {
-    const { month, day, hour, ke } = kePanInfo.value.keSiZhu;
-    content += `四柱: ${month} ${day} ${hour} ${ke}\n`;
-  }
-
-  // 刻盘各宫详细信息
-  if (kePanInfo.value.gongDetails && kePanInfo.value.gongDetails.length > 0) {
-    content += '\n刻盘各宫详细信息：\n\n';
-    content += '\n宫名: 八神 天盘干[状态] 九星 地盘干[状态] 八门 特殊状态 暗干\n\n';
-    kePanInfo.value.gongDetails.forEach((gong) => {
-      if (gong.name === '中宫' && (gong.basicInfo?.trim() === '' || !gong.basicInfo)) {
-        content += `${gong.name}：\n`;
-      } else {
-        const plainTextInfo = removeHtmlTags(gong.fullInfo);
-        content += `${plainTextInfo}\n`;
-      }
-    });
-  }
-
-  return content;
+  return buildContentByOptions('ke')
 };
 
 // 复制当前刻盘信息
@@ -2528,11 +3212,16 @@ const copyCurrentKePanInfo = async () => {
 
 // 六壬起盘
 const startLiurenPan = () => {
-  showLiurenOptions.value = !showLiurenOptions.value;
-
-  // 如果选项已经打开，则不再执行排盘
-  if (showLiurenOptions.value) {
-    return;
+  const isOpen = showLiurenOptions.value || showLiurenResult.value;
+  if (isOpen) {
+    showLiurenOptions.value = false;
+    showLiurenResult.value = false;
+  } else {
+    showLiurenOptions.value = true;
+    // 有结果时同步显示
+    if (liurenResult.value) {
+      showLiurenResult.value = true;
+    }
   }
 };
 
@@ -2540,7 +3229,7 @@ const startLiurenPan = () => {
 const executeLiurenPan = () => {
   try {
     // 检查是否有liuren函数
-    const liurenFn = (window as { liuren?: (year: number, month: number, day: number, hour: number, ming: number, use: boolean, gs: number) => string }).liuren;
+    const liurenFn = (window as { liuren?: (year: number, month: number, day: number, hour: number, ming: number, use: boolean, gs: number) => { html: string; structured: string } }).liuren;
     if (typeof liurenFn !== 'function') {
       console.error('liuren函数未找到');
       return;
@@ -2551,31 +3240,52 @@ const executeLiurenPan = () => {
     const lryongshen = useYongShen.value === 'true';
     const lrys = lryongshen ? ganzhiIndex : 0;
 
+    // 命为生肖(地支)索引，直接用
+    const ming = mingZodiac.value
     const result = liurenFn(
       selectedYear.value,
       selectedMonth.value,
       selectedDay.value,
       selectedHour.value,
-      Number(mingNumber.value),
+      ming,
       lryongshen,
       lrys
-    );
+    ) as { html: string; structured: string };
 
     console.log('六壬排盘结果:', result);
 
     // 显示结果到六壬专用区域
-    liurenResult.value = result;
+    liurenResult.value = result.html;
+    liurenStructured.value = result.structured;
     showLiurenResult.value = true;
-
-    // 关闭选项面板
-    showLiurenOptions.value = false;
   } catch (error) {
     console.error('六壬排盘算法错误:', error);
     liurenResult.value = '六壬排盘过程中出现错误，请检查控制台';
     showLiurenResult.value = true;
-    showLiurenOptions.value = false;
   }
 };
+
+// 复制六壬结果
+const copyLiuRenResult = async () => {
+  if (!liurenResult.value) return
+  try {
+    const content = liurenStructured.value || liurenResult.value.replace(/<[^>]*>/g, '')
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(content)
+    } else {
+      const textarea = document.createElement('textarea')
+      textarea.value = content
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+    }
+    liurenCopySuccess.value = true
+    setTimeout(() => { liurenCopySuccess.value = false }, 2000)
+  } catch (err) {
+    console.error('复制失败:', err)
+  }
+}
 
 // 安全渲染HTML内容
 const safeHtml = (html: string) => {
@@ -3919,6 +4629,52 @@ h2 {
   gap: 5px;
 }
 
+/* 复制选项开关 */
+.copy-options-toggle {
+  display: inline-block;
+  background: none;
+  border: 1px dashed #aaa;
+  color: #888;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 6px;
+}
+.copy-options-toggle:hover {
+  border-color: #8e44ad;
+  color: #8e44ad;
+}
+.copy-options-panel {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #faf5ff;
+  border: 1px solid #e0d0f0;
+  border-radius: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+.copy-opt-group-label {
+  width: 100%;
+  font-weight: 600;
+  color: #8e44ad;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.copy-opt-group-label:first-child {
+  margin-top: 0;
+}
+.copy-opt-item {
+  cursor: pointer;
+  white-space: nowrap;
+}
+.copy-opt-item input {
+  margin-right: 3px;
+  vertical-align: middle;
+}
+
 .zhuan-gong-controls {
   display: flex;
   align-items: center;
@@ -4026,11 +4782,17 @@ h2 {
   border: 1px solid #e0e0e0;
 }
 
+.liuren-result .result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
 .liuren-result .result-header h3 {
-  margin: 0 0 15px 0;
+  margin: 0;
   color: #8e44ad;
   font-size: 16px;
-  text-align: center;
 }
 
 .liuren-options .input-group {
@@ -4070,7 +4832,7 @@ h2 {
 .result-content {
   margin-top: 15px;
   padding: 3px;
-  background-color: #f9f9f9;
+  background-color: #f8f5f0;
   border-radius: 4px;
 }
 
@@ -4475,6 +5237,7 @@ h2 {
   overflow: hidden;
   word-wrap: break-word;
   word-break: break-all;
+  background-color: #f8f5f0;
 }
 
 .result-content table {
@@ -5217,6 +5980,277 @@ h2 {
 .popup-title {
   font-weight: bold;
   font-size: 16px;
+}
+
+/* 时间流面板 */
+.timeflow-section {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #fefcf3;
+  border: 1px solid #e8dcc8;
+  border-radius: 8px;
+}
+
+.timeflow-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.timeflow-header h4 {
+  margin: 0;
+  color: #3e2723;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.timeflow-extra {
+  font-size: 11px;
+  color: #888;
+}
+
+.dayun-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.dayun-btn {
+  padding: 8px 14px;
+  border: 1px solid #c8a96e;
+  border-radius: 6px;
+  background-color: #fffbf0;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.dayun-btn:hover {
+  background-color: #f5e6c8;
+  border-color: #b8944e;
+}
+
+.dayun-btn.active-dayun {
+  background-color: #c8a96e;
+  border-color: #a8884e;
+  color: #fff;
+  font-weight: 600;
+}
+
+.dayun-btn.current-dayun {
+  color: #d32f2f;
+  font-weight: 700;
+  border-color: #d32f2f;
+}
+
+.dayun-btn.current-dayun.active-dayun {
+  background-color: #c8a96e;
+  border-color: #d32f2f;
+  color: #fff;
+}
+
+.dayun-age {
+  font-size: 11px;
+  opacity: 0.8;
+  margin-left: 4px;
+}
+
+.liunian-section {
+  margin-top: 4px;
+}
+
+.liunian-label {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.liunian-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.liunian-btn {
+  padding: 5px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+.liunian-btn:hover {
+  background-color: #e8f0fe;
+  border-color: #8ab4f8;
+}
+
+.liunian-btn.current-liunian {
+  color: #d32f2f;
+  font-weight: 700;
+  border-color: #d32f2f;
+  background-color: #fff5f5;
+}
+
+/* 性别radio样式 */
+.gender-radio {
+  margin-right: 10px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.gender-radio input {
+  margin-right: 3px;
+}
+
+/* 时间流按钮 */
+.timeflow-btn {
+  background-color: #6d4c41;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background-color 0.2s;
+}
+
+.timeflow-btn:hover:not(:disabled) {
+  background-color: #5d4037;
+}
+
+.timeflow-btn:disabled {
+  background-color: #bdc3c7;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .timeflow-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .dayun-btn {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+}
+
+/* 时间流帮助按钮 */
+.timeflow-help-btn {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #c8a96e;
+  background-color: #fefcf3;
+  color: #c8a96e;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  transition: all 0.2s;
+}
+
+.timeflow-help-btn:hover {
+  background-color: #c8a96e;
+  color: #fff;
+}
+
+/* 排大运流年帮助弹窗 */
+.dayun-help-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dayun-help-popup {
+  background-color: #fff;
+  border-radius: 10px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.dayun-help-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  background-color: #c8a96e;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 10px 10px 0 0;
+}
+
+.dayun-help-close {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.dayun-help-close:hover {
+  opacity: 1;
+}
+
+.dayun-help-body {
+  padding: 18px 20px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #333;
+}
+
+.dayun-help-body h4 {
+  margin: 16px 0 8px;
+  color: #5d4037;
+  font-size: 14px;
+}
+
+.dayun-help-body h4:first-child {
+  margin-top: 0;
+}
+
+.dayun-help-body ol,
+.dayun-help-body ul {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+
+.dayun-help-body li {
+  margin-bottom: 6px;
+}
+
+.dayun-help-footnote {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background-color: #fefcf3;
+  border-left: 3px solid #c8a96e;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #555;
 }
 
 </style>
