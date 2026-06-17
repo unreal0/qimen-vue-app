@@ -77,13 +77,8 @@
       </div>
 
       <div class="setting-item">
-        <label for="ai-openai-url">OpenAI URL:</label>
-        <input type="text" id="ai-openai-url" v-model="aiConfig.openaiUrl" placeholder="https://api.openai.com/v1">
-      </div>
-
-      <div class="setting-item">
-        <label for="ai-anthropic-url">Anthropic URL:</label>
-        <input type="text" id="ai-anthropic-url" v-model="aiConfig.anthropicUrl" placeholder="https://api.anthropic.com">
+        <label for="ai-api-url">API URL:</label>
+        <input type="text" id="ai-api-url" v-model="aiConfig.apiUrl" placeholder="https://api.deepseek.com">
       </div>
 
       <div class="setting-item">
@@ -153,8 +148,7 @@ interface Settings {
 interface AiConfig {
   model: string;
   modelId: number;
-  openaiUrl: string;
-  anthropicUrl: string;
+  apiUrl: string;
   apiKey: string;
   temperature: number;
   maxTokens: number;
@@ -176,8 +170,7 @@ const settings = reactive<Settings>({
 const aiConfig = reactive<AiConfig>({
   model: 'deepseek-v4-flash-1',
   modelId: 1,
-  openaiUrl: '',
-  anthropicUrl: 'https://api.deepseek.com/anthropic',
+  apiUrl: 'https://api.deepseek.com',
   apiKey: '',
   temperature: 0.7,
   maxTokens: 4096,
@@ -211,8 +204,7 @@ const loadAiConfig = () => {
       const parsed = JSON.parse(saved);
       aiConfig.model = parsed.model || 'deepseek-v4-flash-1';
       aiConfig.modelId = parsed.modelId || 1;
-      aiConfig.openaiUrl = parsed.openaiUrl || '';
-      aiConfig.anthropicUrl = parsed.anthropicUrl || 'https://api.deepseek.com/anthropic';
+      aiConfig.apiUrl = parsed.apiUrl || 'https://api.deepseek.com';
       aiConfig.apiKey = parsed.apiKey || '';
       aiConfig.temperature = parsed.temperature ?? 0.7;
       aiConfig.maxTokens = parsed.maxTokens || 4096;
@@ -262,10 +254,10 @@ const testAiConnection = async () => {
   testing.value = true;
   testResult.value = null;
   try {
-    const url = aiConfig.anthropicUrl || 'https://api.deepseek.com/anthropic';
+    const baseUrl = (aiConfig.apiUrl || 'https://api.deepseek.com').replace(/\/+$/, '')
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), (aiConfig.timeout || 60) * 1000);
-    const res = await fetch(url + '/v1/models', {
+    const res = await fetch(`${baseUrl}/v1/models`, {
       signal: controller.signal,
       headers: {
         'Authorization': `Bearer ${aiConfig.apiKey}`,
@@ -276,7 +268,8 @@ const testAiConnection = async () => {
     if (res.ok) {
       testResult.value = { ok: true, msg: '连接成功' };
     } else {
-      testResult.value = { ok: false, msg: `连接失败: ${res.status} ${res.statusText}` };
+      const body = await res.text().catch(() => '')
+      testResult.value = { ok: false, msg: `连接失败: ${res.status} ${body.slice(0, 100)}` };
     }
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : '未知错误';
