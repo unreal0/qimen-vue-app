@@ -5495,14 +5495,14 @@ h2 {
 }
 
 .shichen-button.active-shichen {
-  color: #333;
-  font-weight: 700;
+  color: #a19851;
+  font-weight: 600;
   border-bottom: 2px solid #a19851;
 }
 
 .shichen-button.current-shichen.active-shichen {
-  color: #333;
-  font-weight: 700;
+  color: #a19851;
+  font-weight: 600;
   border-bottom: 2px solid #a19851;
 }
 
@@ -5515,14 +5515,6 @@ h2 {
 .shichen-time {
   font-size: 8px;
   color: inherit;
-}
-
-.current-shichen .shichen-time {
-  color: #0d6efd;
-}
-
-.active-shichen .shichen-time {
-  color: #856404;
 }
 
 .current-shichen.active-shichen .shichen-time {
