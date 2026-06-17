@@ -85,18 +85,19 @@
         <input type="text" id="ai-custom-label" v-model="aiConfig.customModelLabel" placeholder="scnet">
       </div>
 
-      <div class="setting-item">
-        <label for="ai-model-id">ID:</label>
-        <input type="number" id="ai-model-id" v-model.number="aiConfig.modelId" min="1" step="1">
+      <div v-if="aiConfig.model === 'custom'" class="setting-item">
+        <label for="ai-custom-model-id">模型 ID:</label>
+        <input type="text" id="ai-custom-model-id" v-model="aiConfig.customModelId" placeholder="MiniMax-M2.5" class="input-wide">
       </div>
 
       <div v-if="aiConfig.model === 'custom'" class="setting-item">
-        <label for="ai-custom-api-url">API URL:</label>
+        <label for="ai-custom-api-url">OpenAI URL:</label>
         <input type="text" id="ai-custom-api-url" v-model="aiConfig.customApiUrl" placeholder="https://api.scnet.cn/api/llm/v1" class="input-wide">
       </div>
-      <div v-else class="setting-item">
-        <label>API URL:</label>
-        <span class="fixed-url">https://api.deepseek.com/v1</span>
+
+      <div v-if="aiConfig.model === 'custom'" class="setting-item">
+        <label for="ai-custom-anthropic-url">Anthropic URL:</label>
+        <input type="text" id="ai-custom-anthropic-url" v-model="aiConfig.customAnthropicUrl" placeholder="https://api.scnet.cn/api/llm/anthropic" class="input-wide">
       </div>
 
       <div v-if="aiConfig.model === 'custom'" class="setting-item">
@@ -107,6 +108,11 @@
         </div>
       </div>
       <div v-else class="setting-item">
+        <label>API URL:</label>
+        <span class="fixed-url">https://api.deepseek.com/v1</span>
+      </div>
+
+      <div v-if="aiConfig.model !== 'custom'" class="setting-item">
         <label for="ai-deepseek-api-key">API Key:</label>
         <div class="password-wrapper">
           <input :type="showApiKey ? 'text' : 'password'" id="ai-deepseek-api-key" v-model="aiConfig.deepseekApiKey" placeholder="sk-..." class="input-wide">
@@ -176,7 +182,9 @@ interface AiConfig {
   deepseekApiUrl: string;
   deepseekApiKey: string;
   customApiUrl: string;
+  customAnthropicUrl: string;
   customApiKey: string;
+  customModelId: string;
   temperature: number;
   maxTokens: number;
   timeout: number;
@@ -202,7 +210,9 @@ const aiConfig = reactive<AiConfig>({
   deepseekApiUrl: 'https://api.deepseek.com/v1',
   deepseekApiKey: '',
   customApiUrl: 'https://api.scnet.cn/api/llm/v1',
+  customAnthropicUrl: 'https://api.scnet.cn/api/llm/anthropic',
   customApiKey: '',
+  customModelId: 'MiniMax-M2.5',
   temperature: 0.7,
   maxTokens: 4096,
   timeout: 60,
@@ -240,7 +250,9 @@ const loadAiConfig = () => {
       aiConfig.deepseekApiUrl = parsed.deepseekApiUrl || 'https://api.deepseek.com/v1';
       aiConfig.deepseekApiKey = parsed.deepseekApiKey || '';
       aiConfig.customApiUrl = parsed.customApiUrl || 'https://api.scnet.cn/api/llm/v1';
+      aiConfig.customAnthropicUrl = parsed.customAnthropicUrl || 'https://api.scnet.cn/api/llm/anthropic';
       aiConfig.customApiKey = parsed.customApiKey || '';
+      aiConfig.customModelId = parsed.customModelId || 'MiniMax-M2.5';
       aiConfig.temperature = parsed.temperature ?? 0.7;
       aiConfig.maxTokens = parsed.maxTokens || 4096;
       aiConfig.timeout = parsed.timeout || 60;
