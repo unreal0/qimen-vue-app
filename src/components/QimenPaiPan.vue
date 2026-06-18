@@ -4980,49 +4980,47 @@ h2 {
   grid-column: span 2;
 }
 
-/* 刻盘按钮样式 */
+/* 刻盘按钮样式（与时辰按钮统一） */
 .ke-pan-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   margin-top: 5px;
   margin-bottom: 10px;
 }
 
 .ke-pan-button {
-  padding: 5px 10px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background-color: #f8f9fa;
+  padding: 4px 6px;
+  border: none;
+  border-right: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  background: none;
   cursor: pointer;
-  font-size: 12px;
-  transition: all 0.3s ease;
-  flex-basis: calc(33.33% - 5px);
-  min-width: 150px;
+  font-size: 10px;
+  transition: all 0.15s ease;
+  flex: 1;
+  min-width: 100px;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  color: #666;
 }
 
 .ke-pan-button:hover {
-  background-color: #e9ecef;
-  border-color: #adb5bd;
+  color: #333;
+  background: #fafafa;
 }
 
 .ke-pan-button.current-ke-pan {
-  background-color: #fff3cd;
-  border-color: #ffeaa7;
-  color: #856404;
-  font-weight: bold;
+  color: #555;
+  font-weight: 600;
 }
 
 .ke-pan-button.selected-ke-pan {
-  background-color: #d4edda;
-  border-color: #c3e6cb;
-  color: #155724;
-  font-weight: bold;
-  box-shadow: 0 0 0 0.2rem rgba(72, 187, 120, 0.25);
+  color: #a19851;
+  font-weight: 600;
+  border-bottom: 2px solid #a19851;
 }
 
 /* 刻盘各宫详细信息块样式 */
