@@ -554,7 +554,7 @@
                       <span class="rel-type">{{ rel.type }}</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(rel.description, palaceAnalysis.moonElement)"></span>
-                        <span class="rel-result-nobg" v-if="rel.result && !rel.result.includes('比和')">{{ getRelWithStrength(rel.result, palaceAnalysis.symbols) }}</span>
+                        <span class="rel-result-nobg">{{ rel.result && !rel.result.includes('比和') ? getRelWithStrength(rel.result, palaceAnalysis.symbols) : '比和' }}</span>
                       </span>
                     </div>
                   </div>
@@ -890,7 +890,7 @@
                       <span class="rel-type">{{ rel.type }}</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(rel.description, kePanAnalysis.moonElement)"></span>
-                        <span class="rel-result-nobg" v-if="rel.result && !rel.result.includes('比和')">{{ getRelWithStrength(rel.result, kePanAnalysis.symbols) }}</span>
+                        <span class="rel-result-nobg">{{ rel.result && !rel.result.includes('比和') ? getRelWithStrength(rel.result, kePanAnalysis.symbols) : '比和' }}</span>
                       </span>
                     </div>
                   </div>
