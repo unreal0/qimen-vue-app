@@ -554,7 +554,7 @@
                       <span class="rel-type">{{ rel.type }}</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(rel.description, palaceAnalysis.moonElement)"></span>
-                        <span class="rel-result-nobg" v-if="rel.result && rel.result !== '比和'">{{ getRelWithStrength(rel.result, palaceAnalysis.symbols) }}</span>
+                        <span class="rel-result-nobg" v-if="rel.result && !rel.result.includes('比和')">{{ getRelWithStrength(rel.result, palaceAnalysis.symbols) }}</span>
                       </span>
                     </div>
                   </div>
@@ -890,7 +890,7 @@
                       <span class="rel-type">{{ rel.type }}</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(rel.description, kePanAnalysis.moonElement)"></span>
-                        <span class="rel-result-nobg" v-if="rel.result && rel.result !== '比和'">{{ getRelWithStrength(rel.result, kePanAnalysis.symbols) }}</span>
+                        <span class="rel-result-nobg" v-if="rel.result && !rel.result.includes('比和')">{{ getRelWithStrength(rel.result, kePanAnalysis.symbols) }}</span>
                       </span>
                     </div>
                   </div>
@@ -2741,14 +2741,16 @@ const relElementColor = (desc: string): string => {
 
 // 从五行生克关系获取带 [强]/[弱] 标注的字符串
 function getRelWithStrength(relResult: string, symbols: { name: string; element: string; coefficient: number }[]): string {
-  if (!relResult || relResult === '比和' || relResult.includes('·')) return relResult
-  const match = relResult.match(/^([木火土金水])(生|克)([木火土金水])$/)
-  if (!match) return relResult
+  if (!relResult || relResult === '比和' || relResult.includes('比和')) return ''
+  // 处理 暗格局·金生水 格式
+  const clean = relResult.includes('·') ? relResult.split('·').pop() || relResult : relResult
+  const match = clean.match(/^([木火土金水])(生|克)([木火土金水])$/)
+  if (!match) return clean
   const el1 = match[1]!, action = match[2]!, el2 = match[3]!
   const c1 = Math.max(0, ...symbols.filter(s => s.element === el1).map(s => s.coefficient))
   const c2 = Math.max(0, ...symbols.filter(s => s.element === el2).map(s => s.coefficient))
-  if (!c1 && !c2) return relResult
-  if (Math.abs(c1 - c2) <= 0.2) return relResult
+  if (!c1 && !c2) return clean
+  if (Math.abs(c1 - c2) <= 0.2) return `[平]${clean}`
   return c1 > c2 ? `[强]${el1}${action}[弱]${el2}` : `[弱]${el1}${action}[强]${el2}`
 }
 

@@ -112,7 +112,14 @@ function getElementRelation(el1: string, el2: string): string {
  *  克→指向被克方  金 → 木（金克木）
  *  比和: 无箭头 */
 function arrowDesc(name1: string, el1: string, name2: string, el2: string): string {
-  if (el1 === el2) return `${name1}(${el1}) ← ${name2}(${el2})`
+  if (el1 === el2) return `${name1}(${el1}) ${name2}(${el2})`
+  const sheng = (a: string, b: string) =>
+    (a === '木' && b === '火') || (a === '火' && b === '土') ||
+    (a === '土' && b === '金') || (a === '金' && b === '水') || (a === '水' && b === '木')
+  const ke = (a: string, b: string) =>
+    (a === '木' && b === '土') || (a === '土' && b === '水') ||
+    (a === '水' && b === '火') || (a === '火' && b === '金') || (a === '金' && b === '木')
+  if (sheng(el1, el2) || ke(el1, el2)) return `${name1}(${el1}) → ${name2}(${el2})`
   return `${name1}(${el1}) ← ${name2}(${el2})`
 }
 
