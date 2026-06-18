@@ -422,7 +422,12 @@
                 </div>
                 <div class="basic-info-item full-width sizhu-row">
                   <span class="info-label">四柱:</span>
-                  <span class="info-value sizhu-value">{{ paiPanResult.details?.fourPillars?.year || '' }} {{ paiPanResult.details?.fourPillars?.month || '' }} {{ paiPanResult.details?.fourPillars?.day || '' }} {{ paiPanResult.details?.fourPillars?.hour || '' }}</span>
+                  <span class="info-value sizhu-value" v-html="
+  formatPillar(paiPanResult.details?.fourPillars?.year || '') + ' ' +
+  formatPillar(paiPanResult.details?.fourPillars?.month || '') + ' ' +
+  formatPillar(paiPanResult.details?.fourPillars?.day || '') + ' ' +
+  formatPillar(paiPanResult.details?.fourPillars?.hour || '')
+"></span>
                 </div>
               </div>
 
@@ -690,7 +695,12 @@
                 </div>
                 <div class="basic-info-item full-width sizhu-row">
                   <span class="info-label">四柱:</span>
-                  <span class="info-value sizhu-value">{{ paiPanResult.details?.fourPillars?.year || '' }} {{ paiPanResult.details?.fourPillars?.month || '' }} {{ paiPanResult.details?.fourPillars?.day || '' }} {{ paiPanResult.details?.fourPillars?.hour || '' }}</span>
+                  <span class="info-value sizhu-value" v-html="
+  formatPillar(paiPanResult.details?.fourPillars?.year || '') + ' ' +
+  formatPillar(paiPanResult.details?.fourPillars?.month || '') + ' ' +
+  formatPillar(paiPanResult.details?.fourPillars?.day || '') + ' ' +
+  formatPillar(paiPanResult.details?.fourPillars?.hour || '')
+"></span>
                 </div>
               </div>
 
@@ -2865,6 +2875,26 @@ const gongExtra: Record<string, string> = {
   '离宫': '[乾1][火2.7]',
 }
 const fmtGong = (name: string): string => `${name}${gongNumCn[getGongIndex(name)] || ''}${gongExtra[name] || ''}`
+
+const GAN_COLOR: Record<string, string> = {
+  '甲': '#009900','乙': '#009900','丙': '#cc0000','丁': '#cc0000',
+  '戊': '#8b5e34','己': '#8b5e34','庚': '#5b2c6f','辛': '#5b2c6f',
+  '壬': '#000000','癸': '#000000',
+}
+const ZHI_COLOR: Record<string, string> = {
+  '寅': '#009900','卯': '#009900','巳': '#cc0000','午': '#cc0000',
+  '辰': '#8b5e34','戌': '#8b5e34','丑': '#8b5e34','未': '#8b5e34',
+  '申': '#5b2c6f','酉': '#5b2c6f','亥': '#000000','子': '#000000',
+}
+function formatPillar(s: string): string {
+  if (!s) return ''
+  let r = ''
+  for (const c of s) {
+    const clr = GAN_COLOR[c] || ZHI_COLOR[c] || ''
+    r += clr ? `<span style="color:${clr};font-weight:700">${c}</span>` : c
+  }
+  return r
+}
 
 // 提取纯九宫格表格（移除基础信息文字部分）
 const extractPureGrid = (html: string): string => {
@@ -6540,11 +6570,10 @@ h2 {
 
 /* 四柱信息强调样式 */
 .sizhu-row {
-  background-color: #e8f4ff;
-  border: 1px solid #b3d7ff;
-  border-radius: 4px;
-  padding: 6px 8px !important;
-  margin-top: 4px;
+  border: none;
+  border-radius: 0;
+  padding: 0 !important;
+  margin-top: 0;
 }
 
 .sizhu-row .info-label {
