@@ -110,7 +110,7 @@ interface AiMessage {
 
 const messages = ref<AiMessage[]>([])
 
-const quickQuestions = ['帮我看财运', '帮我看事业', '帮我看婚姻', '帮我看健康', '帮我看学业', '帮我看近期运势']
+const quickQuestions = ['帮我看财运', '帮我看事业', '帮我看婚姻', '帮我看健康', '帮我看学业', '帮我看近期运势', '帮我看今日A股行情']
 
 function appendQuestion(q: string) {
   inputText.value += (inputText.value ? '\n' : '') + q
