@@ -909,27 +909,179 @@
 
             <!-- Tab4: 速查字典 -->
             <div v-show="activeTab === 'tab4'" class="tab-panel">
-              <h4 class="basic-info-title">奇门遁甲81种奇仪格局</h4>
-              <div v-for="(group, gIdx) in patternGroups" :key="gIdx" class="pattern-group">
-                <h5 class="pattern-group-title">{{ group.title }}</h5>
-                <table class="pattern-dict-table">
-                  <thead>
-                    <tr>
-                      <th class="col-comb">组合</th>
-                      <th class="col-name">格局名称</th>
-                      <th class="col-level">吉凶</th>
-                      <th class="col-meaning">简要含义</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="(item, pIdx) in group.items" :key="pIdx">
-                      <td class="col-comb">{{ item.comb }}</td>
-                      <td class="col-name">{{ item.pattern.name }}</td>
-                      <td class="col-level"><span class="dict-level" :class="'level-' + item.pattern.level">{{ item.pattern.level }}</span></td>
-                      <td class="col-meaning">{{ item.pattern.meaning }}</td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div class="dict-tabs">
+                <button class="dict-tab" :class="{ active: dictTab === 'geju' }" @click="dictTab = 'geju'">奇仪格局</button>
+                <button class="dict-tab" :class="{ active: dictTab === 'yongshen' }" @click="dictTab = 'yongshen'">用神象意</button>
+              </div>
+
+              <div v-show="dictTab === 'geju'">
+                <h4 class="basic-info-title">奇门遁甲81种奇仪格局</h4>
+                <div v-for="(group, gIdx) in patternGroups" :key="gIdx" class="pattern-group">
+                  <h5 class="pattern-group-title">{{ group.title }}</h5>
+                  <table class="pattern-dict-table">
+                    <thead>
+                      <tr>
+                        <th class="col-comb">组合</th>
+                        <th class="col-name">格局名称</th>
+                        <th class="col-level">吉凶</th>
+                        <th class="col-meaning">简要含义</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(item, pIdx) in group.items" :key="pIdx">
+                        <td class="col-comb">{{ item.comb }}</td>
+                        <td class="col-name">{{ item.pattern.name }}</td>
+                        <td class="col-level"><span class="dict-level" :class="'level-' + item.pattern.level">{{ item.pattern.level }}</span></td>
+                        <td class="col-meaning">{{ item.pattern.meaning }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div v-show="dictTab === 'yongshen'">
+                <h4 class="basic-info-title">用神象意速查</h4>
+
+                <!-- 八门 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">一、八门（以门为表 — 定事态表象）</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>门</th><th>五行</th><th>象意</th><th>用神场景</th><th>吉凶</th><th>调理</th></tr></thead>
+                    <tbody>
+                      <tr v-for="m in baMenData" :key="m.name">
+                        <td class="ys-dict-name">{{ m.name }}</td>
+                        <td class="ys-dict-wx">{{ m.wuXing }}</td>
+                        <td class="ys-dict-xy">{{ m.xiangYi }}</td>
+                        <td class="ys-dict-ys">{{ m.yongShen.join('、') }}</td>
+                        <td class="ys-dict-jx"><span class="dict-level" :class="'level-' + (m.jiXiong === '大吉' ? '大吉' : m.jiXiong === '吉' || m.jiXiong === '平偏吉' ? '吉' : m.jiXiong === '凶' || m.jiXiong === '大凶' ? '凶' : m.jiXiong === '平偏凶' ? '平' : '')">{{ m.jiXiong }}</span></td>
+                        <td class="ys-dict-tl">{{ m.extra?.调理 || '' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 三奇六仪 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">二、三奇六仪（以仪为态 + 以奇为粹）</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>天干</th><th>五行</th><th>遁甲</th><th>象意</th><th>用神场景</th><th>心法</th></tr></thead>
+                    <tbody>
+                      <tr v-for="g in tianGanData" :key="g.name">
+                        <td class="ys-dict-name">{{ g.name }}</td>
+                        <td class="ys-dict-wx">{{ g.wuXing }}</td>
+                        <td class="ys-dict-xy">{{ g.extra?.遁甲 || '' }}</td>
+                        <td class="ys-dict-xy">{{ g.xiangYi }}</td>
+                        <td class="ys-dict-ys">{{ g.yongShen.join('、') }}</td>
+                        <td class="ys-dict-tl">{{ g.extra?.核心 || '' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 九星 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">三、九星（以星为照 — 定整体气场）</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>星</th><th>五行</th><th>象意</th><th>用神场景</th><th>适合行业</th><th>吉凶</th></tr></thead>
+                    <tbody>
+                      <tr v-for="s in jiuXingData" :key="s.name">
+                        <td class="ys-dict-name">{{ s.name }}</td>
+                        <td class="ys-dict-wx">{{ s.wuXing }}</td>
+                        <td class="ys-dict-xy">{{ s.xiangYi }}</td>
+                        <td class="ys-dict-ys">{{ s.yongShen.join('、') }}</td>
+                        <td class="ys-dict-tl">{{ s.extra?.行业 || '' }}</td>
+                        <td class="ys-dict-jx"><span class="dict-level" :class="'level-' + (s.jiXiong === '大吉' ? '大吉' : s.jiXiong === '吉' ? '吉' : s.jiXiong === '中' ? '中' : '凶')">{{ s.jiXiong }}</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 八神 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">四、八神（以神为断 — 判最终得失）</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>神</th><th>五行</th><th>象意</th><th>用神场景</th><th>吉凶</th><th>心法</th></tr></thead>
+                    <tbody>
+                      <tr v-for="p in baShenData" :key="p.name">
+                        <td class="ys-dict-name">{{ p.name }}</td>
+                        <td class="ys-dict-wx">{{ p.wuXing }}</td>
+                        <td class="ys-dict-xy">{{ p.xiangYi }}</td>
+                        <td class="ys-dict-ys">{{ p.yongShen.join('、') }}</td>
+                        <td class="ys-dict-jx"><span class="dict-level" :class="'level-' + (p.jiXiong === '大吉' ? '大吉' : p.jiXiong === '吉' || p.jiXiong === '中偏吉' ? '吉' : p.jiXiong === '凶' || p.jiXiong === '大凶' ? '凶' : '中')">{{ p.jiXiong }}</span></td>
+                        <td class="ys-dict-tl">{{ p.extra?.核心 || '' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 八卦 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">五、八卦（宫位底色）</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>卦</th><th>五行</th><th>方位</th><th>九宫数</th><th>人物</th><th>身体</th><th>人事</th><th>核心属性</th></tr></thead>
+                    <tbody>
+                      <tr v-for="b in baGuaData" :key="b.name">
+                        <td class="ys-dict-name">{{ b.name }}</td>
+                        <td class="ys-dict-wx">{{ b.wuXing }}</td>
+                        <td>{{ b.extra?.方位 || '' }}</td>
+                        <td>{{ b.extra?.九宫数 || '' }}</td>
+                        <td class="ys-dict-xy">{{ b.yongShen.slice(0, 3).join('、') }}</td>
+                        <td class="ys-dict-xy">{{ b.yongShen[3] || '' }}</td>
+                        <td class="ys-dict-xy">{{ b.yongShen[4] || '' }}</td>
+                        <td class="ys-dict-tl">{{ b.xiangYi }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 常用用神场景 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">六、常用用神场景速查</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>领域</th><th>核心宫位</th><th>核心符号</th><th>关键判断</th><th>调理方法</th></tr></thead>
+                    <tbody>
+                      <tr v-for="(sc, idx) in yongShenScenarios" :key="idx">
+                        <td class="ys-dict-name">{{ sc.domain }}</td>
+                        <td class="ys-dict-xy">{{ sc.palace }}</td>
+                        <td class="ys-dict-ys">{{ sc.symbols }}</td>
+                        <td class="ys-dict-tl">{{ sc.judgment }}</td>
+                        <td class="ys-dict-tl">{{ sc.tiaoLi }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 天干合化 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">七、天干合化</h5>
+                  <table class="ys-dict-table ys-dict-narrow">
+                    <thead><tr><th>合</th><th>化气</th><th>名称</th><th>人事象意</th></tr></thead>
+                    <tbody>
+                      <tr v-for="h in tianGanHeData" :key="h.he">
+                        <td class="ys-dict-name">{{ h.he }}</td>
+                        <td class="ys-dict-wx">{{ h.hua }}</td>
+                        <td>{{ h.name }}</td>
+                        <td class="ys-dict-tl">{{ h.meaning }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 十二长生旺衰 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">八、十二长生旺衰五态</h5>
+                  <table class="ys-dict-table ys-dict-narrow">
+                    <thead><tr><th>状态</th><th>力量</th><th>阶段</th><th>应用</th></tr></thead>
+                    <tbody>
+                      <tr v-for="cs in changShengData" :key="cs.state">
+                        <td class="ys-dict-name">{{ cs.state }}</td>
+                        <td class="ys-dict-wx">{{ cs.strength }}</td>
+                        <td>{{ cs.meaning }}</td>
+                        <td class="ys-dict-tl">{{ cs.application }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -1035,6 +1187,7 @@ import { analyzePalace, type PalaceAnalysis, elementColorMap } from '@/utils/pal
 import { getTrueSolarTimeDetail } from 'true-solar-time';
 import { calculateDaYun, getLiuNian, ganZhiToIndex, getYearGan, getRiGan, getDirection, calculateQiYunAge, type DaYunInfo, type LiuNianInfo } from '@/utils/dayunAlgorithm';
 import { analyzePalaceYongShen, type YongShenAnalysis } from '@/utils/qimenYongShenAnalyzer';
+import { baMenData, tianGanData, jiuXingData, baShenData, baGuaData, yongShenScenarios, tianGanHeData, changShengData } from '@/utils/yongShenDictData';
 
 // 当前时间
 const now = new Date();
@@ -1345,6 +1498,7 @@ const showCopyOptions = ref(false) // 多选面板展开/收起
 
 // Tab切换相关
 const activeTab = ref('tab1'); // 默认显示Tab1
+const dictTab = ref('geju'); // Tab4 子 tab
 const oneScreenMode = ref(false); // 一屏显示模式开关
 const selectedGridCell = ref<string | null>(null); // 选中的九宫格单元格
 const ninePalaceRef = ref<HTMLElement | null>(null); // 九宫格容器引用
@@ -3904,6 +4058,113 @@ const addKePanStyles = () => {
 
     .pattern-dict-table tbody tr:nth-child(even) {
       background-color: #faf8f5;
+    }
+
+    /* 字典子 tab */
+    .dict-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #e0d5c5;
+    }
+
+    .dict-tab {
+      padding: 8px 20px;
+      border: none;
+      background: none;
+      color: #888;
+      font-size: 14px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.15s;
+    }
+
+    .dict-tab.active {
+      color: #8a7f46;
+      font-weight: 600;
+      border-bottom-color: #a19851;
+    }
+
+    .dict-tab:hover {
+      color: #666;
+    }
+
+    /* 用神字典表 */
+    .ys-dict-section {
+      margin-bottom: 20px;
+    }
+
+    .ys-dict-title {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: #8b4513;
+      border-bottom: 1px solid #e0d5c5;
+      padding-bottom: 4px;
+    }
+
+    .ys-dict-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+
+    .ys-dict-table th {
+      text-align: left;
+      padding: 4px 6px;
+      background-color: #f5f0e8;
+      color: #555;
+      font-weight: 600;
+      border: 1px solid #e0d5c5;
+      white-space: nowrap;
+    }
+
+    .ys-dict-table td {
+      padding: 3px 6px;
+      border: 1px solid #e8e0d5;
+      vertical-align: top;
+    }
+
+    .ys-dict-table tbody tr:nth-child(even) {
+      background-color: #faf8f5;
+    }
+
+    .ys-dict-table.ys-dict-narrow {
+      max-width: 600px;
+    }
+
+    .ys-dict-name {
+      font-weight: 600;
+      color: #333;
+      white-space: nowrap;
+    }
+
+    .ys-dict-wx {
+      text-align: center;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .ys-dict-xy {
+      font-size: 12px;
+      color: #555;
+    }
+
+    .ys-dict-ys {
+      font-size: 12px;
+      color: #5d4037;
+    }
+
+    .ys-dict-tl {
+      font-size: 11px;
+      color: #777;
+    }
+
+    .ys-dict-jx {
+      text-align: center;
+      white-space: nowrap;
     }
 
     .palace-analysis {
