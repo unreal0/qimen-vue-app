@@ -292,7 +292,7 @@ export function analyzePalace(
       const doorEl = doorElementMap[doorStr] || ''
       if (doorEl) {
         const rel = getElementRelation(tgEl, doorEl)
-        relationships.push({ type: '天干-门', description: arrowDesc(`天盘${tg}`, tgEl, `${doorStr}门`, doorEl), result: rel })
+        relationships.push({ type: '天盘干-门', description: arrowDesc(`天盘${tg}`, tgEl, `${doorStr}门`, doorEl), result: rel })
       }
     }
   }
