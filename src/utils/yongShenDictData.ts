@@ -346,3 +346,122 @@ export const yongShenPrincipleData: YongShenPrinciple[] = [
   { category: '多象定一', mainYongShen: '交叉验证', rule: '多个用神同时出现时以能量最强的符号为主导' },
   { category: '法无定法', mainYongShen: '直觉优先', rule: '当潜意识自然浮现某个符号时，该符号往往是最贴切的用神' },
 ]
+
+// === 奇门布局技术（基于 doc16） ===
+
+// 八门暗含地支
+export interface MenHiddenZhi {
+  men: string
+  hiddenZhi: string
+}
+
+export const menHiddenZhiData: MenHiddenZhi[] = [
+  { men: '休门', hiddenZhi: '子' },
+  { men: '生门', hiddenZhi: '寅' },
+  { men: '伤门', hiddenZhi: '卯' },
+  { men: '杜门', hiddenZhi: '辰、巳' },
+  { men: '景门', hiddenZhi: '午' },
+  { men: '死门', hiddenZhi: '未、申' },
+  { men: '惊门', hiddenZhi: '酉' },
+  { men: '开门', hiddenZhi: '戌、亥' },
+]
+
+// 六仪所含地支（击刑）
+export interface YiHiddenZhi {
+  yi: string
+  hiddenZhi: string
+  jiXingGong: string
+}
+
+export const yiHiddenZhiData: YiHiddenZhi[] = [
+  { yi: '甲子戊', hiddenZhi: '子', jiXingGong: '震（子卯刑）' },
+  { yi: '甲戌己', hiddenZhi: '戌', jiXingGong: '坤（戌未刑）' },
+  { yi: '甲申庚', hiddenZhi: '申', jiXingGong: '艮（申寅刑）' },
+  { yi: '甲午辛', hiddenZhi: '午', jiXingGong: '离（自刑）' },
+  { yi: '甲辰壬', hiddenZhi: '辰', jiXingGong: '巽（自刑）' },
+  { yi: '甲寅癸', hiddenZhi: '寅', jiXingGong: '巽（寅巳刑）' },
+]
+
+// 九星原始宫位数字
+export interface XingGongNumber {
+  xing: string
+  originalGong: string
+  number: number
+}
+
+export const xingGongNumberData: XingGongNumber[] = [
+  { xing: '天蓬', originalGong: '坎1', number: 1 },
+  { xing: '天芮', originalGong: '坤2', number: 2 },
+  { xing: '天冲', originalGong: '震3', number: 3 },
+  { xing: '天辅', originalGong: '巽4', number: 4 },
+  { xing: '天禽', originalGong: '中5', number: 5 },
+  { xing: '天心', originalGong: '乾6', number: 6 },
+  { xing: '天柱', originalGong: '兑7', number: 7 },
+  { xing: '天任', originalGong: '艮8', number: 8 },
+  { xing: '天英', originalGong: '离9', number: 9 },
+]
+
+// 地支六合表
+export interface ZhiLiuHe {
+  zhi: string
+  he: string
+}
+
+export const zhiLiuHeData: ZhiLiuHe[] = [
+  { zhi: '子', he: '丑' }, { zhi: '丑', he: '子' },
+  { zhi: '寅', he: '亥' }, { zhi: '亥', he: '寅' },
+  { zhi: '卯', he: '戌' }, { zhi: '戌', he: '卯' },
+  { zhi: '辰', he: '酉' }, { zhi: '酉', he: '辰' },
+  { zhi: '巳', he: '申' }, { zhi: '申', he: '巳' },
+  { zhi: '午', he: '未' }, { zhi: '未', he: '午' },
+]
+
+// 四害化解方法
+export interface SiHaiMethod {
+  type: string
+  principle: string
+  method: string
+  example: string
+  note: string
+}
+
+export const siHaiMethodData: SiHaiMethod[] = [
+  { type: '门迫', principle: '八门五行克宫五行', method: '门含地支→六合→写字（字数=九星原始宫数字）→在化解支日时贴或烧', example: '坎宫生门迫→写7个「亥」字', note: '年命宫/日干宫/用神宫门迫才化解' },
+  { type: '击刑', principle: '天干含地支相刑，阴阳÷看地盘干', method: '含支→六合→写字；四维宫看地盘干阴阳选支；庚在艮禁用巳→改用葫芦装水', example: '离宫辛击刑→写1个「未」字+羊摆件', note: '庚在艮宫：禁用巳（巳申寅互刑加重），替代：乙合庚+葫芦装水（乙=葫芦，水泄金）' },
+  { type: '入墓', principle: '天干落墓库→力度受限', method: '冲墓（旺宫放物冲墓库）/拆象（找实物对应修好/打扫/移除）/动象（动不了的动它）/灯光照亮/行为法（多去热闹处）', example: '艮宫丁入墓→修灯+打扫+穿黄衣', note: '先查该宫实际环境有无对应坏象，能拆就不写' },
+  { type: '空亡（好事）', principle: '能量虚陷', method: '填实（空亡支日时去做）/冲实（对宫日时去做）', example: '震宫空亡→卯日卯时填实或酉日酉时冲实', note: '空亡之宫不布局（虚宫不纳气）' },
+  { type: '空亡（坏事）', principle: '坏事逢空反为吉', method: '出空（等出旬），千万不要填实冲实', example: '凶事临空亡→等出空后再动', note: '逢凶事空亡是好事，切勿填实' },
+  { type: '白虎', principle: '白虎含地支→六合写字', method: '同门迫法；四维宫先看地盘干阴阳选支→再六合；刑合冲突时拆象', example: '震宫白虎→写8个「戌」字；坤宫白虎→金属花瓶拆掉', note: '白虎与用神/年命有关联才化解' },
+]
+
+// 运筹布局方法
+export interface YunChouMethod {
+  category: string
+  method: string
+  detail: string
+  example: string
+}
+
+export const yunChouMethodData: YunChouMethod[] = [
+  { category: '天医水', method: '水放吉宫方位半小时以上→面朝方位喝水', detail: '用量=吉宫九星数字（杯数或口数）；可贴标签做心愿水/关系水/催客水', example: '6宫8宫吉→不同心愿水，各喝对应的量' },
+  { category: '催客源', method: '时干=客户，开门=店铺', detail: '杜门堵客→金属盒装水打开盖子；时干戊空亡→花盆松土埋6硬币浇水；壬临腾蛇→红桶装水放门口', example: '杜门堵客→当天来客；戊空亡→当天上午见效' },
+  { category: '改善关系', method: '吉宫放全家福/吉宫放水两人同方位同喝', detail: '婆媳/夫妻/亲子关系均可；找出吉宫后布置', example: '乾6宫丁壬合吉→放水喝三天→和好' },
+  { category: '提升运势', method: '1处理日干宫四害→2调理克日干宫→3借吉宫增旺→4着装行为→5择吉布施', detail: '每天先去吉方300米活动30分钟；按日干五行选穿衣颜色', example: '丙穿红衣、戊穿黄衣、壬癸多喝水' },
+  { category: '提升财运', method: '三宫诊断：日干宫+戊宫+生门宫', detail: '三宫全不好→只拆不调；戊宫差→看破财原因；生门宫差→看财运不好的原因', example: '每日去开门(旺事业)/休门(旺贵人)/生门(旺财)方位活动' },
+  { category: '按日干选色', method: '日干五行决定穿衣主色调', detail: '甲/乙木→绿色/青色；丙/丁火→红色/紫色；戊/己土→黄色/棕色；庚/辛金→白色/金色；壬/癸水→黑色/蓝色', example: '日干甲→穿绿色衣服增强能量' },
+]
+
+// 布局核心心法
+export interface BuJuXinFa {
+  principle: string
+  detail: string
+}
+
+export const buJuXinFaData: BuJuXinFa[] = [
+  { principle: '地支配对游戏', detail: '不管门迫/击刑/白虎，本质都是找到「错配的地支」→用六合「纠正配对」' },
+  { principle: '九星数字定数量', detail: '化解的规模看九星原始宫位数字，1-9对应从少到多' },
+  { principle: '能拆就不写', detail: '有实物对应的优先拆象，没实物对应的才写字' },
+  { principle: '只化相关的四害', detail: '用神/年命/日干宫的四害才处理，不是见四害就化' },
+  { principle: '吉宫才是武器', detail: '入墓的冲墓、天医水的制备、借宫增运——全部依赖找到无四害的吉宫' },
+  { principle: '天医水是万能工具', detail: '能催财、调和关系、提运势、养生——本质是借吉宫能量场注入水中' },
+]

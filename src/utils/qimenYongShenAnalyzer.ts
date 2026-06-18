@@ -363,54 +363,150 @@ function generateScenarioJudgments(symbols: ParsedSymbols, palaceName: string, s
   return scenarios
 }
 
+// 九星原始宫位数字（doc16）
+const XING_NUMBERS: Record<string, number> = {
+  '天蓬': 1, '天芮': 2, '天冲': 3, '天辅': 4, '天禽': 5, '天心': 6, '天柱': 7, '天任': 8, '天英': 9
+}
+
+// 八门含地支（doc16）
+const MEN_ZHI: Record<string, string[]> = {
+  '休门': ['子'], '生门': ['寅'], '伤门': ['卯'], '杜门': ['辰', '巳'],
+  '景门': ['午'], '死门': ['未', '申'], '惊门': ['酉'], '开门': ['戌', '亥']
+}
+
+// 地支六合（doc16）
+const ZHI_HE: Record<string, string> = {
+  '子': '丑', '丑': '子', '寅': '亥', '亥': '寅', '卯': '戌', '戌': '卯',
+  '辰': '酉', '酉': '辰', '巳': '申', '申': '巳', '午': '未', '未': '午'
+}
+
+// 六仪含地支（doc16）
+const YI_ZHI: Record<string, { zhi: string; gong: string }> = {
+  '戊': { zhi: '子', gong: '震' }, '己': { zhi: '戌', gong: '坤' }, '庚': { zhi: '申', gong: '艮' },
+  '辛': { zhi: '午', gong: '离' }, '壬': { zhi: '辰', gong: '巽' }, '癸': { zhi: '寅', gong: '巽' }
+}
+
+// 九宫方位（用于布局）
+const GONG_FANG_WEI: Record<string, string> = {
+  '坎宫': '正北', '坤宫': '西南', '震宫': '正东', '巽宫': '东南',
+  '乾宫': '西北', '兑宫': '正西', '艮宫': '东北', '离宫': '正南', '中宫': '中央'
+}
+
 function generateTiaoLi(symbols: ParsedSymbols, palaceName: string, siHai: SiHaiInfo, scenic: ScenarioJudgment[]): TiaoLiAdvice {
   const advices: string[] = []
   let level = '佳'
   let priority = 3
+  const fangWei = GONG_FANG_WEI[palaceName] || ''
 
+  // 四害化解（按 doc16 知识树）
   if (siHai.kongWang) {
-    advices.push('⚠ 此宫空亡，能量虚陷。调理方法：①用代表此宫颜色的物品填充 ②待填实之期应事 ③重要之事不宜在此宫对应的方位进行')
     level = '凶'
     priority = 1
   }
   if (siHai.menPo) {
-    const menInfo = BA_MEN[symbols.men]
-    advices.push(`⚠ 门破（宫克门）。${symbols.men}门五行${menInfo?.wuXing || ''}受宫位五行${getBaGuaElement(palaceName)}所克。调理：${menInfo?.tiaoLi || '用通关五行化解'}`)
+    const menZhi = MEN_ZHI[symbols.men] || []
+    const xingNum = XING_NUMBERS[symbols.xing] || 3
+    const heChars = menZhi.map(z => ZHI_HE[z] || '').filter(Boolean)
+    if (heChars.length > 0) {
+      advices.push(`⚠ 门破化解：${symbols.men}含地支【${menZhi.join('、')}】，六合得【${heChars.join('、')}】。在${fangWei}方位写${xingNum}个「${heChars[0]}」字，于${heChars[0]}日${heChars[0]}时贴或烧`)
+    }
     level = level === '佳' ? '中' : level
     priority = Math.min(priority, 2)
   }
   if (siHai.jiXing.length > 0) {
-    advices.push(`⚠ 击刑：${siHai.jiXing.join('、')}。易有突发性伤害或矛盾激化，此宫位不宜动土或装修`)
+    for (const jx of siHai.jiXing) {
+      const jxChar = jx.replace('击刑', '').trim()
+      const yiInfo = YI_ZHI[jxChar]
+      if (yiInfo) {
+        const heZhi = ZHI_HE[yiInfo.zhi] || ''
+        const xingNum = XING_NUMBERS[symbols.xing] || 3
+        if (jxChar === '庚' && palaceName === '艮宫') {
+          advices.push(`⚠ 庚在艮宫击刑（申寅刑），禁用巳字（加重互刑）。替代：用葫芦装水放在${fangWei}方位，乙=葫芦、水泄金，可解庚金之刑`)
+        } else {
+          advices.push(`⚠ 击刑化解：${jx}，含地支【${yiInfo.zhi}】，六合得【${heZhi}】。在${fangWei}方位写${xingNum}个「${heZhi}」字，于${heZhi}日${heZhi}时贴或烧`)
+        }
+      }
+    }
     level = level === '佳' ? '中' : level
     priority = Math.min(priority, 2)
   }
   if (siHai.ruMu.length > 0) {
-    advices.push(`⚠ 入墓：${siHai.ruMu.join('、')}。能量入库，发挥受限。需冲墓或待出墓之时应事`)
+    for (const rm of siHai.ruMu) {
+      advices.push(`⚠ 入墓化解【${rm}】：①冲墓：找到所在宫的对宫方位放对应物品冲墓库 ②拆象：检查${fangWei}方位有无对应坏象（灯不亮/有垃圾/死物），修好或清理 ③灯光：用灯光照亮${fangWei}方位 ④行为法：多去热闹人多阳光处走动`)
+    }
     priority = Math.min(priority, 2)
   }
 
-  if (symbols.men === '生门' && !siHai.menPo && !siHai.kongWang) {
-    advices.push('生门得位+无四害：财运亨通。可在生门对应方位放聚宝盆或貔貅催旺财气')
-  }
-  if (symbols.men === '开门' && !siHai.menPo) {
-    advices.push('开门得位：事业通达。可在开门方位布置办公桌或放水晶催旺事业运')
-  }
-  if (symbols.shen === '值符') {
-    advices.push('值符临宫：有贵人相助，宜结交上层人士。此宫位宜保持整洁明亮')
-  }
-  if (symbols.xing === '天芮') {
-    advices.push(`天芮病星在${palaceName}，注意${BA_GUA[palaceName]?.shenTi || '对应部位'}的保养。天心星所到之宫为医治方向`)
-  }
-  if (symbols.shen === '白虎') {
-    advices.push('白虎凶神临宫：①注意血光之灾 ②军警行业反为吉 ③忌此宫位动土 ④宜放化煞符')
-  }
-  if (symbols.shen === '玄武') {
-    advices.push('玄武暗昧临宫：①防小人偷盗 ②感情防暧昧 ③合同防陷阱 ④宜放光明灯化解')
+  // 四害空亡处理（最后加，因级别最高）
+  if (siHai.kongWang) {
+    advices.push(`⚠ 空亡：${palaceName}（${fangWei}）能量虚陷。好事→填实（在空亡地支日时去做）或冲实（对宫日时）；坏事→出空，切勿填实。空亡之宫不布局`)
   }
 
+  // 吉宫布局建议（doc16）
+  if (symbols.men === '生门' && !siHai.menPo && !siHai.kongWang) {
+    const xingNum = XING_NUMBERS[symbols.xing] || 8
+    advices.push(`💰 生门得位无四害：财运亨通。天医水法：在${fangWei}（${palaceName}）放一杯水30分钟以上，面朝${fangWei}喝${xingNum}口，可催财运。亦可放聚宝盆强化`)
+  }
+  if (symbols.men === '开门' && !siHai.menPo) {
+    advices.push(`💼 开门得位：事业通达。每日可在${fangWei}方位活动30分钟，催旺事业运。适合摆放水晶或文昌塔`)
+  }
+  if (symbols.men === '休门' && !siHai.menPo) {
+    advices.push(`💑 休门得位：贵人/婚姻佳。用天医水法在${fangWei}方位做「心愿水」，贴上婚姻/贵人标签，面朝方位喝水`)
+  }
+  if (symbols.shen === '值符') {
+    advices.push(`👑 值符临宫：大贵人信号。在${fangWei}方位保持整洁明亮，可放水晶球增强贵人运。遇事可向${fangWei}方向寻求帮助`)
+  }
+  if (symbols.xing === '天芮' && !siHai.kongWang) {
+    advices.push(`🏥 天芮病星在${palaceName}：注意${BA_GUA[palaceName]?.shenTi || '对应部位'}。天心星方位为医治方向。可在天心星落宫方位放「天医水」促进康复`)
+  }
+  if (symbols.xing === '天辅') {
+    advices.push(`📚 天辅文昌星在${palaceName}：利学业文化。在${fangWei}方位放文昌塔或四支毛笔，增强学业运`)
+  }
+
+  // 八神布局
+  if (symbols.shen === '白虎') {
+    const menZhi = MEN_ZHI[symbols.men] || []
+    const heChars = menZhi.map(z => ZHI_HE[z] || '').filter(Boolean)
+    const xingNum = XING_NUMBERS[symbols.xing] || 7
+    if (heChars.length > 0) {
+      advices.push(`🐅 白虎凶神化解：白虎含地支→六合。在${fangWei}方位写${xingNum}个「${heChars[0]}」字。如有实物对应（如金属尖锐物），优先拆象移除`)
+    } else {
+      advices.push('🐅 白虎凶神临宫：①注意血光之灾 ②军警行业反为吉 ③忌此宫位动土 ④查有无金属尖锐物品，优先移除')
+    }
+  }
+  if (symbols.shen === '玄武') {
+    advices.push(`🌑 玄武暗昧临宫：①防小人偷盗 ②感情防暧昧 ③合同防陷阱。在${fangWei}方位放一盏灯24小时点亮，以光明破暗昧`)
+  }
+  if (symbols.shen === '腾蛇') {
+    advices.push(`🌀 腾蛇缠绕临宫：易有精神内耗、多梦、疑心。在${fangWei}方位放水晶或玉器，以稳定气场。保持此方位通风明亮`)
+  }
+  if (symbols.shen === '九天') {
+    advices.push(`🚀 九天高远临宫：宜进取、出国、远行。在${fangWei}方位放马或鹰的摆件，增强上升动能`)
+  }
+  if (symbols.shen === '九地') {
+    advices.push(`🏔 九地稳固临宫：宜积累、不宜投机。此宫位适合放重物/石头摆件增强根基`)
+  }
+
+  // 天医水（通用万能工具）
+  if (!siHai.kongWang && priority <= 2) {
+    const xingNum = XING_NUMBERS[symbols.xing] || 3
+    advices.push(`💧 天医水（通用）：在${fangWei}方位放一杯纯净水30分钟以上，面朝该方位喝${xingNum}口，可借吉宫能量场注入水中。能催财、调和关系、提运势`)
+  }
+
+  // 按日干选色建议（来自doc16）
+  const allGans = [...symbols.tianGan, ...symbols.diGan]
+  for (const g of allGans) {
+    const wxMap: Record<string, string> = { '甲': '绿/青', '乙': '绿/青', '丙': '红/紫', '丁': '红/紫', '戊': '黄/棕', '己': '黄/棕', '庚': '白/金', '辛': '白/金', '壬': '黑/蓝', '癸': '黑/蓝' }
+    if (wxMap[g] && !advices.some(a => a.includes('穿衣'))) {
+      advices.push(`👕 日干${g}：宜穿${wxMap[g]}色衣服增强能量。此宫天干${g}在此方位对应颜色可助运`)
+      break
+    }
+  }
+
+  // 场景调理
   scenic.slice(0, 2).forEach(s => {
     s.keyPoints.forEach(k => {
-      if (k.startsWith('调理') && !advices.includes(k.replace('调理：', ''))) {
+      if (k.startsWith('调理') && !advices.some(a => a.includes(s.scenario))) {
         advices.push(`【${s.scenario}】${k.replace('调理：', '')}`)
       }
     })

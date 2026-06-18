@@ -1309,6 +1309,52 @@
                     </tbody>
                   </table>
                 </div>
+
+                <!-- 二十二、奇门布局技术·四害化解 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">二十二、奇门布局技术·四害化解方法</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>类型</th><th>原理</th><th>方法</th><th>示例</th></tr></thead>
+                    <tbody>
+                      <tr v-for="sh in siHaiMethodData" :key="sh.type">
+                        <td class="ys-dict-name">{{ sh.type }}</td>
+                        <td class="ys-dict-xy">{{ sh.principle }}</td>
+                        <td class="ys-dict-tl">{{ sh.method }}</td>
+                        <td class="ys-dict-tl">{{ sh.example }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 二十三、运筹布局方法 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">二十三、运筹布局方法</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>类别</th><th>方法</th><th>详情</th><th>示例</th></tr></thead>
+                    <tbody>
+                      <tr v-for="yc in yunChouMethodData" :key="yc.category">
+                        <td class="ys-dict-name">{{ yc.category }}</td>
+                        <td class="ys-dict-xy">{{ yc.method }}</td>
+                        <td class="ys-dict-tl">{{ yc.detail }}</td>
+                        <td class="ys-dict-tl">{{ yc.example }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 二十四、布局核心心法 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">二十四、布局核心心法</h5>
+                  <table class="ys-dict-table ys-dict-narrow">
+                    <thead><tr><th>原则</th><th>说明</th></tr></thead>
+                    <tbody>
+                      <tr v-for="xf in buJuXinFaData" :key="xf.principle">
+                        <td class="ys-dict-name">{{ xf.principle }}</td>
+                        <td class="ys-dict-tl">{{ xf.detail }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -1419,7 +1465,7 @@ import { getTrueSolarTimeDetail } from 'true-solar-time';
 import { calculateDaYun, getLiuNian, ganZhiToIndex, getYearGan, getRiGan, getDirection, calculateQiYunAge, type DaYunInfo, type LiuNianInfo } from '@/utils/dayunAlgorithm';
 import { analyzePalaceYongShen, type YongShenAnalysis } from '@/utils/qimenYongShenAnalyzer';
 import { analyzeLiuren, type LiurenJudgment } from '@/utils/liurenAnalyzer';
-import { baMenData, tianGanData, jiuXingData, baShenData, baGuaData, yongShenScenarios, tianGanHeData, changShengData, liuQinData, siGongData, fuHuaData, bodyMappingData, gongXiangYiData, diseaseYongShenData, marriageYongShenData, examYongShenData, careerYongShenData, businessYongShenData, weatherYongShenData, crimeYongShenData, yongShenPrincipleData } from '@/utils/yongShenDictData';
+import { baMenData, tianGanData, jiuXingData, baShenData, baGuaData, yongShenScenarios, tianGanHeData, changShengData, liuQinData, siGongData, fuHuaData, bodyMappingData, gongXiangYiData, diseaseYongShenData, marriageYongShenData, examYongShenData, careerYongShenData, businessYongShenData, weatherYongShenData, crimeYongShenData, yongShenPrincipleData, siHaiMethodData, yunChouMethodData, buJuXinFaData } from '@/utils/yongShenDictData';
 
 // 当前时间
 const now = new Date();
@@ -1762,6 +1808,9 @@ const filteredBusiness = computed(() => businessYongShenData.filter(b => matches
 const filteredWeather = computed(() => weatherYongShenData.filter(w => matchesSearch(w, ['symbol', 'role', 'rule'])))
 const filteredCrime = computed(() => crimeYongShenData.filter(c => matchesSearch(c, ['symbol', 'role', 'rule'])))
 const filteredPrinciples = computed(() => yongShenPrincipleData.filter(p => matchesSearch(p, ['category', 'mainYongShen', 'rule'])))
+const filteredSiHai = computed(() => siHaiMethodData.filter(s => matchesSearch(s, ['type', 'principle', 'method', 'example'])))
+const filteredYunChou = computed(() => yunChouMethodData.filter(y => matchesSearch(y, ['category', 'method', 'detail', 'example'])))
+const filteredXinFa = computed(() => buJuXinFaData.filter(x => matchesSearch(x, ['principle', 'detail'])))
 const filteredPatternGroups = computed(() => {
   if (!searchQuery.value) return patternGroups.value
   const q = searchQuery.value.toLowerCase()
@@ -1784,7 +1833,8 @@ const yongShenResultCount = computed(() =>
   filteredSiGong.value.length + filteredFuHua.value.length + filteredBody.value.length +
   filteredGongXY.value.length + filteredDisease.value.length + filteredMarriage.value.length +
   filteredExam.value.length + filteredCareer.value.length + filteredBusiness.value.length +
-  filteredWeather.value.length + filteredCrime.value.length + filteredPrinciples.value.length
+  filteredWeather.value.length + filteredCrime.value.length + filteredPrinciples.value.length +
+  filteredSiHai.value.length + filteredYunChou.value.length + filteredXinFa.value.length
 )
 
 const patternResultCount = computed(() =>

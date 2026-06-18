@@ -70,7 +70,7 @@ function parsePanTable(structured: string): { pos: string; tianGan: string; tian
   const lines = match[0].split('\n').filter(l => ZHI.includes(l.trim().charAt(0)))
   for (const line of lines) {
     const parts = line.split('|').map(s => s.trim())
-    if (parts.length >= 5) {
+    if (parts.length >= 5 && parts[0] && parts[1] != null && parts[2] != null && parts[3] != null && parts[4] != null) {
       rows.push({ pos: parts[0], tianGan: parts[1].replace(/\s+/g, ''), tianJiang: parts[2].replace(/\s+/g, ''), tianPan: parts[3].replace(/\s+/g, ''), diPan: parts[4].replace(/\s+/g, '') })
     }
   }
@@ -170,7 +170,7 @@ function analyzeSanChuanDetail(scLines: string[], riGan: string): { content: str
       const table = CHANG_SHENG[riGan]
       if (table && ZHI.includes(lastChar)) {
         const idx = table.indexOf(lastChar)
-        if (idx >= 0) csState = CS_NAMES[idx] || ''
+        if (idx >= 0 && idx < CS_NAMES.length) csState = CS_NAMES[idx] as string
       }
     }
     chuanItems.push({ label, data, wx: wxStr, cs: csState })
