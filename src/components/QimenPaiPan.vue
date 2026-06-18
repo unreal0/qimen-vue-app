@@ -2915,9 +2915,13 @@ function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string):
   const menStr = parts[4] || ''
   const anganStr = (gongDetail.anganInfo || '').replace(/暗干[：:]\s*/, '')
 
-  const getTag = (n: string) => {
-    if (riGan && n === riGan) return '日干'
-    if (shiGan && n === shiGan) return '时干'
+  const getTag = (n: string, layer: string) => {
+    if (layer !== '天盘干') return ''
+    const isRi = riGan && n === riGan
+    const isShi = shiGan && n === shiGan
+    if (isRi && isShi) return '日干/时干'
+    if (isRi) return '日干'
+    if (isShi) return '时干'
     return ''
   }
 
@@ -2933,7 +2937,7 @@ function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string):
   const tianGans = tianGanStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
   for (const tg of tianGans) {
     const found = tianGanData.find(d => d.name.startsWith(tg + '（') || d.name === tg)
-    if (found) result.push({ layer: '天盘干', name: tg, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: getTag(tg) })
+    if (found) result.push({ layer: '天盘干', name: tg, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: getTag(tg, '天盘干') })
   }
 
   // 九星
@@ -2946,7 +2950,7 @@ function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string):
   const diGans = diGanStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
   for (const dg of diGans) {
     const found = tianGanData.find(d => d.name.startsWith(dg + '（') || d.name === dg)
-    if (found) result.push({ layer: '地盘干', name: dg, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: getTag(dg) })
+    if (found) result.push({ layer: '地盘干', name: dg, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: '' })
   }
 
   // 八门
@@ -2961,7 +2965,7 @@ function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string):
     const anGans = anganStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
     for (const ag of anGans) {
       const found = tianGanData.find(d => d.name.startsWith(ag + '（') || d.name === ag)
-      if (found) result.push({ layer: '暗干', name: ag, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: getTag(ag) })
+      if (found) result.push({ layer: '暗干', name: ag, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: '' })
     }
   }
 
