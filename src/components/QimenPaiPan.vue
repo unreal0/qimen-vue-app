@@ -1178,8 +1178,58 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
+                </div>
+
+                <!-- 六亲十神 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">九、六亲十神（以日干为「我」的人际雷达）</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>关系</th><th>六亲</th><th>十神</th><th>人物</th><th>正面</th><th>负面</th><th>用神场景</th></tr></thead>
+                    <tbody>
+                      <tr v-for="lq in filteredLiuQin" :key="lq.shiShen">
+                        <td class="ys-dict-name">{{ lq.relation }}</td>
+                        <td class="ys-dict-wx">{{ lq.liuQin }}</td>
+                        <td class="ys-dict-xy">{{ lq.shiShen }}</td>
+                        <td class="ys-dict-xy">{{ lq.person }}</td>
+                        <td class="ys-dict-ys">{{ lq.positive }}</td>
+                        <td class="ys-dict-tl">{{ lq.negative }}</td>
+                        <td class="ys-dict-tl">{{ lq.yongShen }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 四宫法 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">十、四宫法（不同层级的用神定位）</h5>
+                  <table class="ys-dict-table ys-dict-narrow">
+                    <thead><tr><th>宫位</th><th>定位</th><th>核心问题</th><th>含义</th></tr></thead>
+                    <tbody>
+                      <tr v-for="sg in filteredSiGong" :key="sg.gong">
+                        <td class="ys-dict-name">{{ sg.gong }}</td>
+                        <td class="ys-dict-wx">{{ sg.position }}</td>
+                        <td class="ys-dict-xy">{{ sg.question }}</td>
+                        <td class="ys-dict-tl">{{ sg.meaning }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 符号化合组合 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">十一、符号化合关键组合（属性叠加效应）</h5>
+                  <table class="ys-dict-table ys-dict-narrow">
+                    <thead><tr><th>组合</th><th>含义</th><th>属性叠加</th></tr></thead>
+                    <tbody>
+                      <tr v-for="fh in filteredFuHua" :key="fh.combination">
+                        <td class="ys-dict-name">{{ fh.combination }}</td>
+                        <td class="ys-dict-xy">{{ fh.meaning }}</td>
+                        <td class="ys-dict-wx">{{ fh.overlay }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
 </template>
 
 <script setup lang="ts">
@@ -1194,7 +1244,7 @@ import { analyzePalace, type PalaceAnalysis, elementColorMap } from '@/utils/pal
 import { getTrueSolarTimeDetail } from 'true-solar-time';
 import { calculateDaYun, getLiuNian, ganZhiToIndex, getYearGan, getRiGan, getDirection, calculateQiYunAge, type DaYunInfo, type LiuNianInfo } from '@/utils/dayunAlgorithm';
 import { analyzePalaceYongShen, type YongShenAnalysis } from '@/utils/qimenYongShenAnalyzer';
-import { baMenData, tianGanData, jiuXingData, baShenData, baGuaData, yongShenScenarios, tianGanHeData, changShengData } from '@/utils/yongShenDictData';
+import { baMenData, tianGanData, jiuXingData, baShenData, baGuaData, yongShenScenarios, tianGanHeData, changShengData, liuQinData, siGongData, fuHuaData } from '@/utils/yongShenDictData';
 
 // 当前时间
 const now = new Date();
@@ -1523,6 +1573,9 @@ const filteredBaGua = computed(() => baGuaData.filter(b => matchesSearch(b, ['na
 const filteredScenarios = computed(() => yongShenScenarios.filter(s => matchesSearch(s, ['domain', 'palace', 'symbols', 'judgment', 'tiaoLi'])))
 const filteredHe = computed(() => tianGanHeData.filter(h => matchesSearch(h, ['he', 'hua', 'name', 'meaning'])))
 const filteredChangSheng = computed(() => changShengData.filter(c => matchesSearch(c, ['state', 'strength', 'meaning', 'application'])))
+const filteredLiuQin = computed(() => liuQinData.filter(l => matchesSearch(l, ['shiShen', 'person', 'positive', 'negative', 'yongShen'])))
+const filteredSiGong = computed(() => siGongData.filter(s => matchesSearch(s, ['gong', 'position', 'question', 'meaning'])))
+const filteredFuHua = computed(() => fuHuaData.filter(f => matchesSearch(f, ['combination', 'meaning', 'overlay'])))
 const filteredPatternGroups = computed(() => {
   if (!searchQuery.value) return patternGroups.value
   const q = searchQuery.value.toLowerCase()
@@ -1541,7 +1594,8 @@ const filteredPatternGroups = computed(() => {
 const yongShenResultCount = computed(() =>
   filteredBaMen.value.length + filteredTianGan.value.length + filteredJiuXing.value.length +
   filteredBaShen.value.length + filteredBaGua.value.length + filteredScenarios.value.length +
-  filteredHe.value.length + filteredChangSheng.value.length
+  filteredHe.value.length + filteredChangSheng.value.length + filteredLiuQin.value.length +
+  filteredSiGong.value.length + filteredFuHua.value.length
 )
 
 const patternResultCount = computed(() =>

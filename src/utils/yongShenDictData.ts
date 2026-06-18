@@ -90,6 +90,8 @@ export const yongShenScenarios: YongShenScenario[] = [
   { domain: '官非', palace: '庚宫', symbols: '庚+辛+白虎', judgment: '庚辛同宫+白虎=法律纠纷；庚被合=官司可调解', tiaoLi: '庚位放和解符或玉石' },
   { domain: '出行', palace: '时干宫', symbols: '开门+九天+马星', judgment: '九天+开门=远行顺利；九天+马星=行程动', tiaoLi: '出行方向选吉方' },
   { domain: '投资', palace: '生门宫', symbols: '生门+戊+无四害', judgment: '三条件全满足=可投；缺一则需谨慎', tiaoLi: '生门宫催旺财气再投' },
+  { domain: '桃花劫', palace: '天蓬宫', symbols: '天蓬+玄武+伤门', judgment: '天蓬玄武伤门同宫=桃花劫，被骗财骗色；天蓬+太阴=暗中有诈', tiaoLi: '天蓬宫放化煞符，玄武位安光明灯' },
+  { domain: '丧事', palace: '死门宫', symbols: '死门+天芮+白虎+辛', judgment: '死门天芮白虎辛四重叠加=重大丧葬/健康风险；死门+白虎=突发凶事', tiaoLi: '死门宫放安神符，化解后方可动土' },
 ]
 
 export const tianGanHeData: { he: string; hua: string; name: string; meaning: string }[] = [
@@ -106,4 +108,62 @@ export const changShengData: { state: string; strength: string; meaning: string;
   { state: '衰、病、死', strength: '渐弱', meaning: '衰退期', application: '力量衰退中，宜收缩防守' },
   { state: '墓、绝', strength: '最弱', meaning: '最低点', application: '墓=入库待出，绝=彻底无力' },
   { state: '胎、养', strength: '萌芽', meaning: '新生期', application: '新力量在孕育中，需要时间和呵护' },
+]
+
+// 六亲十神
+export interface LiuQinData {
+  relation: string
+  definition: string
+  liuQin: string
+  shiShen: string
+  person: string
+  positive: string
+  negative: string
+  yongShen: string
+}
+
+export const liuQinData: LiuQinData[] = [
+  { relation: '生我者', definition: '五行生我', liuQin: '父母', shiShen: '正印（阴阳异）', person: '母亲、老师、贵人', positive: '仁慈、学问、庇护', negative: '保守、依赖', yongShen: '学业、长辈助力、贵人' },
+  { relation: '生我者', definition: '五行生我', liuQin: '父母', shiShen: '偏印/枭神（阴阳同）', person: '继母、偏门老师', positive: '特殊才能、偏门学问', negative: '孤僻、冷漠', yongShen: '特殊技能、非常规学业' },
+  { relation: '我生者', definition: '我生五行', liuQin: '子孙', shiShen: '食神（阴阳同）', person: '子女、学生', positive: '才华、温和、创造力', negative: '懒散、安逸', yongShen: '艺术创作、子女缘' },
+  { relation: '我生者', definition: '我生五行', liuQin: '子孙', shiShen: '伤官（阴阳异）', person: '孙辈、叛逆者', positive: '聪慧、表达力、创新', negative: '叛逆、伤人', yongShen: '突破创新、口才表达' },
+  { relation: '克我者', definition: '五行克我', liuQin: '官鬼', shiShen: '正官（阴阳异）', person: '上司、丈夫、法官', positive: '正直、纪律、官位', negative: '约束、保守', yongShen: '事业官职、女命夫星' },
+  { relation: '克我者', definition: '五行克我', liuQin: '官鬼', shiShen: '七杀（阴阳同）', person: '仇人、警察、武将', positive: '权威、决断、勇猛', negative: '压迫、暴力、官非', yongShen: '重大压力、武力行业' },
+  { relation: '我克者', definition: '我克五行', liuQin: '妻财', shiShen: '正财（阴阳异）', person: '妻子、固定收入', positive: '稳定、节俭、正业', negative: '吝啬、保守', yongShen: '稳定收入、男命正妻' },
+  { relation: '我克者', definition: '我克五行', liuQin: '妻财', shiShen: '偏财（阴阳同）', person: '父亲、意外之财', positive: '慷慨、投机、横财', negative: '挥霍、不稳定', yongShen: '投资偏财、男命情人' },
+  { relation: '同我者', definition: '五行同我', liuQin: '兄弟', shiShen: '比肩（阴阳同）', person: '兄弟、同性朋友', positive: '独立、自尊、合作', negative: '固执、竞争', yongShen: '合作合伙、自我认同' },
+  { relation: '同我者', definition: '五行同我', liuQin: '兄弟', shiShen: '劫财（阴阳异）', person: '姐妹、异性朋友', positive: '热情、社交', negative: '争夺、破财', yongShen: '竞争关系、被人分财' },
+]
+
+// 四宫法
+export interface SiGongData {
+  gong: string
+  position: string
+  question: string
+  meaning: string
+}
+
+export const siGongData: SiGongData[] = [
+  { gong: '命宫', position: '日干所在宫', question: '"我是谁"', meaning: '先天命质、与生俱来的底层特质' },
+  { gong: '平台宫', position: '月干所在宫', question: '"我能用什么"', meaning: '环境资源、社会平台、可借助的力量' },
+  { gong: '大运宫', position: '当前大运对应宫', question: '"我在哪个十年"', meaning: '阶段主题、当前十年的人生重心' },
+  { gong: '流年宫', position: '当前流年对应宫', question: '"今年怎样"', meaning: '年度运势、当年应事焦点' },
+]
+
+// 符号化合组合
+export interface FuHuaCombination {
+  combination: string
+  meaning: string
+  overlay: string
+}
+
+export const fuHuaData: FuHuaCombination[] = [
+  { combination: '休门 + 天蓬星', meaning: '有策略的冒险', overlay: '水 + 水' },
+  { combination: '开门 + 天心星 + 值符', meaning: '事业巅峰信号', overlay: '金 + 金 + 权' },
+  { combination: '死门 + 天芮 + 白虎', meaning: '重症/丧事预警', overlay: '土 + 土 + 金' },
+  { combination: '景门 + 天英 + 丁奇', meaning: '文名远扬', overlay: '火 + 火 + 火' },
+  { combination: '生门 + 天芮 + 戊', meaning: '财库丰盈', overlay: '土 + 土 + 土' },
+  { combination: '惊门 + 天柱 + 白虎', meaning: '口舌官司升级', overlay: '金 + 金 + 金' },
+  { combination: '六合 + 休门 + 乙庚同宫', meaning: '婚姻美满', overlay: '木 + 水 + 金' },
+  { combination: '天蓬 + 玄武 + 伤门', meaning: '桃花劫/被骗', overlay: '水 + 水 + 木' },
 ]
