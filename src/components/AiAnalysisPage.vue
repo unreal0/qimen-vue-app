@@ -291,10 +291,12 @@ function deleteHistory(id: string) {
 }
 
 function restoreHistory(rec: AnalysisRecord) {
-  inputText.value = rec.question
+  messages.value = [
+    { role: 'user', content: rec.question, showReasoning: false },
+    { role: 'assistant', content: rec.response, reasoning: rec.reasoning, showReasoning: true, tags: rec.tags, saved: true }
+  ]
   showHistory.value = false
-  inputRef.value?.focus()
-  messages.value = []
+  scrollToBottom()
 }
 
 function copyText(text: string) {
