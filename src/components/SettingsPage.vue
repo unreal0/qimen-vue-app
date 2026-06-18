@@ -257,7 +257,7 @@ interface PromptEntry {
 
 const settings = reactive<Settings>({
   useSolarTime: false,
-  longitude: 120,
+  longitude: 123.4,
   showTianDiHu: false,
   useKePan: true,
   kePanInterval: '6',
@@ -386,7 +386,7 @@ const loadSettings = () => {
     if (saved) {
       const parsed = JSON.parse(saved);
       settings.useSolarTime = parsed.useSolarTime || false;
-      settings.longitude = parsed.longitude || 120;
+      settings.longitude = parsed.longitude || 123.4;
       settings.showTianDiHu = parsed.showTianDiHu || false;
       settings.useKePan = parsed.useKePan !== undefined ? parsed.useKePan : true;
       settings.kePanInterval = parsed.kePanInterval || '6';
@@ -445,7 +445,7 @@ watch(aiConfig, () => { saveAiConfig(); }, { deep: true });
 
 const resetToDefaults = () => {
   settings.useSolarTime = false;
-  settings.longitude = 120;
+  settings.longitude = 123.4;
   settings.showTianDiHu = false;
   settings.useKePan = true;
   settings.kePanInterval = '6';
