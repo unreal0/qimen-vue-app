@@ -559,9 +559,9 @@
                     </div>
                   </div>
                   <div class="analysis-section" v-if="palaceAnalysis.riGanRelations.length > 0">
-                    <div class="analysis-subtitle">日干<span class="sym-ws" :class="'ws-' + (palaceAnalysis.riGanRelations[0]?.ganWangShuai || '')">{{ palaceAnalysis.riGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ palaceAnalysis.moonElement }}{{ palaceAnalysis.riGanRelations[0] ? ' + 日' + palaceAnalysis.riGanRelations[0].ganElement + palaceAnalysis.riGanRelations[0].ganWangShuai : '' }}）</span></div>
+                    <div class="analysis-subtitle">日干:{{ palaceAnalysis.riGanRelations[0]?.gan || '' }}<span class="sym-ws" :class="'ws-' + (palaceAnalysis.riGanRelations[0]?.ganWangShuai || '')">[{{ palaceAnalysis.riGanRelations[0]?.ganWangShuai || '' }}]</span>与宫符号关系</div>
                     <div v-for="(rel, idx) in palaceAnalysis.riGanRelations" :key="idx" class="rel-item">
-                      <span class="rel-type">{{ rel.title }}</span>
+                      <span class="rel-type">与{{ rel.target }}关系</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation), palaceAnalysis.moonElement)"></span>
                         <span class="rel-result" :style="{background: relElementColor(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))}">{{ rel.relation || '—' }}</span>
@@ -569,9 +569,9 @@
                     </div>
                   </div>
                     <div class="analysis-section" v-if="palaceAnalysis.shiGanRelations.length > 0">
-                    <div class="analysis-subtitle">时干<span class="sym-ws" :class="'ws-' + (palaceAnalysis.shiGanRelations[0]?.ganWangShuai || '')">{{ palaceAnalysis.shiGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ palaceAnalysis.moonElement }}{{ palaceAnalysis.shiGanRelations[0] ? ' + 时' + palaceAnalysis.shiGanRelations[0].ganElement + palaceAnalysis.shiGanRelations[0].ganWangShuai : '' }}）</span></div>
+                    <div class="analysis-subtitle">时干:{{ palaceAnalysis.shiGanRelations[0]?.gan || '' }}<span class="sym-ws" :class="'ws-' + (palaceAnalysis.shiGanRelations[0]?.ganWangShuai || '')">[{{ palaceAnalysis.shiGanRelations[0]?.ganWangShuai || '' }}]</span>与宫符号关系</div>
                     <div v-for="(rel, idx) in palaceAnalysis.shiGanRelations" :key="idx" class="rel-item">
-                      <span class="rel-type">{{ rel.title }}</span>
+                      <span class="rel-type">与{{ rel.target }}关系</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation), palaceAnalysis.moonElement)"></span>
                         <span class="rel-result" :style="{background: relElementColor(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))}">{{ rel.relation || '—' }}</span>
@@ -895,9 +895,9 @@
                     </div>
                   </div>
                   <div class="analysis-section" v-if="kePanAnalysis.riGanRelations.length > 0">
-                    <div class="analysis-subtitle">日干<span class="sym-ws" :class="'ws-' + (kePanAnalysis.riGanRelations[0]?.ganWangShuai || '')">{{ kePanAnalysis.riGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ kePanAnalysis.moonElement }}{{ kePanAnalysis.riGanRelations[0] ? ' + 日' + kePanAnalysis.riGanRelations[0].ganElement + kePanAnalysis.riGanRelations[0].ganWangShuai : '' }}）</span></div>
+                    <div class="analysis-subtitle">日干:{{ kePanAnalysis.riGanRelations[0]?.gan || '' }}<span class="sym-ws" :class="'ws-' + (kePanAnalysis.riGanRelations[0]?.ganWangShuai || '')">[{{ kePanAnalysis.riGanRelations[0]?.ganWangShuai || '' }}]</span>与宫符号关系</div>
                     <div v-for="(rel, idx) in kePanAnalysis.riGanRelations" :key="idx" class="rel-item">
-                      <span class="rel-type">{{ rel.title }}</span>
+                      <span class="rel-type">与{{ rel.target }}关系</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation), kePanAnalysis.moonElement)"></span>
                         <span class="rel-result" :style="{background: relElementColor(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))}">{{ rel.relation || '—' }}</span>
@@ -905,9 +905,9 @@
                     </div>
                   </div>
                   <div class="analysis-section" v-if="kePanAnalysis.shiGanRelations.length > 0">
-                    <div class="analysis-subtitle">时干<span class="sym-ws" :class="'ws-' + (kePanAnalysis.shiGanRelations[0]?.ganWangShuai || '')">{{ kePanAnalysis.shiGanRelations[0]?.ganWangShuai || '' }}</span>与宫符号关系<span class="stacked-hint">（月{{ kePanAnalysis.moonElement }}{{ kePanAnalysis.shiGanRelations[0] ? ' + 时' + kePanAnalysis.shiGanRelations[0].ganElement + kePanAnalysis.shiGanRelations[0].ganWangShuai : '' }}）</span></div>
+                    <div class="analysis-subtitle">时干:{{ kePanAnalysis.shiGanRelations[0]?.gan || '' }}<span class="sym-ws" :class="'ws-' + (kePanAnalysis.shiGanRelations[0]?.ganWangShuai || '')">[{{ kePanAnalysis.shiGanRelations[0]?.ganWangShuai || '' }}]</span>与宫符号关系</div>
                     <div v-for="(rel, idx) in kePanAnalysis.shiGanRelations" :key="idx" class="rel-item">
-                      <span class="rel-type">{{ rel.title }}</span>
+                      <span class="rel-type">与{{ rel.target }}关系</span>
                       <span class="rel-body">
                         <span class="rel-desc" v-html="highlightElement(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation), kePanAnalysis.moonElement)"></span>
                         <span class="rel-result" :style="{background: relElementColor(riShiDesc(rel.gan, rel.ganElement, rel.target, rel.targetElement, rel.relation))}">{{ rel.relation || '—' }}</span>
