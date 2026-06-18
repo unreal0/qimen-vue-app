@@ -1088,7 +1088,7 @@
         </div>
 
         <!-- 时间流面板 -->
-        <div v-if="showTimeFlow && dayunList.length > 0" class="timeflow-section">
+        <div v-if="showTimeFlow && dayunList.length > 0" v-show="activeTab === 'tab1'" class="timeflow-section">
           <div class="timeflow-header">
             <h4>时间流（大运流年）</h4>
             <span class="timeflow-extra" v-if="paiPanResult?.details?.fourPillars">
