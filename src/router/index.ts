@@ -12,6 +12,11 @@ const router = createRouter({
       path: '/settings',
       name: 'settings',
       component: () => import('../components/SettingsPage.vue')
+    },
+    {
+      path: '/ai-analysis',
+      name: 'aiAnalysis',
+      component: () => import('../components/AiAnalysisPage.vue')
     }
   ]
 })

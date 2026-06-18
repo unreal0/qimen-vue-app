@@ -432,7 +432,10 @@
               </div>
 
               <!-- 九宫格排盘（只显示表格，移除基础信息文字） -->
-              <h4>时盘九宫格排盘</h4>
+              <div class="section-title-row">
+                <h4>时盘九宫格排盘</h4>
+                <button class="ai-btn" @click="openAiAnalysis" :disabled="!paiPanResult">🤖 AI分析</button>
+              </div>
               <div style="position:relative;display:inline-block">
                 <div class="result-content" ref="ninePalaceRef" v-html="safeHtml(extractPureGrid(paiPanResult.result))" @click="handleGridCellClick"></div>
                 <svg v-if="sanhejuLines.length" class="sanheju-overlay" :width="gridSize.w" :height="gridSize.h" @click.stop>
@@ -3835,6 +3838,23 @@ const buildCurrentShiJuContent = () => {
   return buildContentByOptions('shi')
 };
 
+// AI分析
+function openAiAnalysis() {
+  if (!paiPanResult.value) return
+  const content = buildContentByOptions('shi')
+  let defaultPrompt = '你是一位专业的奇门遁甲分析师。请根据以下排盘信息进行详细分析：'
+  try {
+    const saved = localStorage.getItem('qimenPrompts')
+    if (saved) {
+      const prompts = JSON.parse(saved)
+      const dp = prompts.find((p: any) => p.isDefault)
+      if (dp?.content) defaultPrompt = dp.content
+    }
+  } catch {}
+  localStorage.setItem('qimenAiInput', JSON.stringify({ shiPanContent: content, defaultPrompt }))
+  router.push('/ai-analysis')
+}
+
 // 复制当前时局信息
 const copyCurrentShiJuInfo = async () => {
   if (!paiPanResult.value) {
@@ -5556,6 +5576,40 @@ h2 {
 
 .calculate-btn:hover {
   background-color: #8a7c4e;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.section-title-row h4 {
+  margin: 0;
+}
+
+.ai-btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 6px;
+  background: #a19851;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.ai-btn:hover:not(:disabled) {
+  background: #8a7c4e;
+}
+
+.ai-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
 }
 
 .reset-btn {
