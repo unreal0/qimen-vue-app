@@ -301,7 +301,7 @@ export function analyzePalace(
       const dgEl = elementMap[dg] || ''
       if (tgEl && dgEl) {
         const rel = getElementRelation(tgEl, dgEl)
-        relationships.push({ type: '天-地盘干', description: arrowDesc(`天盘${tg}`, tgEl, `地盘${dg}`, dgEl), result: rel })
+        relationships.push({ type: '天盘干-地盘干', description: arrowDesc(`天盘${tg}`, tgEl, `地盘${dg}`, dgEl), result: rel })
       }
     }
   }
