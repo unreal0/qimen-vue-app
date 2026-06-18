@@ -183,6 +183,26 @@
         </div>
         <div class="result-content" v-html="safeHtml(liurenResult)"></div>
       </div>
+
+      <!-- 大六壬七层推断 -->
+      <div v-if="liurenJudgment" class="liuren-judgment">
+        <h4>📊 大六壬七层推断分析</h4>
+        <div class="lj-layers">
+          <div v-for="(layer, idx) in liurenJudgment.layers" :key="idx" class="lj-layer" :class="'lj-score-' + (layer.score > 0 ? 'pos' : layer.score < 0 ? 'neg' : 'neu')">
+            <div class="lj-layer-header">
+              <span class="lj-layer-num">{{ idx + 1 }}</span>
+              <span class="lj-layer-name">{{ layer.layer }}</span>
+              <span class="lj-layer-weight">权重 {{ layer.weight }}</span>
+              <span class="lj-layer-score" v-if="layer.score !== 0">{{ layer.score > 0 ? '+' : '' }}{{ layer.score }}</span>
+            </div>
+            <div class="lj-layer-content">{{ layer.content }}</div>
+          </div>
+        </div>
+        <div class="lj-conclusion">
+          <div class="lj-conclusion-header">📋 综合结论（确定度 {{ liurenJudgment.confidence }}%）</div>
+          <div class="lj-conclusion-text">{{ liurenJudgment.conclusion }}</div>
+        </div>
+      </div>
     </div>
 
     <div class="result-section" v-if="paiPanResult">
@@ -1398,6 +1418,7 @@ import { analyzePalace, type PalaceAnalysis, elementColorMap } from '@/utils/pal
 import { getTrueSolarTimeDetail } from 'true-solar-time';
 import { calculateDaYun, getLiuNian, ganZhiToIndex, getYearGan, getRiGan, getDirection, calculateQiYunAge, type DaYunInfo, type LiuNianInfo } from '@/utils/dayunAlgorithm';
 import { analyzePalaceYongShen, type YongShenAnalysis } from '@/utils/qimenYongShenAnalyzer';
+import { analyzeLiuren, type LiurenJudgment } from '@/utils/liurenAnalyzer';
 import { baMenData, tianGanData, jiuXingData, baShenData, baGuaData, yongShenScenarios, tianGanHeData, changShengData, liuQinData, siGongData, fuHuaData, bodyMappingData, gongXiangYiData, diseaseYongShenData, marriageYongShenData, examYongShenData, careerYongShenData, businessYongShenData, weatherYongShenData, crimeYongShenData, yongShenPrincipleData } from '@/utils/yongShenDictData';
 
 // 当前时间
@@ -1659,6 +1680,7 @@ const showLiurenResult = ref(false);
 const liurenResult = ref<string | null>(null);
 const liurenCopySuccess = ref(false);
 const liurenStructured = ref('');
+const liurenJudgment = ref<LiurenJudgment | null>(null);
 const useYongShen = ref('false');
 // 生肖（地支索引0-11，默认当前年的年支，持久化）
 const savedZodiac = localStorage.getItem('qimenMingZodiac')
@@ -3740,7 +3762,7 @@ const startLiurenPan = () => {
 const executeLiurenPan = () => {
   try {
     // 检查是否有liuren函数
-    const liurenFn = (window as { liuren?: (year: number, month: number, day: number, hour: number, ming: number, use: boolean, gs: number) => { html: string; structured: string } }).liuren;
+    const liurenFn = (window as { liuren?: (year: number, month: number, day: number, hour: number, ming: number, use: boolean, gs: number) => { html: string; structured: string; judgment?: { riGan: string; siKe: string; sanChuan: string } } }).liuren;
     if (typeof liurenFn !== 'function') {
       console.error('liuren函数未找到');
       return;
@@ -3761,7 +3783,7 @@ const executeLiurenPan = () => {
       ming,
       lryongshen,
       lrys
-    ) as { html: string; structured: string };
+    ) as { html: string; structured: string; judgment?: { riGan: string; siKe: string; sanChuan: string } };
 
     console.log('六壬排盘结果:', result);
 
@@ -3769,6 +3791,16 @@ const executeLiurenPan = () => {
     liurenResult.value = result.html;
     liurenStructured.value = result.structured;
     showLiurenResult.value = true;
+
+    // 七层推断分析
+    if (result.judgment) {
+      liurenJudgment.value = analyzeLiuren(
+        result.structured,
+        result.judgment.siKe,
+        result.judgment.sanChuan,
+        result.judgment.riGan
+      )
+    }
   } catch (error) {
     console.error('六壬排盘算法错误:', error);
     liurenResult.value = '六壬排盘过程中出现错误，请检查控制台';
@@ -5495,6 +5527,109 @@ h2 {
 
 .liuren-execute-btn:hover {
   background-color: #7d3c98;
+}
+
+/* 大六壬七层推断分析 */
+.liuren-judgment {
+  margin-top: 16px;
+  padding: 16px;
+  background: #faf8f0;
+  border: 1px solid #e8dcc8;
+  border-radius: 8px;
+}
+
+.liuren-judgment h4 {
+  margin: 0 0 12px 0;
+  color: #8a7f46;
+  font-size: 15px;
+}
+
+.lj-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.lj-layer {
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #ede6d6;
+  border-radius: 6px;
+  border-left: 3px solid #ddd;
+}
+
+.lj-score-pos { border-left-color: #4caf50; }
+.lj-score-neg { border-left-color: #e53935; }
+.lj-score-neu { border-left-color: #ffb300; }
+
+.lj-layer-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.lj-layer-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #c8a96e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lj-layer-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: #333;
+}
+
+.lj-layer-weight {
+  font-size: 11px;
+  color: #999;
+}
+
+.lj-layer-score {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 4px;
+}
+
+.lj-score-pos .lj-layer-score { color: #2e7d32; background: #e8f5e9; }
+.lj-score-neg .lj-layer-score { color: #c62828; background: #fce4ec; }
+.lj-score-neu .lj-layer-score { color: #e65100; background: #fff8e1; }
+
+.lj-layer-content {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.lj-conclusion {
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid #c8a96e;
+  border-radius: 8px;
+}
+
+.lj-conclusion-header {
+  font-weight: 700;
+  font-size: 14px;
+  color: #8a7f46;
+  margin-bottom: 6px;
+}
+
+.lj-conclusion-text {
+  font-size: 13px;
+  color: #333;
+  line-height: 1.6;
 }
 
 .result-section {

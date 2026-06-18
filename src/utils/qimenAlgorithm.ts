@@ -3081,7 +3081,15 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       struct += `${scLabels[i]}: ${stripF(d_sc[i] || '')}\n`
     }
 
-    return { html: s_lr + qm, structured: struct };
+    return {
+      html: s_lr + qm,
+      structured: struct,
+      judgment: {
+        riGan: Gan[hCyl_lr % 10] || '',
+        siKe: struct.match(/【四课】[\s\S]*?(?=\n\n|$)/)?.[0] || '',
+        sanChuan: struct.match(/【三传】[\s\S]*?(?=\n\n|$)/)?.[0] || '',
+      }
+    };
   }
 
   // 六壬起盘函数
