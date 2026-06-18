@@ -549,6 +549,7 @@
                       <span class="ysc-name">{{ item.name }}</span>
                       <span class="ysc-wx" :style="{color:elementColorMap[item.wuXing as keyof typeof elementColorMap]||'#333'}">{{ item.wuXing }}</span>
                       <span class="ysc-ys">{{ item.yongShen.join('、') }}</span>
+                      <span v-if="item.tag" class="ysc-tag">{{ item.tag }}</span>
                       <span v-if="item.jiXiong" class="ysc-jx" :class="item.jiXiong.includes('吉')||item.jiXiong.includes('大吉')?'jx-ji':item.jiXiong.includes('凶')||item.jiXiong.includes('大凶')?'jx-xiong':'jx-ping'">{{ item.jiXiong }}</span>
                     </div>
                   </div>
@@ -2557,7 +2558,9 @@ const handleGridCellClick = (event: MouseEvent) => {
           )
 
           // 符号用神速查
-          palaceSymbolYongShen.value = lookupPalaceYongShen(gongDetail)
+          const riG = paiPanResult.value?.details?.fourPillars?.day ? getRiGan(paiPanResult.value.details.fourPillars.day) : ''
+          const shiG = paiPanResult.value?.details?.fourPillars?.hour ? getRiGan(paiPanResult.value.details.fourPillars.hour) : ''
+          palaceSymbolYongShen.value = lookupPalaceYongShen(gongDetail, riG, shiG)
         } else {
           selectedPalacePatterns.value = null
           palaceAnalysis.value = null
@@ -2905,7 +2908,7 @@ const gongExtra: Record<string, string> = {
 const fmtGong = (name: string): string => `${name}${gongNumCn[getGongIndex(name)] || ''}${gongExtra[name] || ''}`
 
 // 根据宫格信息查找所有符号的用神
-function lookupPalaceYongShen(gongDetail: any): { layer: string; name: string; wuXing: string; yongShen: string[]; jiXiong: string }[] {
+function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string): { layer: string; name: string; wuXing: string; yongShen: string[]; jiXiong: string; tag: string }[] {
   const parts = gongDetail.basicInfo.split(' ')
   const shenStr = parts[0] || ''
   const tianGanStr = (parts[1] || '').replace(/[\s\u3000]/g, '')
@@ -2914,39 +2917,45 @@ function lookupPalaceYongShen(gongDetail: any): { layer: string; name: string; w
   const menStr = parts[4] || ''
   const anganStr = (gongDetail.anganInfo || '').replace(/暗干[：:]\s*/, '')
 
-  const result: { layer: string; name: string; wuXing: string; yongShen: string[]; jiXiong: string }[] = []
+  const getTag = (n: string) => {
+    if (riGan && n === riGan) return '日干·我'
+    if (shiGan && n === shiGan) return '时干·事'
+    return ''
+  }
+
+  const result: { layer: string; name: string; wuXing: string; yongShen: string[]; jiXiong: string; tag: string }[] = []
 
   // 八神
   if (shenStr) {
     const found = baShenData.find(d => d.name === shenStr)
-    if (found) result.push({ layer: '八神', name: shenStr, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '' })
+    if (found) result.push({ layer: '八神', name: shenStr, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: '' })
   }
 
   // 天盘干
   const tianGans = tianGanStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
   for (const tg of tianGans) {
     const found = tianGanData.find(d => d.name.startsWith(tg + '（') || d.name === tg)
-    if (found) result.push({ layer: '天盘干', name: tg, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '' })
+    if (found) result.push({ layer: '天盘干', name: tg, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: getTag(tg) })
   }
 
   // 九星
   if (xingStr && xingStr !== 'undefined') {
     const found = jiuXingData.find(d => d.name === xingStr)
-    if (found) result.push({ layer: '九星', name: xingStr, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '' })
+    if (found) result.push({ layer: '九星', name: xingStr, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: '' })
   }
 
   // 地盘干
   const diGans = diGanStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
   for (const dg of diGans) {
     const found = tianGanData.find(d => d.name.startsWith(dg + '（') || d.name === dg)
-    if (found) result.push({ layer: '地盘干', name: dg, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '' })
+    if (found) result.push({ layer: '地盘干', name: dg, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: getTag(dg) })
   }
 
   // 八门
   const menClean = menStr.replace(/\[.*?\]/g, '').trim()
   if (menClean) {
     const found = baMenData.find(d => d.name === menClean)
-    if (found) result.push({ layer: '八门', name: menClean, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '' })
+    if (found) result.push({ layer: '八门', name: menClean, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: '' })
   }
 
   // 暗干
@@ -2954,7 +2963,7 @@ function lookupPalaceYongShen(gongDetail: any): { layer: string; name: string; w
     const anGans = anganStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
     for (const ag of anGans) {
       const found = tianGanData.find(d => d.name.startsWith(ag + '（') || d.name === ag)
-      if (found) result.push({ layer: '暗干', name: ag, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '' })
+      if (found) result.push({ layer: '暗干', name: ag, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: getTag(ag) })
     }
   }
 
@@ -4810,6 +4819,16 @@ const addKePanStyles = () => {
       font-size: 10px;
       padding: 0 6px;
       border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .ysc-tag {
+      font-size: 10px;
+      padding: 0 8px;
+      border-radius: 3px;
+      background: #e3f2fd;
+      color: #1565c0;
+      font-weight: 600;
       white-space: nowrap;
     }
 
