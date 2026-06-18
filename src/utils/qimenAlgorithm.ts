@@ -2745,7 +2745,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
   // const drawResult = drawPaipan(showTianDiHu);
   // s += drawResult;
 
-  s += "<div class='no-print' style='font-size: 9px; opacity: 0.35; color: #a0a0a0;'>道家正一派奇门遁甲排盘</div><div class='no-print' style='font-size: 9px; opacity: 0.35; color: #a0a0a0;'>子非鱼作品 2026年 2月</div></div>";
+  s += "<div class='no-print' style='font-size: 9px; opacity: 0.35; color: #a0a0a0; margin-top: -10px;'>道家正一派奇门遁甲排盘</div><div class='no-print' style='font-size: 9px; opacity: 0.35; color: #a0a0a0;'>子非鱼作品 2026年 2月</div></div>";
 
   // 六壬排盘功能 - 对应js版的liuren函数
   function liuren(year: number, month: number, day: number, hour: number, ming: number, lryongshen: boolean, lrys: number) {

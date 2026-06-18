@@ -3717,7 +3717,7 @@ const addKePanStyles = () => {
     .palace-relations {
       margin-top: 15px;
       padding: 10px;
-      background-color: #f8f9fa;
+  background-color: #fefcf3;
       border: 1px solid #e9ecef;
       border-radius: 6px;
     }
@@ -4503,6 +4503,8 @@ watch(kePanInterval, (newValue, oldValue) => {
   padding: 3px;
   font-family: Arial, sans-serif;
   line-height: 1.6;
+  background-color: #fefcf3;
+  min-height: 100vh;
 }
 
 h2 {
@@ -4512,7 +4514,7 @@ h2 {
 }
 
 .input-section {
-  background-color: #f8f9fa;
+  background-color: #fefcf3;
   padding: 3px;
   border-radius: 8px;
   margin-bottom: 30px;
@@ -4848,7 +4850,7 @@ h2 {
 .result-content {
   margin-top: 15px;
   padding: 3px;
-  background-color: #f8f5f0;
+  background-color: #fefcf3;
   border-radius: 4px;
 }
 
