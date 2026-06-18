@@ -167,3 +167,182 @@ export const fuHuaData: FuHuaCombination[] = [
   { combination: '六合 + 休门 + 乙庚同宫', meaning: '婚姻美满', overlay: '木 + 水 + 金' },
   { combination: '天蓬 + 玄武 + 伤门', meaning: '桃花劫/被骗', overlay: '水 + 水 + 木' },
 ]
+
+// === 分类用神速查（基于 doc14） ===
+
+// 九宫人体对应（疾病预测）
+export interface BodyMapping {
+  gong: string
+  bodySurface: string
+  bodyInternal: string
+}
+
+export const bodyMappingData: BodyMapping[] = [
+  { gong: '离九宫', bodySurface: '头部、眼部、面部', bodyInternal: '心脏、心血管、脑血管' },
+  { gong: '巽四宫', bodySurface: '左耳、左臂、头发', bodyInternal: '肝胆、血管、经络、气血' },
+  { gong: '坤二宫', bodySurface: '右耳、右臂、右手、肌肤', bodyInternal: '脾胃、食道、胰脏等消化系统' },
+  { gong: '震三宫', bodySurface: '左肋、左腰、足部', bodyInternal: '肝胆、左肺' },
+  { gong: '兑七宫', bodySurface: '右肋、右腰、口舌、牙齿', bodyInternal: '肺部、气管、右肺' },
+  { gong: '艮八宫', bodySurface: '左腿、左脚、鼻子', bodyInternal: '肠胃消化系统' },
+  { gong: '乾六宫', bodySurface: '右腿、右脚、头部', bodyInternal: '脊髓、筋骨、大肠' },
+  { gong: '坎一宫', bodySurface: '男女外阴部', bodyInternal: '肾脏、膀胱、内分泌系统' },
+  { gong: '中五宫', bodySurface: '整体协调', bodyInternal: '全身气血平衡' },
+]
+
+// 九宫核心象意
+export interface GongXiangYi {
+  gong: string
+  fangWei: string
+  coreYi: string
+}
+
+export const gongXiangYiData: GongXiangYi[] = [
+  { gong: '乾宫', fangWei: '西北', coreYi: '权威决策、领导力、上层建筑' },
+  { gong: '坎宫', fangWei: '正北', coreYi: '危机转化、险中求胜、智慧沉淀' },
+  { gong: '艮宫', fangWei: '东北', coreYi: '资源储备、积累沉淀、稳固根基' },
+  { gong: '震宫', fangWei: '正东', coreYi: '行动突破、快速推进、开拓创新' },
+  { gong: '巽宫', fangWei: '东南', coreYi: '信息传播、教育文化、沟通交流' },
+  { gong: '离宫', fangWei: '正南', coreYi: '形象塑造、名声传播、文明礼仪' },
+  { gong: '坤宫', fangWei: '西南', coreYi: '基础建设、包容承载、厚德载物' },
+  { gong: '兑宫', fangWei: '正西', coreYi: '契约沟通、言说表达、交流合作' },
+]
+
+// 人体疾病预测用神
+export interface DiseaseYongShen {
+  symbol: string
+  role: string
+  detail: string
+}
+
+export const diseaseYongShenData: DiseaseYongShen[] = [
+  { symbol: '天芮星', role: '疾病主要符号', detail: '病神所在宫=疾病主要部位；天芮旺相=病重，休囚=病轻；天芮+白虎=重症，天芮+腾蛇=病情反复' },
+  { symbol: '天心星', role: '医生（西医）', detail: '天心得位=医药有效、遇到良医；天心被克=求医困难' },
+  { symbol: '乙奇', role: '医生/医药（中医）', detail: '乙奇代表中医、中药；乙奇与天心同宫=中西医结合治疗有效' },
+  { symbol: '伤门', role: '外伤/手术', detail: '伤门所在=受伤部位；伤门+白虎=血光外伤；伤门+天心=手术' },
+  { symbol: '死门', role: '重症/绝症', detail: '死门+天芮=重症；死门+白虎+辛=重大健康危机' },
+  { symbol: '杜门', role: '堵塞/血栓', detail: '杜门+天芮=血栓、经络不通；杜门+腾蛇=久病不愈' },
+  { symbol: '景门', role: '炎症/发热', detail: '景门+天英=炎症；景门+白虎=血热；景门+丙=高烧' },
+  { symbol: '白虎', role: '血光/重伤', detail: '白虎+伤门=血光手术；白虎+死门=命危；白虎+惊门=意外伤' },
+  { symbol: '腾蛇', role: '反复/疑难', detail: '腾蛇+天芮=久治不愈；腾蛇+杜门=隐藏病灶' },
+  { symbol: '九宫格', role: '身体部位定位', detail: '离九→头面心脏，巽四→左臂肝胆，坤二→右臂脾胃，震三→左肋腰，兑七→右肋肺，艮八→左腿鼻，乾六→右腿头，坎一→肾泌尿' },
+]
+
+// 恋爱婚姻预测用神
+export interface MarriageYongShen {
+  symbol: string
+  role: string
+  rule: string
+}
+
+export const marriageYongShenData: MarriageYongShen[] = [
+  { symbol: '乙奇', role: '女方（妻星）', rule: '天盘乙奇代表女方；乙奇落宫旺相=女方条件好；乙奇入墓=女方体弱' },
+  { symbol: '庚', role: '男方（夫星）', rule: '天盘庚代表男方；庚落宫旺相=男方事业有成；庚被克=夫运受阻' },
+  { symbol: '六合', role: '媒人/婚姻', rule: '六合落宫状态=媒人力度；六合生日干=婚姻可成；六合被克=媒人无力' },
+  { symbol: '丁奇', role: '第三者（女）', rule: '丁奇代表女性第三者（情人）；丁奇与乙庚同宫=有介入' },
+  { symbol: '丙奇', role: '第三者（男）', rule: '丙奇代表男性第三者；丙与庚同宫=男方有外遇' },
+  { symbol: '休门', role: '婚姻状态', rule: '休门+六合+乙庚合=婚姻美满；休门门破=婚姻不顺' },
+  { symbol: '判婚原则', role: '合婚', rule: '乙庚两宫相生比和+吉门吉格=美满；两宫相冲相克=难成或关系不好' },
+]
+
+// 求学考试预测用神
+export interface ExamYongShen {
+  symbol: string
+  role: string
+  rule: string
+}
+
+export const examYongShenData: ExamYongShen[] = [
+  { symbol: '日干', role: '考生本人', rule: '日干落宫旺相+三奇吉门=成绩好；日干休囚+凶格=发挥失常' },
+  { symbol: '时干', role: '父母求测', rule: '父母代测以时干为考生；时干落宫状态=考试结果' },
+  { symbol: '天辅星', role: '考试院/学校', rule: '天辅为文昌星；天辅生日干=能考取；天辅克日干=落榜' },
+  { symbol: '值符', role: '主考官', rule: '值符生日干=考官赏识；值符克日干=考官严苛' },
+  { symbol: '丁奇', role: '文章/答卷', rule: '丁奇旺相=答題出色；丁奇+景门=文采斐然' },
+  { symbol: '景门', role: '试卷/分数', rule: '景门得位+丁奇=考试大利；景门门破=文书不利' },
+  { symbol: '年干', role: '录取学校', rule: '年干生日干=能被录取；年干克日干=录取困难' },
+]
+
+// 工作就业预测用神
+export interface CareerYongShen {
+  symbol: string
+  role: string
+  rule: string
+}
+
+export const careerYongShenData: CareerYongShen[] = [
+  { symbol: '开门', role: '文职/单位', rule: '开门为事业第一用神；开门得位+生日干=求职顺利；开门门破=事业受阻' },
+  { symbol: '杜门', role: '武职/军警', rule: '武职以杜门为用神；杜门+白虎=军警武职；杜门+天冲=军旅' },
+  { symbol: '年干', role: '上级领导', rule: '年干生日干=得领导器重；年干克日干=上司压制' },
+  { symbol: '值符', role: '顶头上司', rule: '值符生日干=直接上司赏识；值符克日干=关系紧张' },
+  { symbol: '月干', role: '同事', rule: '月干与日干相生=同事和谐；月干克日干=竞争排挤' },
+  { symbol: '日干', role: '求测者', rule: '日干旺相+吉门吉格=自身条件好；日干休囚=竞争力弱' },
+  { symbol: '时干', role: '下属/职工', rule: '时干生日干=下属配合；时干克日干=下属不服' },
+]
+
+// 经营求财预测用神
+export interface BusinessYongShen {
+  symbol: string
+  role: string
+  rule: string
+}
+
+export const businessYongShenData: BusinessYongShen[] = [
+  { symbol: '日干', role: '求测之人', rule: '日干旺相=自身经营能力强；日干休囚=经营不利' },
+  { symbol: '时干', role: '财/货物', rule: '时干旺相=货物畅销；时干休囚=货物滞销' },
+  { symbol: '甲子戊', role: '资本/本金', rule: '戊旺相=资本充足；戊入墓=资金套牢；戊+生门=财源广进' },
+  { symbol: '生门', role: '利息/利润', rule: '生门旺相=利润丰厚；生门休囚=利润微薄；生门门破=亏损' },
+  { symbol: '值符', role: '货主/银行', rule: '值符生值使=银行贷款顺利；值符克值使=银行不贷款' },
+  { symbol: '值使', role: '购货人/借贷人', rule: '值使生日干=顾客满意；值使克日干=顾客挑剔' },
+  { symbol: '六合', role: '经纪人/中介', rule: '六合生日干时干=中介负责；六合被克=中介不力' },
+  { symbol: '月干', role: '同行竞争者', rule: '月干克日干=竞争激烈；月干生日干=同行相助' },
+  { symbol: '开门', role: '店铺/门面', rule: '开门得位=店铺兴旺；开门门破=经营困难' },
+  { symbol: '死门', role: '地皮', rule: '死门+戊=地产投资；死门+生门=地产有收益' },
+]
+
+// 天气预测用神
+export interface WeatherYongShen {
+  symbol: string
+  role: string
+  rule: string
+}
+
+export const weatherYongShenData: WeatherYongShen[] = [
+  { symbol: '天柱星', role: '雨师', rule: '天柱+壬癸水=有雨；天柱旺相=大雨；天柱休囚=小雨' },
+  { symbol: '天蓬星', role: '水神', rule: '天蓬+壬癸=大雨/洪水；天蓬+癸=阴雨连绵' },
+  { symbol: '壬、癸', role: '水神', rule: '壬癸水神旺相=降水量大；壬癸休囚=少雨或无雨' },
+  { symbol: '天辅星', role: '风伯', rule: '天辅克日干宫=有风；天辅+开门=大风；天辅+杜门=台风' },
+  { symbol: '开门', role: '风', rule: '开门+天辅=强风；开门+天英=热风' },
+]
+
+// 重大案件预测用神
+export interface CrimeYongShen {
+  symbol: string
+  role: string
+  rule: string
+}
+
+export const crimeYongShenData: CrimeYongShen[] = [
+  { symbol: '天蓬星', role: '重大罪犯', rule: '天蓬代表杀人/放火/抢劫/诈骗/贪污等重大案件罪犯；天蓬落宫=罪犯方位特征' },
+  { symbol: '六合', role: '逃犯', rule: '六合落宫=逃犯方向；六合+伤门=逃犯暴力拒捕；六合+杜门=逃犯藏匿' },
+  { symbol: '辛', role: '罪人', rule: '辛+白虎=铁案如山；辛+腾蛇=案情反复；辛+玄武=证据造假' },
+  { symbol: '杜门', role: '躲藏方向', rule: '杜门落宫=罪犯藏匿之地；杜门+九地=藏得深；杜门+九天=已远逃' },
+  { symbol: '白虎', role: '刑警/公安', rule: '白虎克天蓬=能破案；天蓬克白虎=罪犯难抓' },
+]
+
+// 取用神核心原则
+export interface YongShenPrinciple {
+  category: string
+  mainYongShen: string
+  rule: string
+}
+
+export const yongShenPrincipleData: YongShenPrinciple[] = [
+  { category: '测天时', mainYongShen: '以九星为主', rule: '天柱雨师、天辅风伯、天蓬水神、天英晴神' },
+  { category: '测人事', mainYongShen: '以八门为主', rule: '财看生门、官看开门、婚看休门、病看死门、讼看惊门' },
+  { category: '测地理/方位', mainYongShen: '以九宫为主', rule: '九宫八卦定方位五行，配合天干地支断吉凶' },
+  { category: '测六亲', mainYongShen: '以年月日时为主', rule: '年干为尊长、月干为同辈、日干为自身、时干为晚辈' },
+  { category: '通用纲领', mainYongShen: '日干+时干', rule: '日干为求测之人，时干为所测之事。任何预测必看日时两宫' },
+  { category: '年命法', mainYongShen: '出生年干', rule: '兼看年命落宫可提高准确度。年命乘吉星奇门生旺=大吉' },
+  { category: '问事取用', mainYongShen: '一事一用神', rule: '求财看生门，疾病观天芮，官司寻惊门，学业看天辅' },
+  { category: '多象定一', mainYongShen: '交叉验证', rule: '多个用神同时出现时以能量最强的符号为主导' },
+  { category: '法无定法', mainYongShen: '直觉优先', rule: '当潜意识自然浮现某个符号时，该符号往往是最贴切的用神' },
+]

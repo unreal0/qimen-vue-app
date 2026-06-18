@@ -1139,6 +1139,156 @@
                     </tbody>
                   </table>
                 </div>
+
+                <!-- 十二、九宫人体对应（疾病预测） -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">十二、九宫人体对应（疾病预测定位）</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>宫位</th><th>体表对应</th><th>体内对应</th></tr></thead>
+                    <tbody>
+                      <tr v-for="b in filteredBody" :key="b.gong">
+                        <td class="ys-dict-name">{{ b.gong }}</td>
+                        <td class="ys-dict-xy">{{ b.bodySurface }}</td>
+                        <td class="ys-dict-xy">{{ b.bodyInternal }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 十三、九宫核心象意 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">十三、九宫核心象意</h5>
+                  <table class="ys-dict-table ys-dict-narrow">
+                    <thead><tr><th>宫位</th><th>方位</th><th>核心象意</th></tr></thead>
+                    <tbody>
+                      <tr v-for="g in filteredGongXY" :key="g.gong">
+                        <td class="ys-dict-name">{{ g.gong }}</td>
+                        <td class="ys-dict-wx">{{ g.fangWei }}</td>
+                        <td class="ys-dict-tl">{{ g.coreYi }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 十四、人体疾病预测用神 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">十四、人体疾病预测用神</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>符号</th><th>角色</th><th>判断规则</th></tr></thead>
+                    <tbody>
+                      <tr v-for="d in filteredDisease" :key="d.symbol">
+                        <td class="ys-dict-name">{{ d.symbol }}</td>
+                        <td class="ys-dict-xy">{{ d.role }}</td>
+                        <td class="ys-dict-tl">{{ d.detail }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 十五、恋爱婚姻预测用神 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">十五、恋爱婚姻预测用神</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>符号</th><th>角色</th><th>判断规则</th></tr></thead>
+                    <tbody>
+                      <tr v-for="m in filteredMarriage" :key="m.symbol">
+                        <td class="ys-dict-name">{{ m.symbol }}</td>
+                        <td class="ys-dict-xy">{{ m.role }}</td>
+                        <td class="ys-dict-tl">{{ m.rule }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 十六、求学考试预测用神 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">十六、求学考试预测用神</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>符号</th><th>角色</th><th>判断规则</th></tr></thead>
+                    <tbody>
+                      <tr v-for="e in filteredExam" :key="e.symbol">
+                        <td class="ys-dict-name">{{ e.symbol }}</td>
+                        <td class="ys-dict-xy">{{ e.role }}</td>
+                        <td class="ys-dict-tl">{{ e.rule }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 十七、工作就业预测用神 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">十七、工作就业预测用神</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>符号</th><th>角色</th><th>判断规则</th></tr></thead>
+                    <tbody>
+                      <tr v-for="c in filteredCareer" :key="c.symbol">
+                        <td class="ys-dict-name">{{ c.symbol }}</td>
+                        <td class="ys-dict-xy">{{ c.role }}</td>
+                        <td class="ys-dict-tl">{{ c.rule }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 十八、经营求财预测用神 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">十八、经营求财预测用神</h5>
+                  <table class="ys-dict-table">
+                    <thead><tr><th>符号</th><th>角色</th><th>判断规则</th></tr></thead>
+                    <tbody>
+                      <tr v-for="b in filteredBusiness" :key="b.symbol">
+                        <td class="ys-dict-name">{{ b.symbol }}</td>
+                        <td class="ys-dict-xy">{{ b.role }}</td>
+                        <td class="ys-dict-tl">{{ b.rule }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 十九、天气预测用神 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">十九、天气预测用神</h5>
+                  <table class="ys-dict-table ys-dict-narrow">
+                    <thead><tr><th>符号</th><th>角色</th><th>判断规则</th></tr></thead>
+                    <tbody>
+                      <tr v-for="w in filteredWeather" :key="w.symbol">
+                        <td class="ys-dict-name">{{ w.symbol }}</td>
+                        <td class="ys-dict-xy">{{ w.role }}</td>
+                        <td class="ys-dict-tl">{{ w.rule }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 二十、重大案件预测用神 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">二十、重大案件预测用神</h5>
+                  <table class="ys-dict-table ys-dict-narrow">
+                    <thead><tr><th>符号</th><th>角色</th><th>判断规则</th></tr></thead>
+                    <tbody>
+                      <tr v-for="c in filteredCrime" :key="c.symbol">
+                        <td class="ys-dict-name">{{ c.symbol }}</td>
+                        <td class="ys-dict-xy">{{ c.role }}</td>
+                        <td class="ys-dict-tl">{{ c.rule }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 二十一、取用神核心原则 -->
+                <div class="ys-dict-section">
+                  <h5 class="ys-dict-title">二十一、取用神核心原则与纲领</h5>
+                  <table class="ys-dict-table ys-dict-narrow">
+                    <thead><tr><th>类别</th><th>主用神</th><th>规则</th></tr></thead>
+                    <tbody>
+                      <tr v-for="p in filteredPrinciples" :key="p.category">
+                        <td class="ys-dict-name">{{ p.category }}</td>
+                        <td class="ys-dict-xy">{{ p.mainYongShen }}</td>
+                        <td class="ys-dict-tl">{{ p.rule }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -1248,7 +1398,7 @@ import { analyzePalace, type PalaceAnalysis, elementColorMap } from '@/utils/pal
 import { getTrueSolarTimeDetail } from 'true-solar-time';
 import { calculateDaYun, getLiuNian, ganZhiToIndex, getYearGan, getRiGan, getDirection, calculateQiYunAge, type DaYunInfo, type LiuNianInfo } from '@/utils/dayunAlgorithm';
 import { analyzePalaceYongShen, type YongShenAnalysis } from '@/utils/qimenYongShenAnalyzer';
-import { baMenData, tianGanData, jiuXingData, baShenData, baGuaData, yongShenScenarios, tianGanHeData, changShengData, liuQinData, siGongData, fuHuaData } from '@/utils/yongShenDictData';
+import { baMenData, tianGanData, jiuXingData, baShenData, baGuaData, yongShenScenarios, tianGanHeData, changShengData, liuQinData, siGongData, fuHuaData, bodyMappingData, gongXiangYiData, diseaseYongShenData, marriageYongShenData, examYongShenData, careerYongShenData, businessYongShenData, weatherYongShenData, crimeYongShenData, yongShenPrincipleData } from '@/utils/yongShenDictData';
 
 // 当前时间
 const now = new Date();
@@ -1580,6 +1730,16 @@ const filteredChangSheng = computed(() => changShengData.filter(c => matchesSear
 const filteredLiuQin = computed(() => liuQinData.filter(l => matchesSearch(l, ['shiShen', 'person', 'positive', 'negative', 'yongShen'])))
 const filteredSiGong = computed(() => siGongData.filter(s => matchesSearch(s, ['gong', 'position', 'question', 'meaning'])))
 const filteredFuHua = computed(() => fuHuaData.filter(f => matchesSearch(f, ['combination', 'meaning', 'overlay'])))
+const filteredBody = computed(() => bodyMappingData.filter(b => matchesSearch(b, ['gong', 'bodySurface', 'bodyInternal'])))
+const filteredGongXY = computed(() => gongXiangYiData.filter(g => matchesSearch(g, ['gong', 'fangWei', 'coreYi'])))
+const filteredDisease = computed(() => diseaseYongShenData.filter(d => matchesSearch(d, ['symbol', 'role', 'detail'])))
+const filteredMarriage = computed(() => marriageYongShenData.filter(m => matchesSearch(m, ['symbol', 'role', 'rule'])))
+const filteredExam = computed(() => examYongShenData.filter(e => matchesSearch(e, ['symbol', 'role', 'rule'])))
+const filteredCareer = computed(() => careerYongShenData.filter(c => matchesSearch(c, ['symbol', 'role', 'rule'])))
+const filteredBusiness = computed(() => businessYongShenData.filter(b => matchesSearch(b, ['symbol', 'role', 'rule'])))
+const filteredWeather = computed(() => weatherYongShenData.filter(w => matchesSearch(w, ['symbol', 'role', 'rule'])))
+const filteredCrime = computed(() => crimeYongShenData.filter(c => matchesSearch(c, ['symbol', 'role', 'rule'])))
+const filteredPrinciples = computed(() => yongShenPrincipleData.filter(p => matchesSearch(p, ['category', 'mainYongShen', 'rule'])))
 const filteredPatternGroups = computed(() => {
   if (!searchQuery.value) return patternGroups.value
   const q = searchQuery.value.toLowerCase()
@@ -1599,7 +1759,10 @@ const yongShenResultCount = computed(() =>
   filteredBaMen.value.length + filteredTianGan.value.length + filteredJiuXing.value.length +
   filteredBaShen.value.length + filteredBaGua.value.length + filteredScenarios.value.length +
   filteredHe.value.length + filteredChangSheng.value.length + filteredLiuQin.value.length +
-  filteredSiGong.value.length + filteredFuHua.value.length
+  filteredSiGong.value.length + filteredFuHua.value.length + filteredBody.value.length +
+  filteredGongXY.value.length + filteredDisease.value.length + filteredMarriage.value.length +
+  filteredExam.value.length + filteredCareer.value.length + filteredBusiness.value.length +
+  filteredWeather.value.length + filteredCrime.value.length + filteredPrinciples.value.length
 )
 
 const patternResultCount = computed(() =>
