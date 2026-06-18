@@ -38,6 +38,10 @@
 
     <!-- Input -->
     <div class="ai-input-area">
+      <div class="quick-questions">
+        <span class="qq-label">快捷:</span>
+        <button v-for="qq in quickQuestions" :key="qq" class="qq-btn" @click="appendQuestion(qq)" :disabled="sending">{{ qq }}</button>
+      </div>
       <textarea
         ref="inputRef"
         v-model="inputText"
@@ -105,6 +109,13 @@ interface AiMessage {
 }
 
 const messages = ref<AiMessage[]>([])
+
+const quickQuestions = ['帮我看财运', '帮我看事业', '帮我看婚姻', '帮我看健康', '帮我看学业', '帮我看近期运势']
+
+function appendQuestion(q: string) {
+  inputText.value += (inputText.value ? '\n' : '') + q
+  inputRef.value?.focus()
+}
 
 interface AnalysisRecord {
   id: string
@@ -470,6 +481,37 @@ onMounted(() => {
 @keyframes blink { 0%, 80%, 100% { opacity: 0; } 40% { opacity: 1; } }
 
 /* Input */
+.quick-questions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.qq-label {
+  font-size: 11px;
+  color: #999;
+  flex-shrink: 0;
+}
+.qq-btn {
+  padding: 4px 12px;
+  border: 1px solid #c8a96e;
+  border-radius: 14px;
+  background: #fefcf3;
+  color: #8a7f46;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.qq-btn:hover:not(:disabled) {
+  background: #c8a96e;
+  color: #fff;
+}
+.qq-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .ai-input-area {
   flex-shrink: 0;
   padding: 12px 16px;
