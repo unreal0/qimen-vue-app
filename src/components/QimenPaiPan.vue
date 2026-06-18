@@ -89,14 +89,9 @@
         <div class="input-group" v-if="useSolarTime">
           <label for="longitude">经度:</label>
           <input type="number" id="longitude" v-model.number="longitude" step="0.1" min="-180" max="180" placeholder="如: 116.4">
-        </div>
-
-        <div class="input-group" v-if="useSolarTime && solarTimeDetail">
-          <label style="font-size:11px;color:#888;">
-            均时差:{{ solarTimeDetail.eot.toFixed(1) }}分
-            · 经度修正:{{ solarTimeDetail.lngOffset.toFixed(1) }}分
-            · 总偏移:{{ solarTimeDetail.totalOffset.toFixed(1) }}分
-          </label>
+          <div v-if="solarTimeDetail" class="solar-offset-info">
+            均时差:{{ solarTimeDetail.eot.toFixed(1) }}分 · 经度修正:{{ solarTimeDetail.lngOffset.toFixed(1) }}分 · 总偏移:{{ solarTimeDetail.totalOffset.toFixed(1) }}分
+          </div>
         </div>
 
         <div class="input-group">
@@ -7039,6 +7034,13 @@ h2 {
   font-size: 14px;
   border-left: 3px solid #a19851;
   padding-left: 8px;
+}
+
+.solar-offset-info {
+  font-size: 11px;
+  color: #888;
+  margin-top: 2px;
+  line-height: 1.4;
 }
 
 .option-item {
