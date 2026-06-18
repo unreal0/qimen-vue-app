@@ -190,7 +190,7 @@ async function sendMessage() {
         model: modelId,
         messages: [
           { role: 'system', content: '你是一位专业的奇门遁甲分析师。你会根据用户提供的排盘信息进行详细分析，包括：1）四害排查 2）用神定位 3）旺衰分析 4）生克关系 5）多场景判断 6）调理建议。分析过程要展示推理步骤，结论要清晰实用。请用中文回答。' },
-          { role: 'user', content: userContent }
+          ...messages.value.filter(m => m.role !== 'loading').map(m => ({ role: m.role, content: m.role === 'assistant' && m.reasoning ? `${m.reasoning}\n\n${m.content}` : m.content }))
         ],
         stream: true,
         temperature,
