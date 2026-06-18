@@ -1,7 +1,6 @@
 <template>
   <div class="qimen-container">
     <h2>道家正一派奇门遁甲排盘</h2>
-    <div style="font-size: 11px; color: #999; text-align: center; margin-top: -8px; margin-bottom: 8px;">子非鱼作品 2026年 2月</div>
 
     <div class="input-section">
       <div class="date-inputs">
