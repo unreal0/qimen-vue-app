@@ -550,12 +550,10 @@
                 <div class="rel-columns">
                   <div class="analysis-section">
                     <div class="analysis-subtitle">宫内生克关系</div>
-                    <div v-for="(rel, idx) in palaceAnalysis.relationships" :key="idx" class="rel-item">
-                      <span class="rel-type">{{ rel.type }}</span>
-                      <span class="rel-body">
-                        <span class="rel-desc" v-html="highlightElement(rel.description, palaceAnalysis.moonElement)"></span>
-                        <span class="rel-result" :style="{background: relElementColor(rel.description)}">{{ rel.result }}</span>
-                      </span>
+                    <div v-for="(rel, idx) in palaceAnalysis.relationships" :key="idx" class="rel-item-v">
+                      <div class="rel-type">{{ rel.type }}</div>
+                      <div class="rel-arrow-line" v-html="highlightElement(rel.description, palaceAnalysis.moonElement)"></div>
+                      <div class="rel-result-line" v-if="rel.result && rel.result !== '比和'">{{ getRelWithStrength(rel.result, palaceAnalysis.symbols) }}</div>
                     </div>
                   </div>
                   <div class="analysis-section" v-if="palaceAnalysis.riGanRelations.length > 0">
@@ -886,12 +884,10 @@
                 <div class="rel-columns">
                   <div class="analysis-section">
                     <div class="analysis-subtitle">宫内生克关系</div>
-                    <div v-for="(rel, idx) in kePanAnalysis.relationships" :key="idx" class="rel-item">
-                      <span class="rel-type">{{ rel.type }}</span>
-                      <span class="rel-body">
-                        <span class="rel-desc" v-html="highlightElement(rel.description, kePanAnalysis.moonElement)"></span>
-                        <span class="rel-result" :style="{background: relElementColor(rel.description)}">{{ rel.result }}</span>
-                      </span>
+                    <div v-for="(rel, idx) in kePanAnalysis.relationships" :key="idx" class="rel-item-v">
+                      <div class="rel-type">{{ rel.type }}</div>
+                      <div class="rel-arrow-line" v-html="highlightElement(rel.description, kePanAnalysis.moonElement)"></div>
+                      <div class="rel-result-line" v-if="rel.result && rel.result !== '比和'">{{ getRelWithStrength(rel.result, kePanAnalysis.symbols) }}</div>
                     </div>
                   </div>
                   <div class="analysis-section" v-if="kePanAnalysis.riGanRelations.length > 0">
@@ -2737,6 +2733,19 @@ const relElementColor = (desc: string): string => {
   const el = all[idx]?.[1] || ''
   const rgbaMap: Record<string,string> = {'木':'rgba(26,92,26,0.7)','火':'rgba(139,26,26,0.7)','土':'rgba(139,94,52,0.7)','金':'rgba(91,44,111,0.7)','水':'rgba(26,68,108,0.7)'}
   return rgbaMap[el] || fallback
+}
+
+// 从五行生克关系获取带 [强]/[弱] 标注的字符串
+function getRelWithStrength(relResult: string, symbols: { name: string; element: string; coefficient: number }[]): string {
+  if (!relResult || relResult === '比和' || relResult.includes('·')) return relResult
+  const match = relResult.match(/^([木火土金水])(生|克)([木火土金水])$/)
+  if (!match) return relResult
+  const el1 = match[1]!, action = match[2]!, el2 = match[3]!
+  const c1 = Math.max(0, ...symbols.filter(s => s.element === el1).map(s => s.coefficient))
+  const c2 = Math.max(0, ...symbols.filter(s => s.element === el2).map(s => s.coefficient))
+  if (!c1 && !c2) return relResult
+  if (Math.abs(c1 - c2) <= 0.2) return relResult
+  return c1 > c2 ? `[强]${el1}${action}[弱]${el2}` : `[弱]${el1}${action}[强]${el2}`
 }
 
 // 宫位五行映射（和palaceWuxing一致，但只需提取五行）
@@ -4794,6 +4803,24 @@ const addKePanStyles = () => {
       border-radius: 3px;
       font-size: 10px;
       white-space: nowrap;
+    }
+
+    .rel-item-v {
+      padding: 3px 0;
+      border-bottom: 1px dotted #f0ece4;
+      font-size: 11px;
+    }
+
+    .rel-arrow-line {
+      font-size: 12px;
+      color: #333;
+      padding-left: 10px;
+    }
+
+    .rel-result-line {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 0 1px 10px;
     }
     .stacked-hint { color: #888; font-size: 10px; font-weight: normal; margin-left: 6px; }
 
