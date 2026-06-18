@@ -37,11 +37,11 @@ export interface PalaceAnalysis {
 }
 
 export const elementColorMap: Record<string, string> = {
-  '木': '#1a5c1a',
-  '火': '#8b1a1a',
-  '土': '#8b5e34',
+  '木': '#009900',
+  '火': '#cc0000',
+  '土': '#b8956a',
   '金': '#5b2c6f',
-  '水': '#1a446c'
+  '水': '#000000'
 }
 
 const elementMap: Record<string, string> = {

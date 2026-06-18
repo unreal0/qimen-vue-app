@@ -2878,12 +2878,12 @@ const fmtGong = (name: string): string => `${name}${gongNumCn[getGongIndex(name)
 
 const GAN_COLOR: Record<string, string> = {
   '甲': '#009900','乙': '#009900','丙': '#cc0000','丁': '#cc0000',
-  '戊': '#8b5e34','己': '#8b5e34','庚': '#5b2c6f','辛': '#5b2c6f',
+  '戊': '#b8956a','己': '#b8956a','庚': '#5b2c6f','辛': '#5b2c6f',
   '壬': '#000000','癸': '#000000',
 }
 const ZHI_COLOR: Record<string, string> = {
   '寅': '#009900','卯': '#009900','巳': '#cc0000','午': '#cc0000',
-  '辰': '#8b5e34','戌': '#8b5e34','丑': '#8b5e34','未': '#8b5e34',
+  '辰': '#b8956a','戌': '#b8956a','丑': '#b8956a','未': '#b8956a',
   '申': '#5b2c6f','酉': '#5b2c6f','亥': '#000000','子': '#000000',
 }
 function formatPillar(s: string): string {
