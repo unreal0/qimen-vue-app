@@ -3762,7 +3762,7 @@ const startLiurenPan = () => {
 const executeLiurenPan = () => {
   try {
     // 检查是否有liuren函数
-    const liurenFn = (window as { liuren?: (year: number, month: number, day: number, hour: number, ming: number, use: boolean, gs: number) => { html: string; structured: string; judgment?: { riGan: string; siKe: string; sanChuan: string } } }).liuren;
+    const liurenFn = (window as { liuren?: (year: number, month: number, day: number, hour: number, ming: number, use: boolean, gs: number) => { html: string; structured: string; judgment?: { riGan: string; riZhi: string; siKe: string; sanChuan: string } } }).liuren;
     if (typeof liurenFn !== 'function') {
       console.error('liuren函数未找到');
       return;
@@ -3783,7 +3783,7 @@ const executeLiurenPan = () => {
       ming,
       lryongshen,
       lrys
-    ) as { html: string; structured: string; judgment?: { riGan: string; siKe: string; sanChuan: string } };
+    ) as { html: string; structured: string; judgment?: { riGan: string; riZhi: string; siKe: string; sanChuan: string } };
 
     console.log('六壬排盘结果:', result);
 

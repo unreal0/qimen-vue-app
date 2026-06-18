@@ -3086,6 +3086,7 @@ export function paipanrest(yy: string, ju: number, hCyl: number, jiang: number, 
       structured: struct,
       judgment: {
         riGan: Gan[hCyl_lr % 10] || '',
+        riZhi: Zhi[hCyl_lr % 12] || '',
         siKe: struct.match(/【四课】[\s\S]*?(?=\n\n|$)/)?.[0] || '',
         sanChuan: struct.match(/【三传】[\s\S]*?(?=\n\n|$)/)?.[0] || '',
       }
