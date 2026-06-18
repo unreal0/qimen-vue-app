@@ -913,6 +913,9 @@
                 <input type="text" v-model="searchQuery" class="dict-search-input" placeholder="🔍 搜索格局名称、符号、用神场景...">
                 <button v-if="searchQuery" class="dict-search-clear" @click="searchQuery = ''">✕</button>
               </div>
+              <div v-if="searchQuery && !hasSearchResults" class="dict-no-results">未找到匹配内容</div>
+              <div v-else-if="searchQuery && hasSearchResults && dictTab === 'geju'" class="dict-search-hint">在「用神象意」中找到 {{ yongShenResultCount }} 条结果，<a href="#" @click.prevent="dictTab = 'yongshen'">点击切换</a></div>
+              <div v-else-if="searchQuery && hasSearchResults && dictTab === 'yongshen'" class="dict-search-hint">在「奇仪格局」中找到 {{ patternResultCount }} 条结果，<a href="#" @click.prevent="dictTab = 'geju'">点击切换</a></div>
               <div class="dict-tabs">
                 <button class="dict-tab" :class="{ active: dictTab === 'geju' }" @click="dictTab = 'geju'">奇仪格局</button>
                 <button class="dict-tab" :class="{ active: dictTab === 'yongshen' }" @click="dictTab = 'yongshen'">用神象意</button>
@@ -1513,7 +1516,7 @@ function matchesSearch(item: Record<string, any>, fields: string[]): boolean {
 
 // 用神字典搜索过滤版
 const filteredBaMen = computed(() => baMenData.filter(m => matchesSearch(m, ['name', 'wuXing', 'xiangYi', 'yongShen'])))
-const filteredTianGan = computed(() => filteredTianGan.filter(g => matchesSearch(g, ['name', 'wuXing', 'xiangYi', 'yongShen'])))
+const filteredTianGan = computed(() => tianGanData.filter(g => matchesSearch(g, ['name', 'wuXing', 'xiangYi', 'yongShen'])))
 const filteredJiuXing = computed(() => jiuXingData.filter(s => matchesSearch(s, ['name', 'wuXing', 'xiangYi', 'yongShen', 'extra.行业'])))
 const filteredBaShen = computed(() => baShenData.filter(p => matchesSearch(p, ['name', 'wuXing', 'xiangYi', 'yongShen'])))
 const filteredBaGua = computed(() => baGuaData.filter(b => matchesSearch(b, ['name', 'wuXing', 'xiangYi', 'yongShen'])))
@@ -1533,6 +1536,20 @@ const filteredPatternGroups = computed(() => {
     )
   })).filter(group => group.items.length > 0)
 })
+
+// 搜索结果统计
+const yongShenResultCount = computed(() =>
+  filteredBaMen.value.length + filteredTianGan.value.length + filteredJiuXing.value.length +
+  filteredBaShen.value.length + filteredBaGua.value.length + filteredScenarios.value.length +
+  filteredHe.value.length + filteredChangSheng.value.length
+)
+
+const patternResultCount = computed(() =>
+  filteredPatternGroups.value.reduce((sum: number, g: any) => sum + g.items.length, 0)
+)
+
+const hasSearchResults = computed(() => yongShenResultCount.value > 0 || patternResultCount.value > 0)
+
 const oneScreenMode = ref(false); // 一屏显示模式开关
 const selectedGridCell = ref<string | null>(null); // 选中的九宫格单元格
 const ninePalaceRef = ref<HTMLElement | null>(null); // 九宫格容器引用
@@ -4128,6 +4145,29 @@ const addKePanStyles = () => {
 
     .dict-search-clear:hover {
       color: #333;
+    }
+
+    .dict-no-results {
+      padding: 20px;
+      text-align: center;
+      color: #999;
+      font-size: 13px;
+    }
+
+    .dict-search-hint {
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    .dict-search-hint a {
+      color: #a19851;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .dict-search-hint a:hover {
+      text-decoration: underline;
     }
 
     /* 字典子 tab */
