@@ -2558,7 +2558,11 @@ const handleGridCellClick = (event: MouseEvent) => {
           // 符号用神速查
           const riG = paiPanResult.value?.details?.fourPillars?.day ? getRiGan(paiPanResult.value.details.fourPillars.day) : ''
           const shiG = paiPanResult.value?.details?.fourPillars?.hour ? getRiGan(paiPanResult.value.details.fourPillars.hour) : ''
-          palaceSymbolYongShen.value = lookupPalaceYongShen(gongDetail, riG, shiG)
+          // 甲遁映射
+          const dayPillar = paiPanResult.value?.details?.fourPillars?.day || ''
+          const jiaDunMap: Record<string, string> = { '子': '戊', '戌': '己', '申': '庚', '午': '辛', '辰': '壬', '寅': '癸' }
+          const jiaDunYi = dayPillar.startsWith('甲') ? jiaDunMap[dayPillar.substring(1)] || '' : ''
+          palaceSymbolYongShen.value = lookupPalaceYongShen(gongDetail, riG, shiG, jiaDunYi)
         } else {
           selectedPalacePatterns.value = null
           palaceAnalysis.value = null
@@ -2906,7 +2910,7 @@ const gongExtra: Record<string, string> = {
 const fmtGong = (name: string): string => `${name}${gongNumCn[getGongIndex(name)] || ''}${gongExtra[name] || ''}`
 
 // 根据宫格信息查找所有符号的用神
-function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string): { layer: string; name: string; wuXing: string; yongShen: string[]; jiXiong: string; tag: string }[] {
+function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string, jiaDunYi?: string): { layer: string; name: string; wuXing: string; yongShen: string[]; jiXiong: string; tag: string }[] {
   const parts = gongDetail.basicInfo.split(' ')
   const shenStr = parts[0] || ''
   const tianGanStr = (parts[1] || '').replace(/[\s\u3000]/g, '')
@@ -2917,6 +2921,8 @@ function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string):
 
   const getTag = (n: string, layer: string) => {
     if (layer !== '天盘干') return ''
+    // 甲遁于X
+    if (jiaDunYi && n === jiaDunYi) return '甲遁'
     const isRi = riGan && n === riGan
     const isShi = shiGan && n === shiGan
     if (isRi && isShi) return '日干/时干'
@@ -2930,7 +2936,8 @@ function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string):
   // 八神
   if (shenStr) {
     const found = baShenData.find(d => d.name === shenStr)
-    if (found) result.push({ layer: '八神', name: shenStr, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: '' })
+    const tag = jiaDunYi && shenStr === '值符' ? '辅' : ''
+    if (found) result.push({ layer: '八神', name: shenStr, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag })
   }
 
   // 天盘干
