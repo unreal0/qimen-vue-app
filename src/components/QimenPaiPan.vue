@@ -909,6 +909,10 @@
 
             <!-- Tab4: 速查字典 -->
             <div v-show="activeTab === 'tab4'" class="tab-panel">
+              <div class="dict-search-bar">
+                <input type="text" v-model="searchQuery" class="dict-search-input" placeholder="🔍 搜索格局名称、符号、用神场景...">
+                <button v-if="searchQuery" class="dict-search-clear" @click="searchQuery = ''">✕</button>
+              </div>
               <div class="dict-tabs">
                 <button class="dict-tab" :class="{ active: dictTab === 'geju' }" @click="dictTab = 'geju'">奇仪格局</button>
                 <button class="dict-tab" :class="{ active: dictTab === 'yongshen' }" @click="dictTab = 'yongshen'">用神象意</button>
@@ -916,7 +920,7 @@
 
               <div v-show="dictTab === 'geju'">
                 <h4 class="basic-info-title">奇门遁甲81种奇仪格局</h4>
-                <div v-for="(group, gIdx) in patternGroups" :key="gIdx" class="pattern-group">
+                <div v-for="(group, gIdx) in filteredPatternGroups" :key="gIdx" class="pattern-group">
                   <h5 class="pattern-group-title">{{ group.title }}</h5>
                   <table class="pattern-dict-table">
                     <thead>
@@ -948,7 +952,7 @@
                   <table class="ys-dict-table">
                     <thead><tr><th>门</th><th>五行</th><th>象意</th><th>用神场景</th><th>吉凶</th><th>调理</th></tr></thead>
                     <tbody>
-                      <tr v-for="m in baMenData" :key="m.name">
+                      <tr v-for="m in filteredBaMen" :key="m.name">
                         <td class="ys-dict-name">{{ m.name }}</td>
                         <td class="ys-dict-wx">{{ m.wuXing }}</td>
                         <td class="ys-dict-xy">{{ m.xiangYi }}</td>
@@ -966,7 +970,7 @@
                   <table class="ys-dict-table">
                     <thead><tr><th>天干</th><th>五行</th><th>遁甲</th><th>象意</th><th>用神场景</th><th>心法</th></tr></thead>
                     <tbody>
-                      <tr v-for="g in tianGanData" :key="g.name">
+                      <tr v-for="g in filteredTianGan" :key="g.name">
                         <td class="ys-dict-name">{{ g.name }}</td>
                         <td class="ys-dict-wx">{{ g.wuXing }}</td>
                         <td class="ys-dict-xy">{{ g.extra?.遁甲 || '' }}</td>
@@ -984,7 +988,7 @@
                   <table class="ys-dict-table">
                     <thead><tr><th>星</th><th>五行</th><th>象意</th><th>用神场景</th><th>适合行业</th><th>吉凶</th></tr></thead>
                     <tbody>
-                      <tr v-for="s in jiuXingData" :key="s.name">
+                      <tr v-for="s in filteredJiuXing" :key="s.name">
                         <td class="ys-dict-name">{{ s.name }}</td>
                         <td class="ys-dict-wx">{{ s.wuXing }}</td>
                         <td class="ys-dict-xy">{{ s.xiangYi }}</td>
@@ -1002,7 +1006,7 @@
                   <table class="ys-dict-table">
                     <thead><tr><th>神</th><th>五行</th><th>象意</th><th>用神场景</th><th>吉凶</th><th>心法</th></tr></thead>
                     <tbody>
-                      <tr v-for="p in baShenData" :key="p.name">
+                      <tr v-for="p in filteredBaShen" :key="p.name">
                         <td class="ys-dict-name">{{ p.name }}</td>
                         <td class="ys-dict-wx">{{ p.wuXing }}</td>
                         <td class="ys-dict-xy">{{ p.xiangYi }}</td>
@@ -1020,7 +1024,7 @@
                   <table class="ys-dict-table">
                     <thead><tr><th>卦</th><th>五行</th><th>方位</th><th>九宫数</th><th>人物</th><th>身体</th><th>人事</th><th>核心属性</th></tr></thead>
                     <tbody>
-                      <tr v-for="b in baGuaData" :key="b.name">
+                      <tr v-for="b in filteredBaGua" :key="b.name">
                         <td class="ys-dict-name">{{ b.name }}</td>
                         <td class="ys-dict-wx">{{ b.wuXing }}</td>
                         <td>{{ b.extra?.方位 || '' }}</td>
@@ -1040,7 +1044,7 @@
                   <table class="ys-dict-table">
                     <thead><tr><th>领域</th><th>核心宫位</th><th>核心符号</th><th>关键判断</th><th>调理方法</th></tr></thead>
                     <tbody>
-                      <tr v-for="(sc, idx) in yongShenScenarios" :key="idx">
+                      <tr v-for="(sc, idx) in filteredScenarios" :key="idx">
                         <td class="ys-dict-name">{{ sc.domain }}</td>
                         <td class="ys-dict-xy">{{ sc.palace }}</td>
                         <td class="ys-dict-ys">{{ sc.symbols }}</td>
@@ -1057,7 +1061,7 @@
                   <table class="ys-dict-table ys-dict-narrow">
                     <thead><tr><th>合</th><th>化气</th><th>名称</th><th>人事象意</th></tr></thead>
                     <tbody>
-                      <tr v-for="h in tianGanHeData" :key="h.he">
+                      <tr v-for="h in filteredHe" :key="h.he">
                         <td class="ys-dict-name">{{ h.he }}</td>
                         <td class="ys-dict-wx">{{ h.hua }}</td>
                         <td>{{ h.name }}</td>
@@ -1073,7 +1077,7 @@
                   <table class="ys-dict-table ys-dict-narrow">
                     <thead><tr><th>状态</th><th>力量</th><th>阶段</th><th>应用</th></tr></thead>
                     <tbody>
-                      <tr v-for="cs in changShengData" :key="cs.state">
+                      <tr v-for="cs in filteredChangSheng" :key="cs.state">
                         <td class="ys-dict-name">{{ cs.state }}</td>
                         <td class="ys-dict-wx">{{ cs.strength }}</td>
                         <td>{{ cs.meaning }}</td>
@@ -1499,6 +1503,36 @@ const showCopyOptions = ref(false) // 多选面板展开/收起
 // Tab切换相关
 const activeTab = ref('tab1'); // 默认显示Tab1
 const dictTab = ref('geju'); // Tab4 子 tab
+const searchQuery = ref('')
+
+function matchesSearch(item: Record<string, any>, fields: string[]): boolean {
+  if (!searchQuery.value) return true
+  const q = searchQuery.value.toLowerCase()
+  return fields.some(f => String(item[f] || item.extra?.[f] || '').toLowerCase().includes(q))
+}
+
+// 用神字典搜索过滤版
+const filteredBaMen = computed(() => baMenData.filter(m => matchesSearch(m, ['name', 'wuXing', 'xiangYi', 'yongShen'])))
+const filteredTianGan = computed(() => filteredTianGan.filter(g => matchesSearch(g, ['name', 'wuXing', 'xiangYi', 'yongShen'])))
+const filteredJiuXing = computed(() => jiuXingData.filter(s => matchesSearch(s, ['name', 'wuXing', 'xiangYi', 'yongShen', 'extra.行业'])))
+const filteredBaShen = computed(() => baShenData.filter(p => matchesSearch(p, ['name', 'wuXing', 'xiangYi', 'yongShen'])))
+const filteredBaGua = computed(() => baGuaData.filter(b => matchesSearch(b, ['name', 'wuXing', 'xiangYi', 'yongShen'])))
+const filteredScenarios = computed(() => yongShenScenarios.filter(s => matchesSearch(s, ['domain', 'palace', 'symbols', 'judgment', 'tiaoLi'])))
+const filteredHe = computed(() => tianGanHeData.filter(h => matchesSearch(h, ['he', 'hua', 'name', 'meaning'])))
+const filteredChangSheng = computed(() => changShengData.filter(c => matchesSearch(c, ['state', 'strength', 'meaning', 'application'])))
+const filteredPatternGroups = computed(() => {
+  if (!searchQuery.value) return patternGroups.value
+  const q = searchQuery.value.toLowerCase()
+  return patternGroups.value.map(group => ({
+    ...group,
+    items: group.items.filter((item: any) =>
+      item.comb.toLowerCase().includes(q) ||
+      item.pattern.name.toLowerCase().includes(q) ||
+      item.pattern.level.toLowerCase().includes(q) ||
+      item.pattern.meaning.toLowerCase().includes(q)
+    )
+  })).filter(group => group.items.length > 0)
+})
 const oneScreenMode = ref(false); // 一屏显示模式开关
 const selectedGridCell = ref<string | null>(null); // 选中的九宫格单元格
 const ninePalaceRef = ref<HTMLElement | null>(null); // 九宫格容器引用
@@ -4058,6 +4092,42 @@ const addKePanStyles = () => {
 
     .pattern-dict-table tbody tr:nth-child(even) {
       background-color: #faf8f5;
+    }
+
+    /* 字典搜索栏 */
+    .dict-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .dict-search-input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #e0d5c5;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fefcf3;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .dict-search-input:focus {
+      border-color: #a19851;
+    }
+
+    .dict-search-clear {
+      padding: 4px 10px;
+      border: none;
+      background: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .dict-search-clear:hover {
+      color: #333;
     }
 
     /* 字典子 tab */
