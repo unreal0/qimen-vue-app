@@ -5565,6 +5565,7 @@ h2 {
 .tab-content {
   padding: 15px;
   min-height: 300px;
+  background-color: #fefcf3;
 }
 
 .tab-panel {
