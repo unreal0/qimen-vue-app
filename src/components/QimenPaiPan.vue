@@ -546,11 +546,9 @@
                   <div class="ys-compact-grid">
                     <div v-for="(item, idx) in palaceSymbolYongShen" :key="idx" class="ys-compact-item">
                       <span class="ysc-layer">{{ item.layer }}</span>
-                      <span class="ysc-name">{{ item.name }}</span>
+                      <span class="ysc-name">{{ item.name }}<span v-if="item.tag" class="ysc-tag-inline">[{{ item.tag }}]</span></span>
                       <span class="ysc-wx" :style="{color:elementColorMap[item.wuXing as keyof typeof elementColorMap]||'#333'}">{{ item.wuXing }}</span>
                       <span class="ysc-ys">{{ item.yongShen.join('、') }}</span>
-                      <span v-if="item.tag" class="ysc-tag">{{ item.tag }}</span>
-                      <span v-if="item.jiXiong" class="ysc-jx" :class="item.jiXiong.includes('吉')||item.jiXiong.includes('大吉')?'jx-ji':item.jiXiong.includes('凶')||item.jiXiong.includes('大凶')?'jx-xiong':'jx-ping'">{{ item.jiXiong }}</span>
                     </div>
                   </div>
                 </div>
@@ -2918,8 +2916,8 @@ function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string):
   const anganStr = (gongDetail.anganInfo || '').replace(/暗干[：:]\s*/, '')
 
   const getTag = (n: string) => {
-    if (riGan && n === riGan) return '日干·我'
-    if (shiGan && n === shiGan) return '时干·事'
+    if (riGan && n === riGan) return '日干'
+    if (shiGan && n === shiGan) return '时干'
     return ''
   }
 
@@ -4822,14 +4820,11 @@ const addKePanStyles = () => {
       white-space: nowrap;
     }
 
-    .ysc-tag {
+    .ysc-tag-inline {
       font-size: 10px;
-      padding: 0 8px;
-      border-radius: 3px;
-      background: #e3f2fd;
       color: #1565c0;
       font-weight: 600;
-      white-space: nowrap;
+      margin-left: 2px;
     }
 
     .jx-ji { background: #e8f5e9; color: #2e7d32; }
