@@ -550,6 +550,64 @@
                 </div>
               </div>
 
+              <!-- 用神象意研判 -->
+              <div v-if="yongShenAnalysis" class="yong-shen-panel">
+                <div class="ys-header">
+                  <h4>📍 {{ fmtGong(yongShenAnalysis.palaceName) }} 用神象意研判</h4>
+                </div>
+
+                <div class="ys-section">
+                  <div class="ys-subtitle">宫位底色</div>
+                  <div class="ys-bagua">{{ yongShenAnalysis.palaceName }}（{{ yongShenAnalysis.palaceElement }}）— {{ yongShenAnalysis.palaceBagua }}</div>
+                </div>
+
+                <div class="ys-section">
+                  <div class="ys-subtitle">四害排查</div>
+                  <div class="ys-sihai-tags">
+                    <span v-if="yongShenAnalysis.siHai.kongWang" class="ys-tag ys-tag-kong">空亡</span>
+                    <span v-if="yongShenAnalysis.siHai.menPo" class="ys-tag ys-tag-menpo">门破</span>
+                    <span v-for="jx in yongShenAnalysis.siHai.jiXing" :key="'jx'+jx" class="ys-tag ys-tag-jixing">{{ jx }}</span>
+                    <span v-for="rm in yongShenAnalysis.siHai.ruMu" :key="'rm'+rm" class="ys-tag ys-tag-rumu">{{ rm }}</span>
+                    <span v-if="!yongShenAnalysis.siHai.kongWang && !yongShenAnalysis.siHai.menPo && yongShenAnalysis.siHai.jiXing.length === 0 && yongShenAnalysis.siHai.ruMu.length === 0" class="ys-tag ys-tag-clean">无四害</span>
+                  </div>
+                </div>
+
+                <div class="ys-section">
+                  <div class="ys-subtitle">门→仪→奇→星→神 五层次第</div>
+                  <div v-for="(layer, idx) in yongShenAnalysis.fiveLayerJudgment" :key="idx" class="ys-layer">
+                    <div class="ys-layer-header">
+                      <span class="ys-layer-num">{{ idx + 1 }}</span>
+                      <span class="ys-layer-name">{{ layer.layerCN }}</span>
+                      <span class="ys-layer-symbol">{{ layer.symbol }}</span>
+                    </div>
+                    <div class="ys-layer-judgment">{{ layer.judgment }}</div>
+                    <div class="ys-layer-detail">{{ layer.detail }}</div>
+                  </div>
+                </div>
+
+                <div class="ys-section" v-if="yongShenAnalysis.scenarios.length > 0">
+                  <div class="ys-subtitle">多场景判断推理</div>
+                  <div v-for="(sc, idx) in yongShenAnalysis.scenarios" :key="idx" class="ys-scenario">
+                    <div class="ys-scenario-title">{{ sc.scenario }}</div>
+                    <div class="ys-scenario-judgment">{{ sc.judgment }}</div>
+                    <div v-for="(kp, ki) in sc.keyPoints" :key="ki" class="ys-keypoint">{{ kp }}</div>
+                  </div>
+                </div>
+
+                <div class="ys-section">
+                  <div class="ys-subtitle">调理建议</div>
+                  <div class="ys-tiaoli-level">
+                    优先级：<span :class="yongShenAnalysis.tiaoLiAdvice.level === '佳' ? 'ys-level-good' : yongShenAnalysis.tiaoLiAdvice.level === '中' ? 'ys-level-mid' : 'ys-level-bad'">{{ yongShenAnalysis.tiaoLiAdvice.level }}</span>
+                  </div>
+                  <div v-for="(advice, idx) in yongShenAnalysis.tiaoLiAdvice.advice" :key="idx" class="ys-advice">{{ advice }}</div>
+                </div>
+
+                <div class="ys-section">
+                  <div class="ys-subtitle">研判流程</div>
+                  <div class="ys-reasoning" style="white-space:pre-line">{{ yongShenAnalysis.reasoningProcess }}</div>
+                </div>
+              </div>
+
               <!-- 各宫信息（一屏模式下显示在九宫格下方） -->
               <!-- <div v-if="oneScreenMode && paiPanResult && paiPanResult.details?.gongDetails">
                 <h4>各宫信息</h4>
@@ -976,6 +1034,7 @@ import { lookupPattern, type QiYiPattern, QI_YI_PATTERNS } from '@/utils/qimenPa
 import { analyzePalace, type PalaceAnalysis, elementColorMap } from '@/utils/palaceStateAnalyzer';
 import { getTrueSolarTimeDetail } from 'true-solar-time';
 import { calculateDaYun, getLiuNian, ganZhiToIndex, getYearGan, getRiGan, getDirection, calculateQiYunAge, type DaYunInfo, type LiuNianInfo } from '@/utils/dayunAlgorithm';
+import { analyzePalaceYongShen, type YongShenAnalysis } from '@/utils/qimenYongShenAnalyzer';
 
 // 当前时间
 const now = new Date();
@@ -1299,6 +1358,7 @@ const kePanPalaceRelations = ref<{woKe: string[]; keWo: string[]; woSheng: strin
 const kePanPalacePatterns = ref<{ tianGan: string; diGan: string; pattern: QiYiPattern }[] | null>(null);
 const kePanAnalysis = ref<PalaceAnalysis | null>(null);
 const palaceAnalysis = ref<PalaceAnalysis | null>(null);
+const yongShenAnalysis = ref<YongShenAnalysis | null>(null);
 const activeSanHeJu = ref(-1)
 const gridSize = reactive({ w: 0, h: 0 })
 interface SanHeLine { x1: number; y1: number; x2: number; y2: number; color: string }
@@ -1849,6 +1909,7 @@ const handleGridCellClick = (event: MouseEvent) => {
       palaceRelations.value = null;
       selectedPalacePatterns.value = null;
       palaceAnalysis.value = null;
+      yongShenAnalysis.value = null;
     } else {
       // 未选中或选中其他宫，先移除其他所有选中状态
       const allCells = ninePalaceRef.value?.querySelectorAll('td[data-gong]');
@@ -1964,6 +2025,14 @@ const handleGridCellClick = (event: MouseEvent) => {
               }
             }
           }
+
+          // 用神象意研判
+          yongShenAnalysis.value = analyzePalaceYongShen(
+            palaceName,
+            gongDetail.basicInfo,
+            gongDetail,
+            palaceAnalysis.value?.moonElement || ''
+          )
         } else {
           selectedPalacePatterns.value = null
           palaceAnalysis.value = null
@@ -5992,6 +6061,180 @@ h2 {
 .popup-title {
   font-weight: bold;
   font-size: 16px;
+}
+
+/* 用神象意研判面板 */
+.yong-shen-panel {
+  margin-top: 20px;
+  padding: 16px;
+  background-color: #faf8f0;
+  border: 1px solid #e8dcc8;
+  border-radius: 8px;
+}
+
+.ys-header h4 {
+  margin: 0 0 12px 0;
+  color: #8a7f46;
+  font-size: 15px;
+}
+
+.ys-section {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #ede6d6;
+}
+
+.ys-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.ys-subtitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8a7f46;
+  margin-bottom: 8px;
+}
+
+.ys-bagua {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.ys-sihai-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ys-tag {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ys-tag-kong { background: #fce4ec; color: #c62828; }
+.ys-tag-menpo { background: #fff3e0; color: #e65100; }
+.ys-tag-jixing { background: #f3e5f5; color: #7b1fa2; }
+.ys-tag-rumu { background: #fff8e1; color: #f57f17; }
+.ys-tag-clean { background: #e8f5e9; color: #2e7d32; }
+
+.ys-layer {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: #fff;
+  border: 1px solid #ede6d6;
+  border-radius: 6px;
+  border-left: 3px solid #c8a96e;
+}
+
+.ys-layer-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ys-layer-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #c8a96e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ys-layer-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: #333;
+}
+
+.ys-layer-symbol {
+  font-size: 13px;
+  font-weight: 700;
+  color: #8a7f46;
+  margin-left: auto;
+}
+
+.ys-layer-judgment {
+  font-size: 13px;
+  color: #333;
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+.ys-layer-detail {
+  font-size: 12px;
+  color: #777;
+  line-height: 1.4;
+}
+
+.ys-scenario {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: #fff;
+  border: 1px solid #ede6d6;
+  border-radius: 6px;
+}
+
+.ys-scenario-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: #5d4037;
+  margin-bottom: 4px;
+}
+
+.ys-scenario-judgment {
+  font-size: 13px;
+  color: #333;
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+.ys-keypoint {
+  font-size: 12px;
+  color: #666;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid #e0d8c0;
+  margin-bottom: 2px;
+}
+
+.ys-tiaoli-level {
+  font-size: 13px;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+.ys-level-good { color: #2e7d32; font-weight: 600; }
+.ys-level-mid { color: #e65100; font-weight: 600; }
+.ys-level-bad { color: #c62828; font-weight: 600; }
+
+.ys-advice {
+  font-size: 13px;
+  color: #444;
+  line-height: 1.5;
+  padding: 6px 10px;
+  margin-bottom: 4px;
+  background: #fff;
+  border-radius: 4px;
+  border-left: 3px solid #c8a96e;
+}
+
+.ys-reasoning {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.7;
+  padding: 10px;
+  background: #fff;
+  border-radius: 6px;
 }
 
 /* 时间流面板 */

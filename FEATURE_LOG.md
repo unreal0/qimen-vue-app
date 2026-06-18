@@ -39,3 +39,23 @@
 - **功能**: 刻盘九宫格鼠标点击显示五行生克颜色+奇仪格局卡片
 - **文件**: `src/utils/qimenKePanAlgorithm.ts`, `src/components/QimenPaiPan.vue`
 - **提交**: feat(components): 刻盘宫格点击五行生克与奇仪格局
+
+## 2026-06-17
+- **功能**: 真太阳时城市默认选沈阳
+- **文件**: `src/components/QimenPaiPan.vue`
+- **提交**: feat(components): 真太阳时城市默认选沈阳
+
+## 2026-06-17
+- **功能**: 时盘/刻盘基础信息日期后显示太阳时时间
+- **文件**: `src/components/QimenPaiPan.vue`
+- **提交**: feat(components): 时盘/刻盘基础信息日期后显示太阳时时间
+
+## 2026-06-17
+- **功能**: 设置页增加 AI 配置 tab
+- **文件**: `src/components/SettingsPage.vue`
+- **提交**: feat(components): 设置页增加 AI 配置 tab
+
+## 2026-06-17
+- **功能**: 时盘日期显示改为原始时间+太阳时偏差标注(太阳时+10分)格式
+- **文件**: `src/components/QimenPaiPan.vue`
+- **提交**: fix(components): 时盘日期显示改为原始时间+太阳时偏差标注
