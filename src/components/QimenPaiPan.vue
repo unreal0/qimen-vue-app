@@ -541,12 +541,6 @@
                     <span v-if="paiPanResult?.details?.doorLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.doorLocation" class="special-tag tag-zhishi">值使</span>
                   </div>
                 </div>
-                <div class="analysis-section" v-if="yongShenAnalysis && yongShenAnalysis.tiaoLiAdvice.advice.length > 0 && yongShenAnalysis.tiaoLiAdvice.advice[0]">
-                  <div class="analysis-subtitle">布局化解建议</div>
-                  <div class="buJu-advice-list">
-                    <div v-for="(adv, idx) in yongShenAnalysis.tiaoLiAdvice.advice" :key="idx" class="buJu-advice-item">{{ adv }}</div>
-                  </div>
-                </div>
                 <div class="rel-columns">
                   <div class="analysis-section">
                     <div class="analysis-subtitle">宫内生克关系</div>
@@ -4706,23 +4700,6 @@ const addKePanStyles = () => {
       margin-bottom: 4px;
       border-bottom: 1px solid #e8e0d0;
       padding-bottom: 2px;
-    }
-
-    .buJu-advice-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 4px;
-    }
-
-    .buJu-advice-item {
-      font-size: 12px;
-      color: #444;
-      line-height: 1.5;
-      padding: 5px 8px;
-      background: #fff;
-      border-radius: 4px;
-      border-left: 3px solid #8b4513;
     }
 
     .symbol-grid {
