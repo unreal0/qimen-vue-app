@@ -550,10 +550,12 @@
                 <div class="rel-columns">
                   <div class="analysis-section">
                     <div class="analysis-subtitle">宫内生克关系</div>
-                    <div v-for="(rel, idx) in palaceAnalysis.relationships" :key="idx" class="rel-item-v">
-                      <div class="rel-type">{{ rel.type }}</div>
-                      <div class="rel-arrow-line" v-html="highlightElement(rel.description, palaceAnalysis.moonElement)"></div>
-                      <div class="rel-result-line" v-if="rel.result && rel.result !== '比和'">{{ getRelWithStrength(rel.result, palaceAnalysis.symbols) }}</div>
+                    <div v-for="(rel, idx) in palaceAnalysis.relationships" :key="idx" class="rel-item">
+                      <span class="rel-type">{{ rel.type }}</span>
+                      <span class="rel-body">
+                        <span class="rel-desc" v-html="highlightElement(rel.description, palaceAnalysis.moonElement)"></span>
+                        <span class="rel-result-nobg" v-if="rel.result && rel.result !== '比和'">{{ getRelWithStrength(rel.result, palaceAnalysis.symbols) }}</span>
+                      </span>
                     </div>
                   </div>
                   <div class="analysis-section" v-if="palaceAnalysis.riGanRelations.length > 0">
@@ -884,10 +886,12 @@
                 <div class="rel-columns">
                   <div class="analysis-section">
                     <div class="analysis-subtitle">宫内生克关系</div>
-                    <div v-for="(rel, idx) in kePanAnalysis.relationships" :key="idx" class="rel-item-v">
-                      <div class="rel-type">{{ rel.type }}</div>
-                      <div class="rel-arrow-line" v-html="highlightElement(rel.description, kePanAnalysis.moonElement)"></div>
-                      <div class="rel-result-line" v-if="rel.result && rel.result !== '比和'">{{ getRelWithStrength(rel.result, kePanAnalysis.symbols) }}</div>
+                    <div v-for="(rel, idx) in kePanAnalysis.relationships" :key="idx" class="rel-item">
+                      <span class="rel-type">{{ rel.type }}</span>
+                      <span class="rel-body">
+                        <span class="rel-desc" v-html="highlightElement(rel.description, kePanAnalysis.moonElement)"></span>
+                        <span class="rel-result-nobg" v-if="rel.result && rel.result !== '比和'">{{ getRelWithStrength(rel.result, kePanAnalysis.symbols) }}</span>
+                      </span>
                     </div>
                   </div>
                   <div class="analysis-section" v-if="kePanAnalysis.riGanRelations.length > 0">
@@ -4805,22 +4809,11 @@ const addKePanStyles = () => {
       white-space: nowrap;
     }
 
-    .rel-item-v {
-      padding: 3px 0;
-      border-bottom: 1px dotted #f0ece4;
-      font-size: 11px;
-    }
-
-    .rel-arrow-line {
-      font-size: 12px;
-      color: #333;
-      padding-left: 10px;
-    }
-
-    .rel-result-line {
-      font-size: 11px;
+    .rel-result-nobg {
       font-weight: 600;
-      padding: 1px 0 1px 10px;
+      font-size: 11px;
+      color: #a08050;
+      margin-left: 6px;
     }
     .stacked-hint { color: #888; font-size: 10px; font-weight: normal; margin-left: 6px; }
 
