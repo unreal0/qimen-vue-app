@@ -541,6 +541,18 @@
                     <span v-if="paiPanResult?.details?.doorLocation && getGongIndex(palaceAnalysis.palaceName) === paiPanResult.details.doorLocation" class="special-tag tag-zhishi">值使</span>
                   </div>
                 </div>
+                <div class="analysis-section" v-if="palaceSymbolYongShen && palaceSymbolYongShen.length > 0">
+                  <div class="analysis-subtitle">本宫符号用神</div>
+                  <div class="ys-compact-grid">
+                    <div v-for="(item, idx) in palaceSymbolYongShen" :key="idx" class="ys-compact-item">
+                      <span class="ysc-layer">{{ item.layer }}</span>
+                      <span class="ysc-name">{{ item.name }}</span>
+                      <span class="ysc-wx" :style="{color:elementColorMap[item.wuXing as keyof typeof elementColorMap]||'#333'}">{{ item.wuXing }}</span>
+                      <span class="ysc-ys">{{ item.yongShen.join('、') }}</span>
+                      <span v-if="item.jiXiong" class="ysc-jx" :class="item.jiXiong.includes('吉')||item.jiXiong.includes('大吉')?'jx-ji':item.jiXiong.includes('凶')||item.jiXiong.includes('大凶')?'jx-xiong':'jx-ping'">{{ item.jiXiong }}</span>
+                    </div>
+                  </div>
+                </div>
                 <div class="rel-columns">
                   <div class="analysis-section">
                     <div class="analysis-subtitle">宫内生克关系</div>
@@ -1867,6 +1879,7 @@ const kePanPalacePatterns = ref<{ tianGan: string; diGan: string; pattern: QiYiP
 const kePanAnalysis = ref<PalaceAnalysis | null>(null);
 const palaceAnalysis = ref<PalaceAnalysis | null>(null);
 const yongShenAnalysis = ref<YongShenAnalysis | null>(null);
+const palaceSymbolYongShen = ref<{ layer: string; name: string; wuXing: string; yongShen: string[]; jiXiong: string }[] | null>(null);
 const activeSanHeJu = ref(-1)
 const gridSize = reactive({ w: 0, h: 0 })
 interface SanHeLine { x1: number; y1: number; x2: number; y2: number; color: string }
@@ -2418,6 +2431,7 @@ const handleGridCellClick = (event: MouseEvent) => {
       selectedPalacePatterns.value = null;
       palaceAnalysis.value = null;
       yongShenAnalysis.value = null;
+      palaceSymbolYongShen.value = null;
     } else {
       // 未选中或选中其他宫，先移除其他所有选中状态
       const allCells = ninePalaceRef.value?.querySelectorAll('td[data-gong]');
@@ -2541,9 +2555,14 @@ const handleGridCellClick = (event: MouseEvent) => {
             gongDetail,
             palaceAnalysis.value?.moonElement || ''
           )
+
+          // 符号用神速查
+          palaceSymbolYongShen.value = lookupPalaceYongShen(gongDetail)
         } else {
           selectedPalacePatterns.value = null
           palaceAnalysis.value = null
+          yongShenAnalysis.value = null
+          palaceSymbolYongShen.value = null
         }
       }
     }
@@ -2884,6 +2903,63 @@ const gongExtra: Record<string, string> = {
   '离宫': '[乾1][火2.7]',
 }
 const fmtGong = (name: string): string => `${name}${gongNumCn[getGongIndex(name)] || ''}${gongExtra[name] || ''}`
+
+// 根据宫格信息查找所有符号的用神
+function lookupPalaceYongShen(gongDetail: any): { layer: string; name: string; wuXing: string; yongShen: string[]; jiXiong: string }[] {
+  const parts = gongDetail.basicInfo.split(' ')
+  const shenStr = parts[0] || ''
+  const tianGanStr = (parts[1] || '').replace(/[\s\u3000]/g, '')
+  const xingStr = parts[2] || ''
+  const diGanStr = (parts[3] || '').replace(/[\s\u3000]/g, '')
+  const menStr = parts[4] || ''
+  const anganStr = (gongDetail.anganInfo || '').replace(/暗干[：:]\s*/, '')
+
+  const result: { layer: string; name: string; wuXing: string; yongShen: string[]; jiXiong: string }[] = []
+
+  // 八神
+  if (shenStr) {
+    const found = baShenData.find(d => d.name === shenStr)
+    if (found) result.push({ layer: '八神', name: shenStr, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '' })
+  }
+
+  // 天盘干
+  const tianGans = tianGanStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
+  for (const tg of tianGans) {
+    const found = tianGanData.find(d => d.name.startsWith(tg + '（') || d.name === tg)
+    if (found) result.push({ layer: '天盘干', name: tg, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '' })
+  }
+
+  // 九星
+  if (xingStr && xingStr !== 'undefined') {
+    const found = jiuXingData.find(d => d.name === xingStr)
+    if (found) result.push({ layer: '九星', name: xingStr, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '' })
+  }
+
+  // 地盘干
+  const diGans = diGanStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
+  for (const dg of diGans) {
+    const found = tianGanData.find(d => d.name.startsWith(dg + '（') || d.name === dg)
+    if (found) result.push({ layer: '地盘干', name: dg, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '' })
+  }
+
+  // 八门
+  const menClean = menStr.replace(/\[.*?\]/g, '').trim()
+  if (menClean) {
+    const found = baMenData.find(d => d.name === menClean)
+    if (found) result.push({ layer: '八门', name: menClean, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '' })
+  }
+
+  // 暗干
+  if (anganStr) {
+    const anGans = anganStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
+    for (const ag of anGans) {
+      const found = tianGanData.find(d => d.name.startsWith(ag + '（') || d.name === ag)
+      if (found) result.push({ layer: '暗干', name: ag, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '' })
+    }
+  }
+
+  return result
+}
 
 const GAN_COLOR: Record<string, string> = {
   '甲': '#009900','乙': '#009900','丙': '#cc0000','丁': '#cc0000',
@@ -4681,6 +4757,65 @@ const addKePanStyles = () => {
     .analysis-section {
       margin-top: 8px;
     }
+
+    /* 本宫符号用神紧凑排版 */
+    .ys-compact-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 4px;
+    }
+
+    .ys-compact-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 6px;
+      font-size: 12px;
+      line-height: 1.5;
+      background: #fff;
+      border-radius: 3px;
+      border-left: 3px solid #e0d5c5;
+    }
+
+    .ysc-layer {
+      min-width: 44px;
+      font-size: 10px;
+      color: #999;
+      flex-shrink: 0;
+    }
+
+    .ysc-name {
+      font-weight: 700;
+      color: #333;
+      min-width: 28px;
+    }
+
+    .ysc-wx {
+      font-weight: 600;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    .ysc-ys {
+      flex: 1;
+      font-size: 11px;
+      color: #555;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ysc-jx {
+      font-size: 10px;
+      padding: 0 6px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .jx-ji { background: #e8f5e9; color: #2e7d32; }
+    .jx-xiong { background: #fce4ec; color: #c62828; }
+    .jx-ping { background: #fff8e1; color: #e65100; }
 
     .rel-columns {
       display: grid;
