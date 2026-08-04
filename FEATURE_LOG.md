@@ -84,3 +84,8 @@
 - **功能**: README 增加界面预览截图
 - **文件**: `README.md`, `qimen1.PNG`, `qimen2.PNG`
 - **提交**: docs: README 增加界面预览截图
+
+## 2026-08-04
+- **功能**: AI 配置密钥支持环境变量与后端兜底获取（localStorage 优先，环境变量/后端为备份；.env 已忽略提交）
+- **文件**: `src/utils/aiConfigResolver.ts`, `src/components/AiAnalysisPage.vue`, `src/components/SettingsPage.vue`, `.env.example`, `.gitignore`
+- **提交**: feat(utils): AI 配置密钥支持环境变量与后端兜底获取
