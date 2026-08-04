@@ -59,3 +59,18 @@
 - **功能**: 时盘日期显示改为原始时间+太阳时偏差标注(太阳时+10分)格式
 - **文件**: `src/components/QimenPaiPan.vue`
 - **提交**: fix(components): 时盘日期显示改为原始时间+太阳时偏差标注
+
+## 2026-08-04
+- **功能**: 多派奇门引擎与六家聚合分析工具（张志春/么学声/王凤麟/童坤元四派引擎 + 评分系统 + 大运算法 + 王凤麟知识库）
+- **文件**: `src/utils/*.ts`, `src/utils/knowledge/wangFenglin/`
+- **提交**: feat(utils): 多派奇门引擎与六家聚合分析工具
+
+## 2026-08-04
+- **功能**: 新增双法切换/场景选择/评分面板组件，更新排盘/分析/设置页
+- **文件**: `src/components/DualMethodToggle.vue`, `ScenarioSelector.vue`, `ScorePanel.vue`, `ScoringHelpPanel.vue`, `QimenPaiPan.vue`, `AiAnalysisPage.vue`, `SettingsPage.vue`
+- **提交**: feat(components): 新增双法切换/场景选择/评分面板组件
+
+## 2026-08-04
+- **功能**: 新增奇门知识库文档与 VitePress wiki、试炼需求说明书系列
+- **文件**: `docs/`, `wiki/`, `试炼需求说明书*.md`, `阴盘奇门算法.js`
+- **提交**: docs: 新增奇门知识库文档与 VitePress wiki
