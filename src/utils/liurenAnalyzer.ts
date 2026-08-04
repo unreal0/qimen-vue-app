@@ -129,7 +129,7 @@ function analyzeSiKeDetail(siKeLines: string[]): { content: string; score: numbe
   for (const line of siKeLines) {
     const parts = line.split(':')
     if (parts.length < 2) continue
-    const label = parts[0]
+    const label = parts[0] ?? ''
     const data = parts.slice(1).join(':').trim()
     const gans = data.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
     const zhis = data.split('').filter(c => '子丑寅卯辰巳午未申酉戌亥'.includes(c))
@@ -159,7 +159,7 @@ function analyzeSanChuanDetail(scLines: string[], riGan: string): { content: str
   for (const line of scLines) {
     const parts = line.split(':')
     if (parts.length < 2) continue
-    const label = parts[0]
+    const label = parts[0] ?? ''
     const data = parts.slice(1).join(':').trim()
     const chars = data.split('').filter(c => !'○◎　 '.includes(c))
     const wxs = chars.map(c => getWx(c)).filter(Boolean)
