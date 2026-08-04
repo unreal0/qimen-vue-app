@@ -79,3 +79,8 @@
 - **功能**: 重写 README 完善项目介绍与安装运行说明
 - **文件**: `README.md`
 - **提交**: docs: 重写 README 完善项目介绍与安装运行说明
+
+## 2026-08-04
+- **功能**: README 增加界面预览截图
+- **文件**: `README.md`, `qimen1.PNG`, `qimen2.PNG`
+- **提交**: docs: README 增加界面预览截图
