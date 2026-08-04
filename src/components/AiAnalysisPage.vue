@@ -112,6 +112,7 @@ import { analyzeSingle, sixFamilyJointAnalysis } from '../utils/sixFamilyAggrega
 import { wangFenglinSixFamilyAdapter } from '../utils/wangFenglinAdapter'
 import { liurenSixFamilyAdapter } from '../utils/liurenAdapter'
 import { SCENARIOS } from '../utils/scenarioConfig'
+import { resolveActiveApiKey } from '../utils/aiConfigResolver'
 import type { SixFamilyInput, SixFamilyResult } from '../utils/analysisTypes'
 
 const router = useRouter()
@@ -221,7 +222,7 @@ async function sendMessage() {
     const modelKey = aiCfg.model || 'deepseek-v4-flash'
     const customModels = aiCfg.customModels || []
     let apiUrl = 'https://api.deepseek.com/v1'
-    let apiKey = aiCfg.deepseekApiKey || ''
+    let apiKey = await resolveActiveApiKey(modelKey, aiCfg)
     let modelId = 'DeepSeek-V4-Flash'
     if (modelKey.startsWith('custom_')) {
       const cm = customModels.find((c: any) => c.key === modelKey)

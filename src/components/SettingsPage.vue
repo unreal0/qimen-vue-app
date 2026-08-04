@@ -210,6 +210,7 @@
 <script setup lang="ts">
 import { reactive, ref, computed, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { resolveActiveApiKey } from '../utils/aiConfigResolver';
 
 const router = useRouter();
 const activeTab = ref('paiPan');
@@ -454,12 +455,8 @@ const resetToDefaults = () => {
   settings.showTimeFlow = true;
 };
 
-const getActiveApiKey = () => {
-  if (aiConfig.model.startsWith('custom_')) {
-    const m = aiConfig.customModels.find(c => c.key === aiConfig.model)
-    return m ? m.apiKey : ''
-  }
-  return aiConfig.deepseekApiKey
+const getActiveApiKey = async (): Promise<string> => {
+  return resolveActiveApiKey(aiConfig.model, aiConfig)
 }
 
 const getActiveModelId = () => {
@@ -479,7 +476,7 @@ const getApiUrl = () => {
 }
 
 const testAiConnection = async () => {
-  const apiKey = getActiveApiKey()
+  const apiKey = await getActiveApiKey()
   if (!apiKey) {
     testResult.value = { ok: false, msg: '请先填写 API Key' };
     return;
