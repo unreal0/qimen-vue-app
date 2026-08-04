@@ -38,6 +38,25 @@
 
     <!-- Input -->
     <div class="ai-input-area">
+      <!-- 场景多选：移到分析附近 -->
+      <div class="scenario-multi-select">
+        <span class="scenario-multi-label">📌 测项</span>
+        <label
+          v-for="sc in scenarioOptions"
+          :key="sc.id"
+          class="scenario-multi-chip"
+          :class="{ active: selectedScenarios.includes(sc.id) }"
+        >
+          <input
+            type="checkbox"
+            :value="sc.id"
+            v-model="selectedScenarios"
+            class="sr-only"
+          />
+          <span>{{ sc.icon }}</span>
+          <span>{{ sc.label }}</span>
+        </label>
+      </div>
       <div class="quick-questions">
         <span class="qq-label">快捷:</span>
         <button v-for="qq in quickQuestions" :key="qq" class="qq-btn" @click="appendQuestion(qq)" :disabled="sending">{{ qq }}</button>
@@ -89,6 +108,11 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
+import { analyzeSingle, sixFamilyJointAnalysis } from '../utils/sixFamilyAggregator'
+import { wangFenglinSixFamilyAdapter } from '../utils/wangFenglinAdapter'
+import { liurenSixFamilyAdapter } from '../utils/liurenAdapter'
+import { SCENARIOS } from '../utils/scenarioConfig'
+import type { SixFamilyInput, SixFamilyResult } from '../utils/analysisTypes'
 
 const router = useRouter()
 const messagesRef = ref<HTMLElement | null>(null)
@@ -98,6 +122,10 @@ const inputPlaceholder = '正在加载排盘信息...'
 const sending = ref(false)
 const showHistory = ref(false)
 const historySearch = ref('')
+
+// 多选场景
+const scenarioOptions = SCENARIOS
+const selectedScenarios = ref<string[]>(['stock'])
 
 interface AiMessage {
   role: 'user' | 'assistant' | 'loading'
@@ -110,7 +138,7 @@ interface AiMessage {
 
 const messages = ref<AiMessage[]>([])
 
-const quickQuestions = ['帮我看财运', '帮我看事业', '帮我看婚姻', '帮我看健康', '帮我看学业', '帮我看近期运势', '帮我看今日A股行情']
+const quickQuestions = ['帮我看财运', '帮我看事业', '帮我看婚姻', '帮我看健康', '帮我看学业', '帮我看近期运势', '帮我看今日A股行情', '🔮 六家合断']
 
 function appendQuestion(q: string) {
   inputText.value += (inputText.value ? '\n' : '') + q
@@ -164,6 +192,27 @@ async function sendMessage() {
   sending.value = true
 
   messages.value.push({ role: 'user', content: userContent, showReasoning: false })
+
+  // —— 六家合断快捷入口 ——
+  if (userContent.includes('六家合断')) {
+    const loadingIdx = messages.value.push({ role: 'loading', content: '', showReasoning: false }) - 1
+    scrollToBottom()
+    try {
+      const resultText = await runSixFamilyLocal()
+      messages.value.splice(loadingIdx, 1)
+      const tags = ['六家合断', 'AI分析']
+      messages.value.push({
+        role: 'assistant', content: resultText, reasoning: '', showReasoning: false, tags,
+      })
+    } catch (err: any) {
+      messages.value.splice(loadingIdx, 1)
+      messages.value.push({ role: 'assistant', content: `❌ 六家合断分析失败：${err.message}`, reasoning: '', showReasoning: false })
+    }
+    sending.value = false
+    scrollToBottom()
+    return
+  }
+
   const loadingIdx = messages.value.push({ role: 'loading', content: '', showReasoning: false }) - 1
   scrollToBottom()
 
@@ -214,7 +263,7 @@ async function sendMessage() {
 
     messages.value.splice(loadingIdx, 1)
     const msgIdx = messages.value.push({
-      role: 'assistant', content: '', reasoning: '', showReasoning: true, tags: []
+      role: 'assistant', content: '', reasoning: '', showReasoning: false, tags: []
     }) - 1
 
     while (true) {
@@ -241,10 +290,12 @@ async function sendMessage() {
             if (isReasoning && fullContent.length === 0 && fullReasoning.length > 0) isReasoning = false
             fullContent += cc
           }
+          const cur = messages.value[msgIdx]!
           messages.value[msgIdx] = {
-            ...messages.value[msgIdx],
+            role: cur.role,
             content: fullContent,
             reasoning: fullReasoning,
+            showReasoning: false,
           }
           scrollToBottom()
         } catch { /* skip parse error */ }
@@ -253,7 +304,8 @@ async function sendMessage() {
 
     // Auto tag
     const tags = autoGenTags(fullContent + fullReasoning)
-    messages.value[msgIdx] = { ...messages.value[msgIdx], tags, showReasoning: fullReasoning.length > 0 }
+    const cur2 = messages.value[msgIdx]!
+    messages.value[msgIdx] = { role: cur2.role, content: cur2.content, reasoning: cur2.reasoning, tags, showReasoning: fullReasoning.length > 0 }
 
   } catch (err: any) {
     messages.value.splice(loadingIdx, 1)
@@ -301,6 +353,85 @@ function restoreHistory(rec: AnalysisRecord) {
 
 function copyText(text: string) {
   navigator.clipboard?.writeText(text).catch(() => {})
+}
+
+/** 从 localStorage 读取排盘数据，运行六家合断本地分析 */
+async function runSixFamilyLocal(): Promise<string> {
+  const raw = localStorage.getItem('qimenAiInput')
+  if (!raw) throw new Error('未找到排盘数据，请先在排盘页面生成时盘')
+
+  let inputData: any
+  try { inputData = JSON.parse(raw) } catch { throw new Error('排盘数据格式错误') }
+
+  const shiPanText = (inputData.shiPanContent || '').trim()
+  if (!shiPanText) throw new Error('排盘内容为空')
+
+  // 尝试从 shiPanContent 提取宫位信息
+  // 格式示例: "巽宫：玄武 戊[临] 任 壬[绝] 景 壬刑加墓 暗干己"
+  const gongLines = shiPanText.split('\n').filter((l: string) => l.includes('宫：'))
+  const palaces = gongLines.map((line: string) => {
+    const nameMatch = line.match(/^([\u4e00-\u9fa5]{1,2})宫/)
+    const name = nameMatch ? `${nameMatch[1]}宫` : '未知'
+    const parts = line.replace(/^[\u4e00-\u9fa5]{1,2}宫[：:]\s*/, '').trim().split(/\s+/)
+    const shen = parts[0] || ''
+    const tianGan = (parts[1] || '').replace(/\[.*?\]/g, '').split('').filter((c: string) => '甲乙丙丁戊己庚辛壬癸'.includes(c))
+    const xing = parts[2]?.startsWith('天') ? parts[2] : ''
+    const diGan = (parts[3] || '').replace(/\[.*?\]/g, '').split('').filter((c: string) => '甲乙丙丁戊己庚辛壬癸'.includes(c))
+    const men = parts[4] || ''
+    const specialStatus: string[] = []
+    if (line.includes('空亡')) specialStatus.push('空亡')
+    if (line.includes('马星')) specialStatus.push('马星')
+    const jixingStatus: string[] = []
+    if (line.includes('刑')) jixingStatus.push(line.includes('刑') ? '击刑' : '')
+    const rumuStatus: string[] = []
+    if (line.includes('墓')) rumuStatus.push('入墓')
+    const anGanMatch = line.match(/暗干[：:]\s*(\S+)/)
+    const anGan = anGanMatch ? anGanMatch[1] : ''
+    return { name, element: '', shen, tianGan, xing, diGan, men, anGan, specialStatus, jixingStatus, rumuStatus, xingjiamuStatus: [] }
+  })
+
+  // 提取基础信息
+  const juMatch = shiPanText.match(/(\S+局)/)
+  const moonMatch = shiPanText.match(/月令[：:]\s*(\S+)/)
+  const zhiFuMatch = shiPanText.match(/值符[：:]\s*(\S+)/)
+  const zhiShiMatch = shiPanText.match(/值使[：:]\s*(\S+)/)
+  const voidMatch = shiPanText.match(/空亡[：:]\s*(\S+)/)
+  const horseMatch = shiPanText.match(/马星[：:]\s*(\S+)/)
+  const fourMatch = shiPanText.match(/四柱[：:]\s*(\S+)/)
+
+  const fourStr = (fourMatch?.[1] || '').split(/[\s,，]+/).filter(Boolean)
+  const monthZhi = fourStr[1]?.charAt(1) || ''
+  const zhiIdx = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']
+  const monthNum = zhiIdx.indexOf(monthZhi)
+  // 月令五行：寅卯月木、巳午月火、申酉月金、亥子月水、辰戌丑未月土
+  const moonElement = monthNum >= 2 && monthNum <= 3 ? '木'
+    : monthNum >= 4 && monthNum <= 5 ? '火'
+    : monthNum >= 6 && monthNum <= 7 ? '土'
+    : monthNum >= 8 && monthNum <= 9 ? '金'
+    : monthNum >= 10 && monthNum <= 11 ? '水' : '土'
+
+  const input: SixFamilyInput = {
+    palaces: palaces as any,
+    fourPillars: {
+      year: fourStr[0] || '',
+      month: fourStr[1] || '',
+      day: fourStr[2] || '',
+      hour: fourStr[3] || '',
+    },
+    ju: juMatch?.[1] || '',
+    valueStar: zhiFuMatch?.[1] || '',
+    starLocation: zhiFuMatch?.[1]?.match(/\d+/)?.[0] || 0,
+    valueDoor: zhiShiMatch?.[1] || '',
+    doorLocation: zhiShiMatch?.[1]?.match(/\d+/)?.[0] || 0,
+    voidSpace: { stem: '', branches: voidMatch?.[1]?.replace('空', '') || '' },
+    horseStar: horseMatch?.[1] || '',
+    moonElement,
+    scenarioIds: selectedScenarios.value.length > 0 ? selectedScenarios.value : ['stock'],
+    measureMode: inputData.measureMode || 'self',
+  }
+
+  const result = sixFamilyJointAnalysis(input, '标的', 'single')
+  return result.text || '分析完成'
 }
 
 const filteredHistory = computed(() => {
@@ -388,7 +519,8 @@ onMounted(() => {
 .msg-user { align-items: flex-end; }
 .msg-assistant { align-items: flex-start; }
 .msg-bubble {
-  max-width: 85%;
+  width: 100%;
+  box-sizing: border-box;
   padding: 12px 16px;
   border-radius: 12px;
   font-size: 13px;
@@ -520,6 +652,49 @@ onMounted(() => {
   background: #fff;
   border-top: 1px solid #e0d5c5;
 }
+
+/* 场景多选 */
+.scenario-multi-select {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.scenario-multi-label {
+  font-size: 12px;
+  color: #8a7f46;
+  font-weight: 600;
+  margin-right: 4px;
+}
+.scenario-multi-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 10px;
+  border: 1px solid #ddd;
+  border-radius: 14px;
+  background: #faf8f0;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.scenario-multi-chip.active {
+  background: #c8a96e;
+  color: #fff;
+  border-color: #c8a96e;
+}
+.scenario-multi-chip:hover:not(.active) {
+  border-color: #c8a96e;
+  background: #fefcf3;
+}
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+}
 .ai-textarea {
   width: 100%;
   padding: 10px;
@@ -614,4 +789,11 @@ onMounted(() => {
 }
 .history-del:hover { color: #e53935; }
 .history-empty { text-align: center; color: #999; padding: 40px 0; }
+
+/* 六家合断标签突出 */
+.tag-pill:is(.six-family-tag) {
+  background: #e8d5b5 !important;
+  color: #6b4f2a !important;
+  font-weight: 700 !important;
+}
 </style>

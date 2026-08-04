@@ -246,7 +246,10 @@
         <div class="all-ke-pan" v-if="kePanInfo.allKePanInHour && kePanInfo.allKePanInHour.length > 0">
           <!-- 刻盘九宫格排盘 -->
           <div class="kepan-nine-palace-top" v-if="kePanInfo.ninePalaceLayout">
-            <h4>刻盘九宫格排盘</h4>
+            <div class="section-title-row">
+              <h4>刻盘九宫格排盘</h4>
+              <DualMethodToggle v-if="dualAnalysisResult" v-model="analysisMethod" />
+            </div>
             <div class="nine-palace-container" v-html="safeHtml(kePanInfo.ninePalaceLayout)" @click="handleKePanGridCellClick"></div>
           </div>
 
@@ -428,11 +431,12 @@
 
               <!-- 九宫格排盘（只显示表格，移除基础信息文字） -->
               <div class="section-title-row">
-                <h4>时盘九宫格排盘</h4>
+                <h4>时盘九宫格排盘 <button v-if="selectedPalaceName" class="reset-btn-small" @click="clearGridSelection">↺ 恢复</button></h4>
+                <DualMethodToggle v-if="dualAnalysisResult" v-model="analysisMethod" />
                 <button class="ai-btn" @click="openAiAnalysis" :disabled="!paiPanResult">🤖 AI分析</button>
               </div>
               <div style="position:relative;display:inline-block">
-                <div class="result-content" ref="ninePalaceRef" v-html="safeHtml(extractPureGrid(paiPanResult.result))" @click="handleGridCellClick"></div>
+                <div class="result-content" ref="ninePalaceRef" v-html="safeHtml(shiPanGridHtml)" @click="handleGridCellClick"></div>
                 <svg v-if="sanhejuLines.length" class="sanheju-overlay" :width="gridSize.w" :height="gridSize.h" @click.stop>
                   <line v-for="(line, i) in sanhejuLines" :key="'g'+i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" stroke="rgba(255,255,255,0.9)" stroke-width="5" stroke-linecap="round" fill="none"/>
                   <line v-for="(line, i) in sanhejuLines" :key="i" :x1="line.x1" :y1="line.y1" :x2="line.x2" :y2="line.y2" :stroke="line.color" stroke-width="2" stroke-dasharray="8,4" stroke-linecap="round" fill="none"/>
@@ -640,6 +644,10 @@
                   <div class="ys-subtitle">研判流程</div>
                   <div class="ys-reasoning" style="white-space:pre-line">{{ yongShenAnalysis.reasoningProcess }}</div>
                 </div>
+              </div>
+
+              <div v-if="dualAnalysisResult" class="score-panel-wrapper">
+                <ScorePanel :dual-result="dualAnalysisResult" :palace-name="selectedPalaceName" :method="analysisMethod" :selected-scenario-id="selectedScenarioId" :measure-mode="measureMode" @update:scenario="(id: string) => { selectedScenarioId = id }" @update:measure-mode="(m: MeasureMode) => { measureMode = m }" @show-help="showScoringHelp = true" />
               </div>
 
               <!-- 各宫信息（一屏模式下显示在九宫格下方） -->
@@ -1063,6 +1071,8 @@
                 <!-- 八卦 -->
                 <div class="ys-dict-section">
                   <h5 class="ys-dict-title">五、八卦（宫位底色）</h5>
+
+                  <!-- 速查表 -->
                   <table class="ys-dict-table">
                     <thead><tr><th>卦</th><th>五行</th><th>方位</th><th>九宫数</th><th>人物</th><th>身体</th><th>人事</th><th>核心属性</th></tr></thead>
                     <tbody>
@@ -1071,13 +1081,47 @@
                         <td class="ys-dict-wx">{{ b.wuXing }}</td>
                         <td>{{ b.extra?.方位 || '' }}</td>
                         <td>{{ b.extra?.九宫数 || '' }}</td>
-                        <td class="ys-dict-xy">{{ b.yongShen.slice(0, 3).join('、') }}</td>
-                        <td class="ys-dict-xy">{{ b.yongShen[3] || '' }}</td>
-                        <td class="ys-dict-xy">{{ b.yongShen[4] || '' }}</td>
+                        <td class="ys-dict-xy">{{ b.yongShen[0] || '' }}</td>
+                        <td class="ys-dict-xy">{{ b.yongShen[1] || '' }}</td>
+                        <td class="ys-dict-xy">{{ b.yongShen[2] || '' }}</td>
                         <td class="ys-dict-tl">{{ b.xiangYi }}</td>
                       </tr>
                     </tbody>
                   </table>
+
+                  <!-- 八卦全息类象详解 -->
+                  <div v-for="b in filteredBaGua" :key="'detail-' + b.name" class="bagua-detail-card">
+                    <div class="bagua-detail-header" :class="'bg-wx-' + b.wuXing">
+                      <span class="bagua-detail-name">{{ b.name }}卦</span>
+                      <span class="bagua-detail-sub">｜ {{ b.extra?.核心特质 || '' }}</span>
+                    </div>
+                    <div class="bagua-detail-body">
+                      <div class="bagua-detail-row">
+                        <span class="bagua-detail-label">人事身份</span>
+                        <span class="bagua-detail-value">{{ b.extra?.人事身份 || '' }}</span>
+                      </div>
+                      <div class="bagua-detail-row">
+                        <span class="bagua-detail-label">方位场所</span>
+                        <span class="bagua-detail-value">{{ b.extra?.方位场所 || '' }}</span>
+                      </div>
+                      <div class="bagua-detail-row">
+                        <span class="bagua-detail-label">时序数字</span>
+                        <span class="bagua-detail-value">{{ b.extra?.时序数字 || '' }}</span>
+                      </div>
+                      <div class="bagua-detail-row">
+                        <span class="bagua-detail-label">物象形态</span>
+                        <span class="bagua-detail-value">{{ b.extra?.物象形态 || '' }}</span>
+                      </div>
+                      <div class="bagua-detail-row">
+                        <span class="bagua-detail-label">动物人体</span>
+                        <span class="bagua-detail-value">{{ b.extra?.动物人体 || '' }}</span>
+                      </div>
+                      <div class="bagua-detail-row">
+                        <span class="bagua-detail-label">色彩五味</span>
+                        <span class="bagua-detail-value">{{ b.extra?.色彩五味 || '' }}</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- 常用用神场景 -->
@@ -1469,6 +1513,8 @@
 
     </div>
 
+    <ScoringHelpPanel :visible="showScoringHelp" @close="showScoringHelp = false" />
+
 </template>
 
 <script setup lang="ts">
@@ -1485,6 +1531,14 @@ import { calculateDaYun, getLiuNian, ganZhiToIndex, getYearGan, getRiGan, getDir
 import { analyzePalaceYongShen, type YongShenAnalysis } from '@/utils/qimenYongShenAnalyzer';
 import { analyzeLiuren, type LiurenJudgment } from '@/utils/liurenAnalyzer';
 import { baMenData, tianGanData, jiuXingData, baShenData, baGuaData, yongShenScenarios, tianGanHeData, changShengData, liuQinData, siGongData, fuHuaData, bodyMappingData, gongXiangYiData, diseaseYongShenData, marriageYongShenData, examYongShenData, careerYongShenData, businessYongShenData, weatherYongShenData, crimeYongShenData, yongShenPrincipleData, siHaiMethodData, yunChouMethodData, buJuXinFaData } from '@/utils/yongShenDictData';
+import ScenarioSelector from './ScenarioSelector.vue'
+import ScorePanel from './ScorePanel.vue'
+import DualMethodToggle from './DualMethodToggle.vue'
+import ScoringHelpPanel from './ScoringHelpPanel.vue'
+import { dualAnalysis, type FullAnalysisInput, type GongDetailInput } from '@/utils/qimenFullAnalysis'
+import type { DualAnalysisResult, AnalysisMethod, MeasureMode } from '@/utils/analysisTypes'
+import { getScenarioById } from '@/utils/scenarioConfig'
+import { scoreToLevelCN } from '@/utils/scoringSystem'
 
 // 当前时间
 const now = new Date();
@@ -1875,8 +1929,59 @@ const kePanPalaceRelations = ref<{woKe: string[]; keWo: string[]; woSheng: strin
 const kePanPalacePatterns = ref<{ tianGan: string; diGan: string; pattern: QiYiPattern }[] | null>(null);
 const kePanAnalysis = ref<PalaceAnalysis | null>(null);
 const palaceAnalysis = ref<PalaceAnalysis | null>(null);
+
+const selectedScenarioId = ref<string>('career')
+const measureMode = ref<MeasureMode>('self')
+const analysisMethod = ref<AnalysisMethod>('holographic')
+const dualAnalysisResult = ref<DualAnalysisResult | null>(null)
+const showScoringHelp = ref(false)
+
+function buildFullAnalysisInput(): FullAnalysisInput | null {
+  const d = paiPanResult.value?.details
+  if (!d) return null
+  const gongInputs: GongDetailInput[] = (d.gongDetails || []).map(g => ({
+    name: g.name,
+    basicInfo: g.basicInfo,
+    anganInfo: g.anganInfo,
+    specialStatus: g.specialStatus,
+    jixingStatus: g.jixingStatus,
+    rumuStatus: g.rumuStatus,
+    xingjiamuStatus: g.xingjiamuStatus,
+  }))
+  return {
+    fourPillars: {
+      year: d.fourPillars?.year ?? '',
+      month: d.fourPillars?.month ?? '',
+      day: d.fourPillars?.day ?? '',
+      hour: d.fourPillars?.hour ?? '',
+    },
+    ju: d.ju ?? '',
+    valueStar: d.valueStar ?? '',
+    starLocation: d.starLocation ?? 0,
+    valueDoor: d.valueDoor ?? '',
+    doorLocation: d.doorLocation ?? 0,
+    voidSpace: { stem: d.voidSpace?.stem ?? '', branches: d.voidSpace?.branches ?? '' },
+    horseStar: d.horseStar ?? '',
+    moonElement: palaceAnalysis.value?.moonElement ?? '',
+    gongDetails: gongInputs,
+  }
+}
+
+function runDualAnalysis(): void {
+  const input = buildFullAnalysisInput()
+  if (!input) return
+  try {
+    dualAnalysisResult.value = dualAnalysis(input, selectedScenarioId.value, measureMode.value)
+  } catch {
+    dualAnalysisResult.value = null
+  }
+}
+
+watch(paiPanResult, () => { runDualAnalysis() })
+watch(selectedScenarioId, () => { runDualAnalysis() })
+watch(measureMode, () => { runDualAnalysis() })
 const yongShenAnalysis = ref<YongShenAnalysis | null>(null);
-const palaceSymbolYongShen = ref<{ layer: string; name: string; wuXing: string; yongShen: string[]; jiXiong: string }[] | null>(null);
+const palaceSymbolYongShen = ref<{ layer: string; name: string; wuXing: string; yongShen: string[]; jiXiong: string; tag?: string }[] | null>(null);
 const activeSanHeJu = ref(-1)
 const gridSize = reactive({ w: 0, h: 0 })
 interface SanHeLine { x1: number; y1: number; x2: number; y2: number; color: string }
@@ -2406,6 +2511,13 @@ const switchTab = (tabName: string) => {
 // 九宫格单元格点击处理
 const handleGridCellClick = (event: MouseEvent) => {
   const target = event.target as HTMLElement;
+  if (target.classList.contains('gong-method-btn')) {
+    const methods: AnalysisMethod[] = ['holographic', 'wangFenglin', 'comparison']
+    const curIdx = methods.indexOf(analysisMethod.value)
+    const nextMethod = methods[(curIdx + 1) % methods.length]
+    if (nextMethod) analysisMethod.value = nextMethod
+    return
+  }
   // 查找点击的单元格（td）
   const td = target.closest('td');
   if (td) {
@@ -2570,8 +2682,29 @@ const handleGridCellClick = (event: MouseEvent) => {
       }
     }
     console.log('选中的单元格:', td.textContent, '宫名:', selectedPalaceName.value);
+  } else if (!target.closest('.gong-method-btn')) {
+    // 点击九宫格空白处 → 恢复未选中状态
+    clearGridSelection()
   }
 };
+
+/** 清除九宫格选中状态，恢复初始 */
+function clearGridSelection() {
+  const allCells = ninePalaceRef.value?.querySelectorAll('td[data-gong]');
+  allCells?.forEach(cell => {
+    const cellTd = cell as HTMLElement;
+    cellTd.style.backgroundColor = '';
+    cellTd.style.outline = '';
+    cell.classList.remove('cell-selected');
+  });
+  selectedGridCell.value = null;
+  selectedPalaceName.value = null;
+  palaceRelations.value = null;
+  selectedPalacePatterns.value = null;
+  palaceAnalysis.value = null;
+  yongShenAnalysis.value = null;
+  palaceSymbolYongShen.value = null;
+}
 
 // 刻盘九宫格单元格点击处理
 const handleKePanGridCellClick = (event: MouseEvent) => {
@@ -2939,7 +3072,7 @@ function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string, 
   }
 
   // 天盘干
-  const tianGans = tianGanStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
+  const tianGans = tianGanStr.split('').filter((c: string) => '甲乙丙丁戊己庚辛壬癸'.includes(c))
   for (const tg of tianGans) {
     const found = tianGanData.find(d => d.name.startsWith(tg + '（') || d.name === tg)
     if (found) result.push({ layer: '天盘干', name: tg, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: getTag(tg, '天盘干') })
@@ -2952,7 +3085,7 @@ function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string, 
   }
 
   // 地盘干
-  const diGans = diGanStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
+  const diGans = diGanStr.split('').filter((c: string) => '甲乙丙丁戊己庚辛壬癸'.includes(c))
   for (const dg of diGans) {
     const found = tianGanData.find(d => d.name.startsWith(dg + '（') || d.name === dg)
     if (found) result.push({ layer: '地盘干', name: dg, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: '' })
@@ -2967,7 +3100,7 @@ function lookupPalaceYongShen(gongDetail: any, riGan?: string, shiGan?: string, 
 
   // 暗干
   if (anganStr) {
-    const anGans = anganStr.split('').filter(c => '甲乙丙丁戊己庚辛壬癸'.includes(c))
+    const anGans = anganStr.split('').filter((c: string) => '甲乙丙丁戊己庚辛壬癸'.includes(c))
     for (const ag of anGans) {
       const found = tianGanData.find(d => d.name.startsWith(ag + '（') || d.name === ag)
       if (found) result.push({ layer: '暗干', name: ag, wuXing: found.wuXing, yongShen: found.yongShen, jiXiong: found.jiXiong || '', tag: '' })
@@ -2997,14 +3130,26 @@ function formatPillar(s: string): string {
   return r
 }
 
-// 提取纯九宫格表格（移除基础信息文字部分）
-const extractPureGrid = (html: string): string => {
-  if (!html) return '';
-  // 查找第一个<table标签的位置，只返回从那里开始的内容
-  const tableStart = html.indexOf('<table');
-  if (tableStart === -1) return html;
-  return html.substring(tableStart);
-};
+const shiPanGridHtml = computed(() => {
+  const html = paiPanResult.value?.result
+  if (!html) return ''
+  const tableStart = html.indexOf('<table')
+  if (tableStart === -1) return html
+  let grid = html.substring(tableStart)
+  if (dualAnalysisResult.value) {
+    grid = grid.replace(
+      /(<td[^>]*data-gong=")([^"]+)("[^>]*>)(<div[^>]*style="position:\s*absolute;\s*top:\s*2px;\s*left:\s*2px;[^>]*>)/g,
+      (_match: string, p1: string, p2: string, p3: string, p4: string) => {
+        const method = analysisMethod.value === 'holographic' ? '全息' : analysisMethod.value === 'wangFenglin' ? '王派' : '对比'
+        const ps = dualAnalysisResult.value?.palaceScores[p2]
+        const scoreTxt = ps ? (analysisMethod.value === 'wangFenglin' ? ps.wangFenglin.total : ps.holographic.total) : ''
+        const scoreLevelCN = scoreTxt !== '' ? scoreToLevelCN(scoreTxt) : ''
+        return `${p1}${p2}${p3}<span class="gong-method-btn" data-method-toggle="${p2}" title="切换体系">${method}</span>${scoreTxt !== '' ? `<span class="gong-score-badge">${scoreTxt}${scoreLevelCN}</span>` : ''}${p4}`
+      }
+    )
+  }
+  return grid
+})
 
 // 时辰选择相关
 const selectedShiChen = ref<number | null>(null); // 当前选中的时辰（0-11，0=子时，1=丑时，...）
@@ -3846,7 +3991,7 @@ function openAiAnalysis() {
       if (dp?.content) defaultPrompt = dp.content
     }
   } catch {}
-  localStorage.setItem('qimenAiInput', JSON.stringify({ shiPanContent: content, defaultPrompt }))
+  localStorage.setItem('qimenAiInput', JSON.stringify({ shiPanContent: content, defaultPrompt, selectedScenarioId: selectedScenarioId.value, measureMode: measureMode.value }))
   router.push('/ai-analysis')
 }
 
@@ -4734,6 +4879,66 @@ const addKePanStyles = () => {
       white-space: nowrap;
     }
 
+    /* 八卦全息类象卡片 */
+    .bagua-detail-card {
+      margin: 8px 0;
+      border: 1px solid #e0d5c5;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .bagua-detail-header {
+      padding: 6px 12px;
+      font-weight: 600;
+      font-size: 13px;
+      border-bottom: 1px solid #e0d5c5;
+    }
+
+    .bagua-detail-header.bg-wx-金 { background: #faf6f0; color: #8b6914; }
+    .bagua-detail-header.bg-wx-木 { background: #f0f7ee; color: #3d7a3d; }
+    .bagua-detail-header.bg-wx-水 { background: #eef4fa; color: #2c5f7a; }
+    .bagua-detail-header.bg-wx-火 { background: #fdf0ef; color: #b33c3c; }
+    .bagua-detail-header.bg-wx-土 { background: #f5f0e8; color: #8b6b3d; }
+
+    .bagua-detail-name {
+      font-size: 15px;
+    }
+
+    .bagua-detail-sub {
+      font-weight: 400;
+      font-size: 12px;
+      color: #888;
+    }
+
+    .bagua-detail-body {
+      padding: 6px 12px;
+    }
+
+    .bagua-detail-row {
+      display: flex;
+      padding: 3px 0;
+      font-size: 12px;
+      line-height: 1.6;
+      border-bottom: 1px dashed #f0ebe3;
+    }
+
+    .bagua-detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .bagua-detail-label {
+      flex: 0 0 72px;
+      font-weight: 600;
+      color: #8b4513;
+      white-space: nowrap;
+    }
+
+    .bagua-detail-value {
+      flex: 1;
+      color: #555;
+    }
+
     .palace-analysis {
       margin-top: 12px;
       padding: 10px;
@@ -5607,6 +5812,45 @@ h2 {
   cursor: not-allowed;
 }
 
+.scenario-section {
+  margin: 8px 0;
+  padding: 8px 12px;
+  background: #fafafa;
+  border-radius: 6px;
+}
+
+.score-panel-wrapper {
+  margin: 8px 0;
+}
+
+.gong-method-btn {
+  display: inline-block;
+  font-size: 9px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #1890ff;
+  color: #fff;
+  cursor: pointer;
+  vertical-align: middle;
+  margin-right: 3px;
+  line-height: 14px;
+}
+.gong-method-btn:hover {
+  background: #40a9ff;
+}
+.gong-score-badge {
+  display: inline-block;
+  font-size: 9px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #f0f0f0;
+  color: #333;
+  vertical-align: middle;
+  margin-right: 3px;
+  line-height: 14px;
+  font-weight: 600;
+}
+
 .reset-btn {
   background-color: #95a5a6;
   color: white;
@@ -5614,6 +5858,21 @@ h2 {
 
 .reset-btn:hover {
   background-color: #7f8c8d;
+}
+
+.reset-btn-small {
+  padding: 2px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  color: #666;
+  font-size: 11px;
+  cursor: pointer;
+  line-height: 1.6;
+}
+.reset-btn-small:hover {
+  background: #f5f5f5;
+  border-color: #999;
 }
 
 .export-btn {

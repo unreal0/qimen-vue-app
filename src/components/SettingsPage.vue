@@ -76,13 +76,13 @@
               <option v-for="m in aiConfig.customModels" :key="m.key" :value="m.key">{{ m.label }}</option>
             </optgroup>
           </select>
-          <span v-if="aiConfig.isDefault" class="default-badge">⭐ 默认</span>
+          <span v-if="aiConfig.model === aiConfig.defaultModel" class="default-badge">⭐ 默认</span>
         </div>
       </div>
 
       <div class="setting-item">
-        <label for="ai-default">设为默认模型:</label>
-        <input type="checkbox" id="ai-default" v-model="aiConfig.isDefault">
+        <button v-if="aiConfig.model !== aiConfig.defaultModel" class="set-default-btn" @click="aiConfig.defaultModel = aiConfig.model">设为默认模型</button>
+        <span v-else style="color:#999;font-size:12px">当前即为默认模型</span>
       </div>
 
       <!-- 自定义模型: 选中条目时显示编辑区 -->
@@ -239,13 +239,13 @@ interface CustomModelEntry {
 
 interface AiConfig {
   model: string;
+  defaultModel: string;
   deepseekApiKey: string;
   customModels: CustomModelEntry[];
   temperature: number;
   maxTokens: number;
   timeout: number;
   reasoning: boolean;
-  isDefault: boolean;
 }
 
 interface PromptEntry {
@@ -268,6 +268,7 @@ const settings = reactive<Settings>({
 
 const aiConfig = reactive<AiConfig>({
   model: 'deepseek-v4-flash',
+  defaultModel: 'deepseek-v4-flash',
   deepseekApiKey: '',
   customModels: [
     {
@@ -283,7 +284,6 @@ const aiConfig = reactive<AiConfig>({
   maxTokens: 4096,
   timeout: 60,
   reasoning: false,
-  isDefault: true
 });
 
 let customKeyCounter = 2
@@ -413,7 +413,7 @@ const loadAiConfig = () => {
       aiConfig.maxTokens = parsed.maxTokens || 4096;
       aiConfig.timeout = parsed.timeout || 60;
       aiConfig.reasoning = parsed.reasoning || false;
-      aiConfig.isDefault = parsed.isDefault !== undefined ? parsed.isDefault : true;
+      aiConfig.defaultModel = parsed.defaultModel || parsed.model || 'deepseek-v4-flash';
       customKeyCounter = aiConfig.customModels.reduce((max, m) => {
         const n = parseInt(m.key.replace('custom_', ''))
         return isNaN(n) ? max : Math.max(max, n + 1)
@@ -621,6 +621,19 @@ h2 {
   font-size: 12px;
   color: #f39c12;
   white-space: nowrap;
+}
+
+.set-default-btn {
+  padding: 4px 12px;
+  font-size: 12px;
+  border: 1px solid #1890ff;
+  border-radius: 4px;
+  background: #fff;
+  color: #1890ff;
+  cursor: pointer;
+}
+.set-default-btn:hover {
+  background: #e6f7ff;
 }
 
 .fixed-url {
