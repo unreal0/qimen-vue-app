@@ -37,3 +37,10 @@ __screenshots__/
 
 test-results/
 playwright-report/
+
+# HarmonyOS / Deveco Studio
+.deveco/
+
+# VitePress build output
+wiki/.vitepress/cache/
+wiki/.vitepress/dist/
