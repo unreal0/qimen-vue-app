@@ -86,6 +86,11 @@
 - **提交**: docs: README 增加界面预览截图
 
 ## 2026-08-05
+- **功能**: 项目许可证改为 GPL-3.0 开源（新增 LICENSE 文件，README 许可证章节同步更新）
+- **文件**: `LICENSE`, `README.md`
+- **提交**: docs: 项目许可证改为 GPL-3.0 开源
+
+## 2026-08-05
 - **功能**: README 安装章节增加 GitHub 克隆地址
 - **文件**: `README.md`
 - **提交**: docs: README 安装章节增加 GitHub 克隆地址

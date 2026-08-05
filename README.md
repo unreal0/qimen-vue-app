@@ -175,4 +175,4 @@ npm run android:run
 
 ## 许可证
 
-项目采用私有许可，仅供学习交流。商业使用请联系作者。
+本项目采用 [GNU General Public License v3.0](LICENSE)（GPL-3.0）开源许可，允许自由使用、修改与分发，但衍生作品必须同样以 GPL-3.0 协议开源。详细条款见 [LICENSE](LICENSE) 文件。
