@@ -85,6 +85,11 @@
 - **文件**: `README.md`, `qimen1.PNG`, `qimen2.PNG`
 - **提交**: docs: README 增加界面预览截图
 
+## 2026-08-05
+- **功能**: README 增加赞助支持章节（微信收款码两张）与项目简介文案
+- **文件**: `README.md`, `微信图片_20260805162802_294_145.png`, `微信图片_20260805162803_295_145.jpg`
+- **提交**: docs: README 增加赞助支持章节
+
 ## 2026-08-04
 - **功能**: AI 配置密钥支持环境变量与后端兜底获取（localStorage 优先，环境变量/后端为备份；.env 已忽略提交）
 - **文件**: `src/utils/aiConfigResolver.ts`, `src/components/AiAnalysisPage.vue`, `src/components/SettingsPage.vue`, `.env.example`, `.gitignore`
