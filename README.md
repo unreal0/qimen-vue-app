@@ -46,8 +46,12 @@
 ## 安装
 
 ```bash
-# 克隆仓库
+# 克隆仓库（GitCode）
 git clone https://gitcode.com/zifeiyu888/qimen-vue-app.git
+
+# 或从 GitHub 克隆
+git clone https://github.com/unreal0/qimen-vue-app.git
+
 cd qimen-vue-app
 
 # 安装依赖
