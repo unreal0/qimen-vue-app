@@ -1431,13 +1431,14 @@
             <div v-show="activeTab === 'tab5'" class="tab-panel">
               <div class="doc-viewer">
                 <div class="doc-sidebar">
-                  <div class="doc-sidebar-title">文档目录</div>
+                  <div class="doc-sidebar-title">文档目录 · {{ docList.length }}</div>
                   <ul class="doc-list">
                     <li
                       v-for="doc in docList"
                       :key="doc.key"
                       class="doc-item"
                       :class="{ active: selectedDocKey === doc.key }"
+                      :title="doc.title"
                       @click="selectDoc(doc.key)"
                     >
                       {{ doc.title }}
@@ -1445,7 +1446,10 @@
                   </ul>
                 </div>
                 <div class="doc-reader">
-                  <div class="doc-content" v-html="selectedDocHtml"></div>
+                  <div class="doc-reader-title">{{ currentDocTitle }}</div>
+                  <div ref="docReaderEl" class="doc-reader-body">
+                    <div :key="selectedDocKey" class="doc-content" v-html="selectedDocHtml"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1547,7 +1551,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, watch } from 'vue';
+import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import {
   paipanAlgorithm
@@ -2550,12 +2554,17 @@ const docList: DocEntry[] = Object.keys(docModules).map(key => {
   return { key, title }
 }).sort((a, b) => a.title.localeCompare(b.title, 'zh-Hans-CN'))
 const selectedDocKey = ref<string>(docList[0]?.key || '')
+const currentDocTitle = computed(() => docList.find(d => d.key === selectedDocKey.value)?.title || '文档')
 const selectedDocHtml = computed(() => {
   const raw = docModules[selectedDocKey.value]
   return raw ? renderMarkdown(raw) : '<p>暂无文档</p>'
 })
+const docReaderEl = ref<HTMLElement | null>(null)
 const selectDoc = (key: string) => {
   selectedDocKey.value = key
+  nextTick(() => {
+    if (docReaderEl.value) docReaderEl.value.scrollTop = 0
+  })
 }
 
 // 九宫格单元格点击处理
@@ -7008,52 +7017,61 @@ h2 {
 /* Tab5 文档阅读 */
 .doc-viewer {
   display: flex;
-  gap: 14px;
-  min-height: 400px;
+  gap: 16px;
+  min-height: 420px;
 }
 
 .doc-sidebar {
-  flex: 0 0 220px;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  background-color: #fff;
+  flex: 0 0 240px;
+  border: 1px solid #e8e2d0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fffdf5 0%, #fbf8ee 100%);
   overflow-y: auto;
-  max-height: 70vh;
+  max-height: 72vh;
+  box-shadow: 0 2px 8px rgba(161, 152, 81, 0.08);
 }
 
 .doc-sidebar-title {
-  padding: 10px 12px;
-  font-size: 14px;
+  padding: 12px 14px;
+  font-size: 13px;
   font-weight: 600;
-  color: #2c3e50;
-  border-bottom: 1px solid #eee;
+  color: #7a7340;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #eee6ce;
   position: sticky;
   top: 0;
-  background-color: #f8f8f2;
+  background-color: #faf7ea;
+  z-index: 1;
 }
 
 .doc-list {
   list-style: none;
   margin: 0;
-  padding: 6px 0;
+  padding: 8px;
 }
 
 .doc-item {
   padding: 9px 12px;
+  margin-bottom: 2px;
   font-size: 13px;
-  color: #555;
+  color: #666;
   cursor: pointer;
+  border-radius: 6px;
   border-left: 3px solid transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: all 0.2s ease;
 }
 
 .doc-item:hover {
-  background-color: #f5f5f0;
+  background-color: #f5efdb;
   color: #333;
+  transform: translateX(2px);
 }
 
 .doc-item.active {
-  background-color: #fdf6e3;
+  background-color: #f3ead0;
   color: #a19851;
   border-left-color: #a19851;
   font-weight: 600;
@@ -7062,144 +7080,230 @@ h2 {
 .doc-reader {
   flex: 1;
   min-width: 0;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e8e2d0;
+  border-radius: 10px;
   background-color: #fff;
-  padding: 20px 24px;
+  max-height: 72vh;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(161, 152, 81, 0.08);
+}
+
+.doc-reader-title {
+  flex: none;
+  padding: 13px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #2c3e50;
+  border-bottom: 1px solid #eee6ce;
+  background: linear-gradient(180deg, #fffdf5, #fff);
+}
+
+.doc-reader-body {
+  flex: 1;
   overflow-y: auto;
-  max-height: 70vh;
+  padding: 22px 32px;
 }
 
 .doc-content {
-  font-size: 14px;
-  line-height: 1.8;
-  color: #2c3e50;
+  max-width: 820px;
+  margin: 0 auto;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.9;
+  color: #37392f;
   word-break: break-word;
 }
 
-.doc-content h1,
-.doc-content h2,
-.doc-content h3,
-.doc-content h4,
-.doc-content h5,
-.doc-content h6 {
+/* v-html 注入的 markdown 内容需 :deep() 穿透 scoped */
+.doc-content :deep(> :first-child) {
+  margin-top: 0;
+}
+
+.doc-content :deep(*)::selection {
+  background: #efe8c8;
+}
+
+.doc-content :deep(h1),
+.doc-content :deep(h2),
+.doc-content :deep(h3),
+.doc-content :deep(h4),
+.doc-content :deep(h5),
+.doc-content :deep(h6) {
   color: #2c3e50;
-  margin: 20px 0 10px;
-  line-height: 1.4;
+  line-height: 1.5;
+  font-weight: 600;
 }
 
-.doc-content h1 {
-  font-size: 24px;
-  border-bottom: 2px solid #eee;
-  padding-bottom: 8px;
+.doc-content :deep(h1) {
+  font-size: 22px;
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #a19851;
 }
 
-.doc-content h2 {
-  font-size: 20px;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 6px;
-}
-
-.doc-content h3 {
-  font-size: 17px;
-}
-
-.doc-content h4 {
-  font-size: 15px;
-}
-
-.doc-content p {
-  margin: 8px 0;
-}
-
-.doc-content ul,
-.doc-content ol {
-  margin: 8px 0;
-  padding-left: 24px;
-}
-
-.doc-content li {
-  margin: 4px 0;
-}
-
-.doc-content blockquote {
-  margin: 10px 0;
-  padding: 8px 14px;
+.doc-content :deep(h2) {
+  font-size: 18px;
+  margin: 28px 0 12px;
+  padding: 5px 0 5px 12px;
   border-left: 4px solid #a19851;
-  background-color: #f8f8f2;
-  color: #666;
+  background: linear-gradient(90deg, #faf6e6 0%, transparent 100%);
 }
 
-.doc-content blockquote p {
+.doc-content :deep(h3) {
+  font-size: 15.5px;
+  margin: 22px 0 10px;
+  color: #5a5426;
+}
+
+.doc-content :deep(h3)::before {
+  content: '◆ ';
+  color: #a19851;
+  font-size: 11px;
+  vertical-align: 2px;
+}
+
+.doc-content :deep(h4) {
+  font-size: 14.5px;
+  margin: 18px 0 8px;
+  color: #5a5426;
+}
+
+.doc-content :deep(p) {
+  margin: 10px 0;
+}
+
+.doc-content :deep(ul),
+.doc-content :deep(ol) {
+  margin: 10px 0;
+  padding-left: 26px;
+}
+
+.doc-content :deep(li) {
+  margin: 5px 0;
+}
+
+.doc-content :deep(li)::marker {
+  color: #a19851;
+}
+
+.doc-content :deep(blockquote) {
+  margin: 12px 0;
+  padding: 10px 16px;
+  border-left: 4px solid #a19851;
+  border-radius: 0 8px 8px 0;
+  background-color: #faf7ea;
+  color: #6a6a5a;
+}
+
+.doc-content :deep(blockquote p) {
   margin: 4px 0;
 }
 
-.doc-content code {
-  background-color: #f0f0ea;
-  padding: 2px 5px;
+.doc-content :deep(code) {
+  background-color: #f4f0e2;
+  padding: 2px 6px;
   border-radius: 4px;
   font-family: Consolas, Monaco, 'Courier New', monospace;
   font-size: 12.5px;
-  color: #c7254e;
+  color: #a16207;
 }
 
-.doc-content pre {
-  background-color: #2d2d2d;
-  color: #f8f8f2;
-  padding: 12px 16px;
-  border-radius: 6px;
+.doc-content :deep(pre) {
+  background-color: #27251f;
+  color: #f0ead8;
+  padding: 14px 18px;
+  border-radius: 8px;
   overflow-x: auto;
-  margin: 10px 0;
+  margin: 12px 0;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-.doc-content pre code {
+.doc-content :deep(pre code) {
   background-color: transparent;
   padding: 0;
   color: inherit;
   font-size: 13px;
+  line-height: 1.6;
 }
 
-.doc-content table {
+.doc-content :deep(.md-table-wrap) {
+  overflow-x: auto;
+  margin: 14px 0;
+  border: 1px solid #e8e2d0;
+  border-radius: 8px;
+}
+
+.doc-content :deep(table) {
   border-collapse: collapse;
-  margin: 12px 0;
+  margin: 0;
   width: 100%;
   font-size: 13px;
 }
 
-.doc-content th,
-.doc-content td {
-  border: 1px solid #ddd;
-  padding: 7px 10px;
+.doc-content :deep(th),
+.doc-content :deep(td) {
+  border: 1px solid #e8e2d0;
+  padding: 8px 12px;
   text-align: left;
   vertical-align: top;
 }
 
-.doc-content th {
-  background-color: #f5f5f0;
+.doc-content :deep(th) {
+  background-color: #f5efdb;
+  color: #5a5426;
   font-weight: 600;
 }
 
-.doc-content tr:nth-child(even) td {
-  background-color: #fafaf7;
+.doc-content :deep(tbody tr:nth-child(even) td) {
+  background-color: #fbf9f2;
 }
 
-.doc-content hr {
+.doc-content :deep(tbody tr:hover td) {
+  background-color: #faf6e6;
+}
+
+.doc-content :deep(hr) {
   border: none;
-  border-top: 1px solid #e0e0e0;
-  margin: 16px 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d8d0b0, transparent);
+  margin: 18px 0;
 }
 
-.doc-content a {
+.doc-content :deep(a) {
+  color: #8a7d3c;
+  text-decoration: none;
+  border-bottom: 1px dashed #c4ba8a;
+}
+
+.doc-content :deep(a):hover {
   color: #a19851;
-  text-decoration: underline;
+  border-bottom-style: solid;
 }
 
-.doc-content del {
+.doc-content :deep(del) {
   color: #999;
 }
 
-.doc-content em {
+.doc-content :deep(em) {
   color: #666;
+}
+
+.doc-sidebar::-webkit-scrollbar,
+.doc-reader-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.doc-sidebar::-webkit-scrollbar-thumb,
+.doc-reader-body::-webkit-scrollbar-thumb {
+  background: #d8d0b0;
+  border-radius: 4px;
+}
+
+.doc-sidebar::-webkit-scrollbar-thumb:hover,
+.doc-reader-body::-webkit-scrollbar-thumb:hover {
+  background: #a19851;
 }
 
 @media (max-width: 768px) {
@@ -7210,12 +7314,15 @@ h2 {
   .doc-sidebar {
     flex: none;
     width: 100%;
-    max-height: 200px;
+    max-height: 180px;
   }
 
   .doc-reader {
     max-height: none;
-    padding: 14px 12px;
+  }
+
+  .doc-reader-body {
+    padding: 14px;
   }
 }
 
