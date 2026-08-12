@@ -1447,9 +1447,8 @@
                 </div>
                 <div class="doc-reader">
                   <div class="doc-reader-title">{{ currentDocTitle }}</div>
-                  <div ref="docReaderEl" class="doc-reader-body" :class="{ 'is-frame': currentDocEntry?.type !== 'md' }">
-                    <div v-if="currentDocEntry?.type === 'md'" :key="selectedDocKey" class="doc-content" v-html="selectedDocHtml"></div>
-                    <iframe v-else :key="selectedDocKey" class="doc-frame" :srcdoc="docHtmlContent"></iframe>
+                  <div ref="docReaderEl" class="doc-reader-body">
+                    <div :key="selectedDocKey" class="doc-content" v-html="selectedDocHtml"></div>
                   </div>
                 </div>
               </div>
@@ -2547,97 +2546,26 @@ const switchTab = (tabName: string) => {
 interface DocEntry {
   key: string
   title: string
-  type: 'md' | 'html'
-  url?: string
 }
 const docModules = import.meta.glob('../../docs/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
-const docList = ref<DocEntry[]>([])
-const selectedDocKey = ref<string>('')
-const docHtmlContent = ref<string>('')
-const currentDocEntry = computed(() => docList.value.find(d => d.key === selectedDocKey.value))
-const currentDocTitle = computed(() => currentDocEntry.value?.title || '文档')
+const docList: DocEntry[] = Object.keys(docModules).map(key => {
+  const fileName = key.split('/').pop() || key
+  const title = fileName.replace(/\.md$/, '').replace(/[_-]/g, ' ')
+  return { key, title }
+}).sort((a, b) => a.title.localeCompare(b.title, 'zh-Hans-CN'))
+const selectedDocKey = ref<string>(docList[0]?.key || '')
+const currentDocTitle = computed(() => docList.find(d => d.key === selectedDocKey.value)?.title || '文档')
 const selectedDocHtml = computed(() => {
-  const entry = currentDocEntry.value
-  if (!entry || entry.type !== 'md') return ''
-  const raw = docModules[entry.key]
+  const raw = docModules[selectedDocKey.value]
   return raw ? renderMarkdown(raw) : '<p>暂无文档</p>'
 })
 const docReaderEl = ref<HTMLElement | null>(null)
-
-const loadDocList = async () => {
-  const mdEntries: DocEntry[] = Object.keys(docModules).map(key => {
-    const fileName = key.split('/').pop() || key
-    const title = fileName.replace(/\.md$/, '').replace(/[_-]/g, ' ')
-    return { key, title, type: 'md' as const }
-  })
-  let htmlEntries: DocEntry[] = []
-  try {
-    const res = await fetch('/docs/__list__')
-    if (res.ok) {
-      const files: { name: string; rel: string }[] = await res.json()
-      htmlEntries = files
-        .filter(f => f.rel.endsWith('.html'))
-        .map(f => {
-          const base = f.name.replace(/\.html$/i, '')
-          const title = `知识库-${base}`.replace(/[_-]/g, ' ')
-          return { key: `/docs/${f.rel}`, title, type: 'html' as const, url: `/docs/${f.rel}` }
-        })
-    }
-  } catch {
-    htmlEntries = []
-  }
-  docList.value = [...mdEntries, ...htmlEntries].sort((a, b) => a.title.localeCompare(b.title, 'zh-Hans-CN'))
-  if (!selectedDocKey.value && docList.value.length > 0) {
-    selectedDocKey.value = docList.value[0]!.key
-  }
-  if (docList.value.some(d => d.type === 'html')) {
-    await loadDocHtml()
-  }
-}
-
-const loadDocHtml = async () => {
-  const entry = currentDocEntry.value
-  if (!entry || entry.type !== 'html' || !entry.url) {
-    docHtmlContent.value = ''
-    return
-  }
-  try {
-    const res = await fetch(entry.url)
-    const text = await res.text()
-    docHtmlContent.value = sanitizeHtmlForReader(text)
-  } catch {
-    docHtmlContent.value = '<html><body style="padding:20px;font-family:sans-serif">文档加载失败</body></html>'
-  }
-}
-
-const sanitizeHtmlForReader = (raw: string): string => {
-  const doc = raw.replace(/\r\n/g, '\n')
-  const bodyMatch = doc.match(/<body[^>]*>([\s\S]*?)<\/body>/i)
-  const bodyInner = bodyMatch ? bodyMatch[1] : doc
-  const styleMatch = doc.match(/<style[^>]*>([\s\S]*?)<\/style>/gi) || []
-  const styles = styleMatch.map(s => s).join('\n')
-  const extraStyle = `
-    #js_content, .rich_media_content, .rich_media_area_primary, .rich_media_area_extra { display: block !important; visibility: visible !important; }
-    body { display: block !important; visibility: visible !important; }
-    .rich_media_meta_list, .rich_media_title, .rich_media_area_title, .rich_media_content, .rich_media_area_extra { display: block !important; }
-    .rich_media_area_extra .rich_media_title { display: none !important; }
-    .novel-card, .arrow-jump-icon, .qr_code_pc, #js_pc_qr_code, .qr_code, .global_top_adv { display: none !important; }
-    img { max-width: 100% !important; height: auto !important; }
-    body { padding: 20px; box-sizing: border-box; font-size: 15px; line-height: 1.8; }
-  `
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${styles}<style>${extraStyle}</style></head><body>${bodyInner}</body></html>`
-}
-
-const selectDoc = async (key: string) => {
+const selectDoc = (key: string) => {
   selectedDocKey.value = key
-  if (docList.value.find(d => d.key === key)?.type === 'html') {
-    await loadDocHtml()
-  }
   nextTick(() => {
     if (docReaderEl.value) docReaderEl.value.scrollTop = 0
   })
 }
-onMounted(loadDocList)
 
 // 九宫格单元格点击处理
 const handleGridCellClick = (event: MouseEvent) => {
@@ -7176,19 +7104,6 @@ h2 {
   flex: 1;
   overflow-y: auto;
   padding: 22px 32px;
-}
-
-.doc-reader-body.is-frame {
-  padding: 0;
-  overflow: hidden;
-}
-
-.doc-frame {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: none;
-  background: #fff;
 }
 
 .doc-content {
