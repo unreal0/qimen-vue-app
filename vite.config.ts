@@ -37,7 +37,14 @@ function docsStaticPlugin(): Plugin {
     name: 'docs-static',
     configureServer(server) {
       server.middlewares.use('/docs', (req, res, next) => {
-        const rawUrl = (req.url || '').split('?')[0]
+        const url = req.url || ''
+        const query = url.split('?')[1] || ''
+        // 放行 Vite 自身的模块请求（如 import.meta.glob 生成的 ?import&raw 等），交给 Vite 处理
+        if (/\b(import|raw|worker|url)\b/.test(query) || /[?&]t=\d+/.test(url)) {
+          next()
+          return
+        }
+        const rawUrl = url.split('?')[0]
         if (rawUrl === '/__list__') {
           const files = walk(docsRoot).filter(f => /\.(md|html|mhtml|pdf|docx)$/i.test(f.rel))
           res.setHeader('Content-Type', 'application/json; charset=utf-8')
