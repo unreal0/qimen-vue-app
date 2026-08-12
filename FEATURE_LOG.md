@@ -124,3 +124,8 @@
 - **功能**: 修复王派引擎三处逻辑问题：①主客定位传入月令参数（修复 self 模式永远判"主"的死代码）②横向空间网生克方向精确化（"用神生他宫"泄气不再误计为被生支持）③门迫统一为"门克宫"正统定义（与全息法及知识库多数定义对齐），并清理 scoreRenHeGang 未用参数
 - **文件**: `src/utils/wangFenglinEngine.ts`, `FEATURE_LOG.md`
 - **提交**: fix(wangfenglin): 修复主客定位月令传参、横向网方向、统一门迫定义
+
+## 2026-08-12
+- **功能**: 新增 Tab5 文档阅读：左侧文档目录（动态扫描 docs/*.md），右侧 Markdown 渲染阅读，含新增轻量 markdown 渲染器（标题/表格/列表/代码块/引用/行内格式）
+- **文件**: `src/components/QimenPaiPan.vue`, `src/utils/markdownRender.ts`, `FEATURE_LOG.md`
+- **提交**: feat(components): 新增 Tab5 文档阅读（目录+Markdown渲染）

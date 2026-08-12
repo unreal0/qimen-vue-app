@@ -378,6 +378,13 @@
             >
               Tab4 速查字典
             </button>
+            <button
+              class="tab-btn"
+              :class="{ 'active-tab': activeTab === 'tab5' }"
+              @click="switchTab('tab5')"
+            >
+              Tab5 文档
+            </button>
           </div>
 
           <div class="tab-content">
@@ -1420,6 +1427,28 @@
                 </div>
               </div>
             </div>
+            <!-- Tab5: 文档阅读 -->
+            <div v-show="activeTab === 'tab5'" class="tab-panel">
+              <div class="doc-viewer">
+                <div class="doc-sidebar">
+                  <div class="doc-sidebar-title">文档目录</div>
+                  <ul class="doc-list">
+                    <li
+                      v-for="doc in docList"
+                      :key="doc.key"
+                      class="doc-item"
+                      :class="{ active: selectedDocKey === doc.key }"
+                      @click="selectDoc(doc.key)"
+                    >
+                      {{ doc.title }}
+                    </li>
+                  </ul>
+                </div>
+                <div class="doc-reader">
+                  <div class="doc-content" v-html="selectedDocHtml"></div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1539,6 +1568,7 @@ import { dualAnalysis, type FullAnalysisInput, type GongDetailInput } from '@/ut
 import type { DualAnalysisResult, AnalysisMethod, MeasureMode } from '@/utils/analysisTypes'
 import { getScenarioById } from '@/utils/scenarioConfig'
 import { scoreToLevelCN } from '@/utils/scoringSystem'
+import { renderMarkdown } from '@/utils/markdownRender'
 
 // 当前时间
 const now = new Date();
@@ -2507,6 +2537,26 @@ const patternGroups = computed(() => {
 const switchTab = (tabName: string) => {
   activeTab.value = tabName;
 };
+
+// ===== Tab5 文档阅读 =====
+interface DocEntry {
+  key: string
+  title: string
+}
+const docModules = import.meta.glob('../../docs/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const docList: DocEntry[] = Object.keys(docModules).map(key => {
+  const fileName = key.split('/').pop() || key
+  const title = fileName.replace(/\.md$/, '').replace(/[_-]/g, ' ')
+  return { key, title }
+}).sort((a, b) => a.title.localeCompare(b.title, 'zh-Hans-CN'))
+const selectedDocKey = ref<string>(docList[0]?.key || '')
+const selectedDocHtml = computed(() => {
+  const raw = docModules[selectedDocKey.value]
+  return raw ? renderMarkdown(raw) : '<p>暂无文档</p>'
+})
+const selectDoc = (key: string) => {
+  selectedDocKey.value = key
+}
 
 // 九宫格单元格点击处理
 const handleGridCellClick = (event: MouseEvent) => {
@@ -6953,6 +7003,220 @@ h2 {
   font-size: 16px;
   border-left: 4px solid #a19851;
   padding-left: 10px;
+}
+
+/* Tab5 文档阅读 */
+.doc-viewer {
+  display: flex;
+  gap: 14px;
+  min-height: 400px;
+}
+
+.doc-sidebar {
+  flex: 0 0 220px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background-color: #fff;
+  overflow-y: auto;
+  max-height: 70vh;
+}
+
+.doc-sidebar-title {
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3e50;
+  border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  background-color: #f8f8f2;
+}
+
+.doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+}
+
+.doc-item {
+  padding: 9px 12px;
+  font-size: 13px;
+  color: #555;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.doc-item:hover {
+  background-color: #f5f5f0;
+  color: #333;
+}
+
+.doc-item.active {
+  background-color: #fdf6e3;
+  color: #a19851;
+  border-left-color: #a19851;
+  font-weight: 600;
+}
+
+.doc-reader {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background-color: #fff;
+  padding: 20px 24px;
+  overflow-y: auto;
+  max-height: 70vh;
+}
+
+.doc-content {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #2c3e50;
+  word-break: break-word;
+}
+
+.doc-content h1,
+.doc-content h2,
+.doc-content h3,
+.doc-content h4,
+.doc-content h5,
+.doc-content h6 {
+  color: #2c3e50;
+  margin: 20px 0 10px;
+  line-height: 1.4;
+}
+
+.doc-content h1 {
+  font-size: 24px;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 8px;
+}
+
+.doc-content h2 {
+  font-size: 20px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 6px;
+}
+
+.doc-content h3 {
+  font-size: 17px;
+}
+
+.doc-content h4 {
+  font-size: 15px;
+}
+
+.doc-content p {
+  margin: 8px 0;
+}
+
+.doc-content ul,
+.doc-content ol {
+  margin: 8px 0;
+  padding-left: 24px;
+}
+
+.doc-content li {
+  margin: 4px 0;
+}
+
+.doc-content blockquote {
+  margin: 10px 0;
+  padding: 8px 14px;
+  border-left: 4px solid #a19851;
+  background-color: #f8f8f2;
+  color: #666;
+}
+
+.doc-content blockquote p {
+  margin: 4px 0;
+}
+
+.doc-content code {
+  background-color: #f0f0ea;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-family: Consolas, Monaco, 'Courier New', monospace;
+  font-size: 12.5px;
+  color: #c7254e;
+}
+
+.doc-content pre {
+  background-color: #2d2d2d;
+  color: #f8f8f2;
+  padding: 12px 16px;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 10px 0;
+}
+
+.doc-content pre code {
+  background-color: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: 13px;
+}
+
+.doc-content table {
+  border-collapse: collapse;
+  margin: 12px 0;
+  width: 100%;
+  font-size: 13px;
+}
+
+.doc-content th,
+.doc-content td {
+  border: 1px solid #ddd;
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc-content th {
+  background-color: #f5f5f0;
+  font-weight: 600;
+}
+
+.doc-content tr:nth-child(even) td {
+  background-color: #fafaf7;
+}
+
+.doc-content hr {
+  border: none;
+  border-top: 1px solid #e0e0e0;
+  margin: 16px 0;
+}
+
+.doc-content a {
+  color: #a19851;
+  text-decoration: underline;
+}
+
+.doc-content del {
+  color: #999;
+}
+
+.doc-content em {
+  color: #666;
+}
+
+@media (max-width: 768px) {
+  .doc-viewer {
+    flex-direction: column;
+  }
+
+  .doc-sidebar {
+    flex: none;
+    width: 100%;
+    max-height: 200px;
+  }
+
+  .doc-reader {
+    max-height: none;
+    padding: 14px 12px;
+  }
 }
 
 /* 基础信息卡片样式 */
