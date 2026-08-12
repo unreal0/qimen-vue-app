@@ -109,3 +109,8 @@
 - **功能**: AI 配置密钥支持环境变量与后端兜底获取（localStorage 优先，环境变量/后端为备份；.env 已忽略提交）
 - **文件**: `src/utils/aiConfigResolver.ts`, `src/components/AiAnalysisPage.vue`, `src/components/SettingsPage.vue`, `.env.example`, `.gitignore`
 - **提交**: feat(utils): AI 配置密钥支持环境变量与后端兜底获取
+
+## 2026-08-12
+- **功能**: 新增 AI 模型配置与全息分析思想逻辑 Wiki 文档（含密钥三级解析优先级、四象三层断局逻辑、核心创新点与六家合断关系），并接入 VitePress 导航
+- **文件**: `wiki/guide/model-config.md`, `wiki/guide/holographic-analysis.md`, `wiki/.vitepress/config.ts`
+- **提交**: docs(wiki): 新增 AI 模型配置与全息分析思想逻辑文档
