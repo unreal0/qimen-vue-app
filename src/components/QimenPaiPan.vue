@@ -355,35 +355,35 @@
               :class="{ 'active-tab': activeTab === 'tab1' }"
               @click="switchTab('tab1')"
             >
-              Tab1 九宫格
+              九宫格
             </button>
             <button
               class="tab-btn"
               :class="{ 'active-tab': activeTab === 'tab2' }"
               @click="switchTab('tab2')"
             >
-              Tab2 基础+各宫
+              基础+各宫
             </button>
             <button
               class="tab-btn"
               :class="{ 'active-tab': activeTab === 'tab3' }"
               @click="switchTab('tab3')"
             >
-              Tab3 刻盘详情
+              刻盘详情
             </button>
             <button
               class="tab-btn"
               :class="{ 'active-tab': activeTab === 'tab4' }"
               @click="switchTab('tab4')"
             >
-              Tab4 速查字典
+              速查字典
             </button>
             <button
               class="tab-btn"
               :class="{ 'active-tab': activeTab === 'tab5' }"
               @click="switchTab('tab5')"
             >
-              Tab5 文档
+              文档
             </button>
           </div>
 

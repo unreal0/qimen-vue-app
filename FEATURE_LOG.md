@@ -129,3 +129,8 @@
 - **功能**: 新增 Tab5 文档阅读：左侧文档目录（动态扫描 docs/*.md），右侧 Markdown 渲染阅读，含新增轻量 markdown 渲染器（标题/表格/列表/代码块/引用/行内格式）
 - **文件**: `src/components/QimenPaiPan.vue`, `src/utils/markdownRender.ts`, `FEATURE_LOG.md`
 - **提交**: feat(components): 新增 Tab5 文档阅读（目录+Markdown渲染）
+
+## 2026-08-12
+- **功能**: Tab 标签去掉 "Tab1-Tab5" 编号前缀，仅保留中文名称（九宫格/基础+各宫/刻盘详情/速查字典/文档）
+- **文件**: `src/components/QimenPaiPan.vue`, `FEATURE_LOG.md`
+- **提交**: style(components): Tab 标签去除编号前缀
