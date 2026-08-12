@@ -114,3 +114,8 @@
 - **功能**: 新增 AI 模型配置与全息分析思想逻辑 Wiki 文档（含密钥三级解析优先级、四象三层断局逻辑、核心创新点与六家合断关系），并接入 VitePress 导航
 - **文件**: `wiki/guide/model-config.md`, `wiki/guide/holographic-analysis.md`, `wiki/.vitepress/config.ts`
 - **提交**: docs(wiki): 新增 AI 模型配置与全息分析思想逻辑文档
+
+## 2026-08-12
+- **功能**: 新增《双法分析逻辑剖析》文档，深度剖析全息四象分析法与王凤麟用神三纲纵横法（逻辑拆解、双法对比、P0-P3 问题清单、知识库门迫定义矛盾、P0+P1 修复方案）
+- **文件**: `docs/双法分析逻辑剖析.md`, `FEATURE_LOG.md`
+- **提交**: docs(docs): 新增双法分析逻辑剖析文档
