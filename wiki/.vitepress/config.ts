@@ -44,6 +44,8 @@ export default defineConfig({
           text: '功能模块',
           items: [
             { text: 'AI 分析引擎', link: '/guide/ai-analysis' },
+            { text: 'AI 模型配置', link: '/guide/model-config' },
+            { text: '全息分析思想逻辑', link: '/guide/holographic-analysis' },
           ],
         },
       ],
