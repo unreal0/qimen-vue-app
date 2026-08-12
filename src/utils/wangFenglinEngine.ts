@@ -90,13 +90,10 @@ function isKongWang(p: PalaceData): boolean {
 }
 
 function isMenPo(men: string, palaceName: string): boolean {
-  const nativeDoor = NATIVE_MEN[palaceName]
-  if (!nativeDoor || men === nativeDoor) return false
   const pe = PALACE_ELEMENT[palaceName]
   const me = MEN_ELEMENT[men]
   if (!pe || !me) return false
-  const nativeEl = MEN_ELEMENT[nativeDoor]
-  return pe === nativeEl && pe !== me
+  return getFiveElementRelation(me, pe) === `${me}克${pe}`
 }
 
 function calculateSiHaiEnergy(p: PalaceData): { energy: number; details: Record<string, number> } {
@@ -253,8 +250,6 @@ function scoreDiLiGang(
 
 function scoreRenHeGang(
   yongShenPalace: PalaceData | null,
-  // 童坤元·多层改善参数 ↓
-  palaces?: PalaceData[],
 ): DimensionScore {
   const modifiers: ScoreModifier[] = []
   let rawScore = 50
@@ -388,8 +383,8 @@ function scoreHorizontalNet(
       if (p.name === '中宫' || p.name === yongShenPalace.name) continue
       const pEl = PALACE_ELEMENT[p.name] || ''
       const rel = getFiveElementRelation(pEl, yongEl)
-      if (rel.includes('生') && rel.includes(yongEl)) shengCount++
-      if (rel.includes('克') && rel.includes(yongEl) && !rel.startsWith(yongEl)) keCount++
+      if (rel === `${pEl}生${yongEl}`) shengCount++
+      if (rel === `${pEl}克${yongEl}`) keCount++
     }
     rawScore = 50 + shengCount * 10 - keCount * 10
     if (shengCount > 0) modifiers.push({ factor: '被生支持', delta: shengCount * 10, reason: `${shengCount}宫生用神` })
@@ -407,6 +402,7 @@ function determineHostGuest(
   riGan: string,
   riGanPalace: PalaceData | null,
   shiGanPalace: PalaceData | null,
+  moonElement: string,
 ): { position: '客' | '主'; reason: string; score: DimensionScore } {
   let position: '客' | '主' = '客'
   let reason = ''
@@ -415,7 +411,7 @@ function determineHostGuest(
 
   if (mode === 'self') {
     if (riGanPalace) {
-      const ws = getWangShuaiCoeff(GAN_ELEMENT[riGan] || '', '')
+      const ws = getWangShuaiCoeff(GAN_ELEMENT[riGan] || '', moonElement)
       if (ws.coeff >= 1.5) {
         position = '客'
         reason = '日干旺相，宜主动出击（为客）'
@@ -648,7 +644,7 @@ export function wangFenglinAnalysis(
 
   const tianShiGang = scoreTianShiGang(zhiFuPalace, moonElement, voidBranches, horseStar, fourPillars, palaces)
   const diLiGang = scoreDiLiGang(yongShenPalace)
-  const renHeGang = scoreRenHeGang(yongShenPalace, palaces)
+  const renHeGang = scoreRenHeGang(yongShenPalace)
 
   const threeGangScore = (tianShiGang.rawScore + diLiGang.rawScore + renHeGang.rawScore) / 3
   const threeGangDim: DimensionScore = buildDimensionScore(
@@ -662,7 +658,7 @@ export function wangFenglinAnalysis(
   const verticalChain = scoreVerticalChain(zhiFuPalace, zhiShiPalace, shiGanPalace)
   const horizontalNet = scoreHorizontalNet(yongShenPalace, palaces)
 
-  const hostGuest = determineHostGuest(scenario, measureMode, riG, riGanPalace, shiGanPalace)
+  const hostGuest = determineHostGuest(scenario, measureMode, riG, riGanPalace, shiGanPalace, moonElement)
 
   let geJuScore = 50
   if (yongShenPalace) {
