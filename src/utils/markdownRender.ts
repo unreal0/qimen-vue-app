@@ -15,6 +15,8 @@ function escapeHtml(text: string): string {
 
 function renderInline(text: string): string {
   let html = escapeHtml(text)
+  // 恢复 <br>（含段落合并时插入的换行及文档源码中的 <br/>）
+  html = html.replace(/&lt;br\s*\/?&gt;/gi, '<br>')
   // 行内代码
   html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>')
   // 加粗

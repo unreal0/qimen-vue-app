@@ -134,3 +134,13 @@
 - **功能**: Tab 标签去掉 "Tab1-Tab5" 编号前缀，仅保留中文名称（九宫格/基础+各宫/刻盘详情/速查字典/文档）
 - **文件**: `src/components/QimenPaiPan.vue`, `FEATURE_LOG.md`
 - **提交**: style(components): Tab 标签去除编号前缀
+
+## 2026-08-12
+- **功能**: 文档 Tab 排版美化：①修复 scoped 样式无法穿透 v-html 的问题（全部改 :deep()）②阅读区卡片化（标题栏+独立滚动体+820px 阅读列宽+阴影圆角）③排版细化（h1-h4 层级、表格斑马纹/hover、引用/代码块/行内代码、滚动条、列表 marker 主题色）④目录栏渐变背景+计数+长标题省略号 tooltip⑤切换文档自动回顶
+- **文件**: `src/components/QimenPaiPan.vue`, `FEATURE_LOG.md`
+- **提交**: style(components): 文档 Tab 排版美化与 :deep() 穿透修复
+
+## 2026-08-12
+- **功能**: 修复文档阅读器 <br> 显示为文本的问题：escapeHtml 后恢复 <br> 标签（覆盖段落合并插入的换行与源码自带 <br/>），段落/表格单元格均生效
+- **文件**: `src/utils/markdownRender.ts`, `FEATURE_LOG.md`
+- **提交**: fix(utils): 文档阅读器正确处理 br 换行
