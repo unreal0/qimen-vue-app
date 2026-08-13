@@ -7121,6 +7121,14 @@ h2 {
   margin-top: 0;
 }
 
+.doc-content :deep(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px auto;
+  border-radius: 4px;
+}
+
 .doc-content :deep(*)::selection {
   background: #efe8c8;
 }
@@ -7166,8 +7174,7 @@ h2 {
 
 .doc-content :deep(h4) {
   font-size: 14.5px;
-  margin: 18px 0 8px;
-  color: #5a5426;
+  margin: 18px 0 8px;  color: #5a5426;
 }
 
 .doc-content :deep(p) {

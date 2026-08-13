@@ -9,6 +9,19 @@ const ESCAPE_MAP: Record<string, string> = {
   '>': '&gt;',
 }
 
+// 本地图片资源映射：docs/images/ 下的图片经 Vite 打包为资源 URL
+const imageModules = import.meta.glob('../../docs/images/*', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
+
+function resolveImageUrl(src: string): string {
+  if (/^(https?:|data:|blob:|\/)/.test(src)) return src
+  const normalized = src.replace(/^\.\//, '').replace(/^images\//, 'docs/images/')
+  return imageModules[`../../${normalized}`] || imageModules[`../../docs/images/${src.replace(/^images\//, '')}`] || src
+}
+
 function escapeHtml(text: string): string {
   return text.replace(/[&<>]/g, ch => ESCAPE_MAP[ch] || ch)
 }
@@ -17,6 +30,10 @@ function renderInline(text: string): string {
   let html = escapeHtml(text)
   // 恢复 <br>（含段落合并时插入的换行及文档源码中的 <br/>）
   html = html.replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+  // 图片 ![](src)（URL 中 & 已转义为 &amp;，浏览器可正确解码）
+  html = html.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_m, alt, src) => {
+    return `<img src="${resolveImageUrl(src)}" alt="${alt || ''}" loading="lazy">`
+  })
   // 行内代码
   html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>')
   // 加粗
