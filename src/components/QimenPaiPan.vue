@@ -383,7 +383,7 @@
               :class="{ 'active-tab': activeTab === 'tab5' }"
               @click="switchTab('tab5')"
             >
-              文档
+              知识库
             </button>
           </div>
 
@@ -1431,7 +1431,7 @@
             <div v-show="activeTab === 'tab5'" class="tab-panel">
               <div class="doc-viewer">
                 <div class="doc-sidebar">
-                  <div class="doc-sidebar-title">文档目录 · {{ docList.length }}</div>
+                  <div class="doc-sidebar-title">知识库目录 · {{ docList.length }}</div>
                   <ul class="doc-list">
                     <li
                       v-for="doc in docList"
